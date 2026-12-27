@@ -2,7 +2,7 @@ import { useSelector } from "react-redux";
 
 import { RootState } from "../../../../reducers/store.types";
 
-/** Données de l'exercice en cours : objectifs, numéro de série, type. */
+/** Données de l'exercice en cours : valeurs pré-saisies, numéro de série, type. */
 export function useCurrentExercise(workoutID: string, exerciseID: string) {
   const workouts = useSelector((state: RootState) => state.workouts.value);
   const currentWorkout = useSelector(
@@ -17,12 +17,16 @@ export function useCurrentExercise(workoutID: string, exerciseID: string) {
     (e) => e.exercise === exerciseID,
   );
 
+  // Valeurs pré-saisies : la dernière série faite, sinon l'objectif du programme.
+  const goal = selected.customSets[0];
+  const lastSet = performance?.sets[performance.sets.length - 1];
+
   return {
     name: selected.exercise.name,
     isCardio: selected.exercise.muscleGroupe === "Cardio",
     restTime: selected.rest,
-    repsGoal: selected.customSets[0].reps,
-    weightGoal: selected.customSets[0].weight,
+    initialReps: lastSet?.reps ?? goal.reps,
+    initialWeight: lastSet?.weight ?? goal.weight,
     nbSets: selected.customSets.length,
     currentSet: performance ? performance.sets.length + 1 : 1,
   };

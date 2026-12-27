@@ -4,18 +4,18 @@ import { formatWeight, parseWeight } from "../stepWheel.service";
 
 interface PerformanceInputsParams {
   isCardio: boolean;
-  repsGoal: number;
-  weightGoal: number;
+  initialReps: number;
+  initialWeight: number;
 }
 
 /** Saisie des reps et de la charge, avec sa validation. */
 export function usePerformanceInputs({
   isCardio,
-  repsGoal,
-  weightGoal,
+  initialReps,
+  initialWeight,
 }: PerformanceInputsParams) {
-  const [reps, setReps] = useState(repsGoal.toString());
-  const [weight, setWeight] = useState(formatWeight(weightGoal));
+  const [reps, setReps] = useState(initialReps.toString());
+  const [weight, setWeight] = useState(formatWeight(initialWeight));
   const [hasError, setHasError] = useState(false);
   // true quand l'utilisateur a validé sa saisie : les champs sont bloqués.
   const [isValidated, setIsValidated] = useState(false);
