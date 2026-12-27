@@ -1,18 +1,15 @@
 import { useSelector } from "react-redux";
 
 import { RootState } from "../../../../reducers/store.types";
+import { useSessionExercise } from "../../../../services/currentSession";
 
 /** Données de l'exercice en cours : valeurs pré-saisies, numéro de série, type. */
 export function useCurrentExercise(workoutID: string, exerciseID: string) {
-  const workouts = useSelector((state: RootState) => state.workouts.value);
   const currentWorkout = useSelector(
     (state: RootState) => state.currentWorkout.value,
   );
 
-  const workout = workouts.find((w) => w._id === workoutID);
-  const selected = workout!.exercises.find(
-    (e) => e.exercise._id === exerciseID,
-  )!;
+  const selected = useSessionExercise(workoutID, exerciseID)!;
   const performance = currentWorkout.performances.find(
     (e) => e.exercise === exerciseID,
   );

@@ -22,6 +22,7 @@ export type RootStackParamList = {
   exercicesChoices: { name: string; isWorkoutAlreadyCreated?: boolean; workoutID?: string | null };
   startWorkout: { workoutID: string };
   exercice: { exerciseID: string; workoutID: string };
+  replaceExercise: { exerciseID: string; workoutID: string };
   timer: { exerciseID: string; workoutID: string };
   workoutEnding: { workoutID: string };
   historyWorkout: { workoutName: string };

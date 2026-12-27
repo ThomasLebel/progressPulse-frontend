@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { COLORS } from "../constants/theme";
 import { removeExercise } from "../reducers/workoutCreation";
 import { RootState } from "../reducers/store.types";
+import { useSession } from "../services/currentSession";
 import ExerciseImage from "./ExerciseImage";
 
 interface ExerciseBtnProps {
@@ -33,9 +34,7 @@ const ExerciseBtn = ({
     (state: RootState) => state.workoutCreation.value.exercises,
   );
 
-  const workoutSelected = useSelector((state: RootState) =>
-    state.workouts.value.find((e) => e._id === workoutID),
-  );
+  const { exercises: sessionExercises } = useSession(workoutID);
 
   useEffect(() => {
     let exerciseAlreadyAdded: boolean;
@@ -45,14 +44,12 @@ const ExerciseBtn = ({
       );
       setIsAdded(exerciseAlreadyAdded);
     } else {
-      exerciseAlreadyAdded = workoutSelected
-        ? workoutSelected.exercises.some((exercise) => {
-            return exercise.exercise._id === exerciseID;
-          })
-        : false;
+      exerciseAlreadyAdded = sessionExercises.some(
+        (exercise) => exercise.exercise._id === exerciseID,
+      );
       setIsAdded(exerciseAlreadyAdded);
     }
-  }, [workoutCreationExercises, workoutSelected]);
+  }, [workoutCreationExercises, sessionExercises]);
 
   const handlePress = () => {
     if (!isAdded) {

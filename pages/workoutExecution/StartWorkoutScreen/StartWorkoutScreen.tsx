@@ -7,7 +7,9 @@ import Loader from '../../../components/Loader';
 import Underline from '../../../components/Underline';
 import { COLORS } from '../../../constants/theme';
 import { RootStackParamList } from '../../../models/navigation';
+import { useExerciseMenu } from './hooks/useExerciseMenu';
 import CustomSetsModal from './modals/CustomSetsModal';
+import ExerciseMenuModal from './modals/ExerciseMenuModal';
 import TitleModal from './modals/TitleModal';
 import { styles } from './StartWorkoutScreen.styles';
 import { useStartWorkout } from './useStartWorkout';
@@ -55,6 +57,13 @@ export default function StartWorkoutScreen({ navigation, route }: Props) {
     handleAddExercise,
     handleStopWorkout,
   } = useStartWorkout(navigation, workoutID);
+  const menu = useExerciseMenu();
+
+  const replaceExercise = () => {
+    if (!menu.exercise) return;
+    menu.close();
+    navigation.navigate('replaceExercise', { workoutID, exerciseID: menu.exercise._id });
+  };
 
   return (
     <View style={styles.container}>
@@ -87,6 +96,13 @@ export default function StartWorkoutScreen({ navigation, route }: Props) {
         emptyFields={emptyFields}
         onClose={closeModalCustomSets}
         onUpdateExercise={handleUpdateExercise}
+      />
+
+      <ExerciseMenuModal
+        visible={menu.isOpen}
+        exerciseName={menu.exercise?.name ?? ''}
+        onReplace={replaceExercise}
+        onClose={menu.close}
       />
 
       <View style={styles.topContainer}>
@@ -140,9 +156,9 @@ export default function StartWorkoutScreen({ navigation, route }: Props) {
                 <Text style={styles.groupTitle}>{group}</Text>
                 <Underline width={40} />
               </View>
-              {exercises.map((exercise, i) => (
+              {exercises.map((exercise) => (
                 <ExerciseCard
-                  key={i}
+                  key={exercise.exercise._id}
                   exerciseName={exercise.exercise.name}
                   muscleGroup={group}
                   numberOfSets={exercise.customSets.length}
@@ -155,6 +171,7 @@ export default function StartWorkoutScreen({ navigation, route }: Props) {
                   openModalCustomSets={openModalCustomSets}
                   isEditable={isEditable}
                   startExercise={startExercise}
+                  openMenu={() => menu.open(exercise.exercise)}
                   accessibilityLabel={`Commencer l'exercice ${exercise.exercise.name}`}
                 />
               ))}

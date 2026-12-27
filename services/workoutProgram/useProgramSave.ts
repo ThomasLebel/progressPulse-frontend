@@ -1,12 +1,11 @@
 import { useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { WorkoutExerciseCreation } from "../../../../reducers/workoutCreation/workoutCreation.types";
-import { RootState } from "../../../../reducers/store.types";
-import { updateExercises } from "../../../../reducers/workouts";
-import { addExerciseToWorkout } from "../exercicesChoice.api";
+import { RootState } from "../../reducers/store.types";
+import { updateExercises } from "../../reducers/workouts";
+import { WorkoutExercise } from "../../shared/types";
 
-/** Ajout d'un exercice à une séance déjà enregistrée sur le serveur. */
-export function useSaveToWorkout() {
+/** Modification d'un programme déjà enregistré sur le serveur. */
+export function useProgramSave() {
   const dispatch = useDispatch();
   const token = useSelector((state: RootState) => state.user.value.token);
   const [isSaving, setIsSaving] = useState(false);
@@ -21,18 +20,17 @@ export function useSaveToWorkout() {
       setHasFailed(false);
     },
 
-    /** Retourne `true` si l'exercice a bien été ajouté. */
-    async save(workoutID: string, exercise: WorkoutExerciseCreation) {
+    /** Lance `request`, puis met à jour le programme. Retourne `true` si tout a réussi. */
+    async save(
+      workoutID: string,
+      request: (token: string) => Promise<WorkoutExercise[]>,
+    ) {
       if (isSavingRef.current) return false;
       isSavingRef.current = true;
       setHasFailed(false);
       setIsSaving(true);
       try {
-        const exercisesToUpdate = await addExerciseToWorkout(
-          workoutID,
-          exercise,
-          token as string,
-        );
+        const exercisesToUpdate = await request(token as string);
         dispatch(updateExercises({ workoutID, exercisesToUpdate }));
         return true;
       } catch {

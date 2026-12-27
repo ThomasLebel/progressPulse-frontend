@@ -4,16 +4,24 @@ import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { useDispatch } from "react-redux";
 import Button from "../../../components/Button";
 import ExerciseBtn from "../../../components/ExerciseBtn";
+import ExerciseFormModal, {
+  EMPTY_FORM_VALUES,
+  toWorkoutExercise,
+  useExerciseForm,
+} from "../../../components/ExerciseFormModal";
 import Loader from "../../../components/Loader";
 import Underline from "../../../components/Underline";
 import { COLORS } from "../../../constants/theme";
+import { Exercise } from "../../../shared/types";
 import { RootStackParamList } from "../../../models/navigation";
 import { addExercise } from "../../../reducers/workoutCreation";
+import { useSession } from "../../../services/currentSession";
+import {
+  addExerciseToProgram,
+  useProgramSave,
+} from "../../../services/workoutProgram";
 import { styles } from "./ExercicesChoiceScreen.styles";
-import { useExerciseForm } from "./hooks/useExerciseForm";
 import { useMuscleExercises } from "./hooks/useMuscleExercises";
-import { useSaveToWorkout } from "./hooks/useSaveToWorkout";
-import AddExerciseModal from "./modals/AddExerciseModal";
 
 type Props = NativeStackScreenProps<RootStackParamList, "exercicesChoices">;
 
@@ -22,30 +30,56 @@ export default function ExercicesChoicesScreen({ navigation, route }: Props) {
   const dispatch = useDispatch();
 
   const catalog = useMuscleExercises(name);
-  const form = useExerciseForm(name);
-  const workoutSave = useSaveToWorkout();
+  const form = useExerciseForm();
+  const session = useSession(workoutID);
+  const programSave = useProgramSave();
 
   const validateLabel = isWorkoutAlreadyCreated
     ? "Retourner à ma séance"
     : "Voir le récap";
 
+  const saveError = session.isInProgress
+    ? "Le programme n'a pas pu être modifié. Vérifie ta connexion puis réessaie, ou décoche la case pour continuer"
+    : "L'exercice n'a pas pu être ajouté. Vérifie ta connexion puis réessaie";
+
   const closeModal = () => {
     // Pendant l'envoi, la modale reste ouverte pour garder la saisie en cas d'échec.
-    if (workoutSave.isSaving) return;
-    workoutSave.clearError();
+    if (programSave.isSaving) return;
+    programSave.clearError();
     form.close();
+  };
+
+  const openModal = (exercise: Exercise) => {
+    form.open(exercise, session.isInProgress ? EMPTY_FORM_VALUES : undefined);
+  };
+
+  const togglePermanent = () => {
+    programSave.clearError();
+    form.togglePermanent();
   };
 
   const submitExercise = async () => {
     const exercise = form.submit();
-    if (!exercise) return;
+    if (!exercise || !form.exercise) return;
 
     if (!isWorkoutAlreadyCreated) {
       dispatch(addExercise(exercise));
       form.close();
-    } else if (await workoutSave.save(workoutID as string, exercise)) {
-      form.close();
+      return;
     }
+
+    // Pendant la séance, l'ajout ne vaut que pour elle, sauf si la case est cochée.
+    const isPermanent = !session.isInProgress || form.isPermanent;
+    if (isPermanent) {
+      const isSaved = await programSave.save(workoutID as string, (token) =>
+        addExerciseToProgram(workoutID as string, exercise, token),
+      );
+      if (!isSaved) return;
+    }
+    if (session.isInProgress) {
+      session.add(toWorkoutExercise(form.exercise, exercise), isPermanent);
+    }
+    form.close();
   };
 
   const handleBack = () => {
@@ -66,13 +100,17 @@ export default function ExercicesChoicesScreen({ navigation, route }: Props) {
 
   return (
     <View style={styles.container}>
-      <AddExerciseModal
+      <ExerciseFormModal
         form={form}
-        isCardio={name === "Cardio"}
-        isSaving={workoutSave.isSaving}
-        hasSaveFailed={workoutSave.hasFailed}
+        submitLabel="Ajouter à la séance"
+        isSaving={programSave.isSaving}
+        saveError={programSave.hasFailed ? saveError : undefined}
+        permanentLabel={
+          session.isInProgress ? "Garder dans le programme" : undefined
+        }
         onClose={closeModal}
         onSubmit={submitExercise}
+        onTogglePermanent={togglePermanent}
       />
       <View style={styles.topContainer}>
         <View style={{ marginVertical: 20 }}>
@@ -94,7 +132,7 @@ export default function ExercicesChoicesScreen({ navigation, route }: Props) {
               key={exercise._id}
               exerciseID={exercise._id}
               textButton={exercise.name}
-              openModal={form.open}
+              openModal={() => openModal(exercise)}
               accessibilityLabel={`Sélectionné l'exercice ${exercise.name}`}
               workoutID={workoutID}
               isWorkoutAlreadyCreated={isWorkoutAlreadyCreated}

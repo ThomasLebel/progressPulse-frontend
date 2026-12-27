@@ -42,6 +42,7 @@ import SettingsScreen from "./pages/tabs/SettingsScreen";
 import SigninScreen from "./pages/auth/SigninScreen";
 import SignupScreen from "./pages/auth/SignupScreen";
 import SongScreen from "./pages/settings/SongScreen";
+import ReplaceExerciseScreen from "./pages/workoutExecution/ReplaceExerciseScreen";
 import StartWorkoutScreen from "./pages/workoutExecution/StartWorkoutScreen";
 import TimerScreen from "./pages/workoutExecution/TimerScreen";
 import WeightScreen from "./pages/tabs/WeightScreen";
@@ -51,6 +52,8 @@ import WorkoutEndingScreen from "./pages/workoutExecution/WorkoutEndingScreen";
 import WorkoutSummaryScreen from "./pages/workoutCreation/WorkoutSummaryScreen";
 import WorkoutTypeScreen from "./pages/workoutCreation/WorkoutTypeScreen";
 import { RootStackParamList, TabParamList } from "./models/navigation";
+import { RootState } from "./reducers/store.types";
+import { getSessionExercises } from "./services/currentSession";
 import { navigationRef } from "./utils/navigationRef";
 import { requestNotificationPermissions } from "./utils/notifications";
 import { configureAudioMode } from "./utils/sounds";
@@ -86,6 +89,15 @@ const store = configureStore({
 });
 
 const persistor = persistStore(store);
+
+/** Un exercice temporaire n'existe plus une fois la séance terminée ou l'exercice remplacé. */
+function isExerciseAvailable(workoutID: string, exerciseID: string) {
+  const { workouts, currentWorkout }: RootState = store.getState();
+  const workout = workouts.value.find((w) => w._id === workoutID);
+  return getSessionExercises(workout, currentWorkout.value).some(
+    (e) => e.exercise._id === exerciseID,
+  );
+}
 
 type AppDispatch = typeof store.dispatch;
 
@@ -256,7 +268,12 @@ export default function App() {
           exerciseID?: string;
           workoutID?: string;
         };
-        if (data?.exerciseID && data?.workoutID && navigationRef.isReady()) {
+        if (
+          data?.exerciseID &&
+          data?.workoutID &&
+          navigationRef.isReady() &&
+          isExerciseAvailable(data.workoutID, data.exerciseID)
+        ) {
           navigationRef.navigate(
             "timer",
             { exerciseID: data.exerciseID, workoutID: data.workoutID },
@@ -320,6 +337,10 @@ export default function App() {
                   component={StartWorkoutScreen}
                 />
                 <Stack.Screen name="exercice" component={ExerciceScreen} />
+                <Stack.Screen
+                  name="replaceExercise"
+                  component={ReplaceExerciseScreen}
+                />
                 {/* Geste retour iOS désactivé : il se déclenchait en glissant sur la molette du pas. */}
                 <Stack.Screen
                   name="timer"

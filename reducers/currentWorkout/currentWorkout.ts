@@ -4,6 +4,7 @@ import {
   AddRessentiPayload,
   AddWorkoutInformationPayload,
   CurrentWorkoutState,
+  SessionExercise,
 } from "./currentWorkout.types";
 
 const emptyState: CurrentWorkoutState = {
@@ -30,6 +31,11 @@ export const currentWorkoutSlice = createSlice({
       state.value.user = action.payload.userToken;
       state.value.workout = action.payload.workoutID;
       state.value.date = new Date().toISOString();
+      delete state.value.exercises;
+    },
+
+    setSessionExercises: (state, action: PayloadAction<SessionExercise[]>) => {
+      state.value.exercises = action.payload;
     },
 
     addExerciseSet: (state, action: PayloadAction<AddExerciseSetPayload>) => {
@@ -74,6 +80,7 @@ export const currentWorkoutSlice = createSlice({
 
 export const {
   addWorkoutInformation,
+  setSessionExercises,
   addExerciseSet,
   addRessenti,
   resetCurrentWorkout,

@@ -16,6 +16,7 @@ import {
 import { updateNameWorkoutHistory } from '../../../reducers/workoutsHistory';
 import { RootStackParamList } from '../../../models/navigation';
 import { RootState } from '../../../reducers/store.types';
+import { useSession } from '../../../services/currentSession';
 import { Workout } from '../../../shared/types';
 import {
   apiDeleteExercise,
@@ -60,12 +61,13 @@ export function useStartWorkout(navigation: Navigation, workoutID: string) {
 
   const workouts = useSelector((state: RootState) => state.workouts.value);
   const workoutSelected = workouts.find((workout) => workout._id === workoutID) as Workout;
+  const session = useSession(workoutID);
   const user = useSelector((state: RootState) => state.user.value);
 
   const [workoutNameInput, setWorkoutNameInput] = useState(workoutSelected.name);
   const [selectedIcon, setSelectedIcon] = useState(workoutSelected.image || 'dumbbell');
 
-  const groupedExercises = groupExercisesByMuscleGroup(workoutSelected.exercises);
+  const groupedExercises = groupExercisesByMuscleGroup(session.exercises);
 
   const exercisesByGroup: ExerciseGroup[] = Object.entries(groupedExercises).map(
     ([group, exercises]) => ({

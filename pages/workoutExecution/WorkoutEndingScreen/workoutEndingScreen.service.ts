@@ -20,7 +20,7 @@ export function buildStarsData(personnalNote: number): StarData[] {
   return stars;
 }
 
-export interface WorkoutEndingPayload extends CurrentWorkoutState {
+export interface WorkoutEndingPayload extends Omit<CurrentWorkoutState, "exercises"> {
   note: number;
   ressenti: string;
 }
@@ -33,5 +33,7 @@ export function buildWorkoutPayload(
   note: number,
   ressenti: string
 ): WorkoutEndingPayload {
-  return { ...currentWorkout, note, ressenti };
+  // `exercises` ne sert qu'au téléphone : l'historique garde les séries réellement faites.
+  const { exercises: _exercises, ...workout } = currentWorkout;
+  return { ...workout, note, ressenti };
 }

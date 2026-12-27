@@ -1,5 +1,4 @@
 import { FontAwesome6 } from "@expo/vector-icons";
-import { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSelector } from "react-redux";
 import { COLORS } from "../constants/theme";
@@ -28,6 +27,8 @@ interface ExerciseCardProps {
   ) => void;
   handleDelete?: (exerciseID: string) => void;
   startExercise?: (exerciseID: string) => void;
+  /** Affiche le bouton ⋮ pendant la séance, tant que l'exercice n'est pas terminé. */
+  openMenu?: () => void;
   accessibilityLabel?: string;
 }
 
@@ -44,6 +45,7 @@ const ExerciseCard = ({
   openModalCustomSets,
   handleDelete,
   startExercise,
+  openMenu,
   accessibilityLabel,
 }: ExerciseCardProps) => {
   const currentWorkout = useSelector(
@@ -53,15 +55,9 @@ const ExerciseCard = ({
     (e) => e.exercise === exerciseID,
   );
 
-  const [isCompleted, setIsCompleted] = useState(false);
-
-  useEffect(() => {
-    if (currentExercise) {
-      setIsCompleted(currentExercise.sets.length >= numberOfSets);
-    } else {
-      setIsCompleted(false);
-    }
-  }, [currentExercise]);
+  const isCompleted =
+    !!currentExercise && currentExercise.sets.length >= numberOfSets;
+  const hasMenu = !!openMenu && !isCompleted;
 
   const handleUpdate = () => {
     if (openModalCustomSets) {
@@ -173,12 +169,25 @@ const ExerciseCard = ({
             </TouchableOpacity>
           </View>
         ) : (
-          <View style={styles.actionContainer}>
+          <View style={[styles.statusContainer, hasMenu && styles.withMenu]}>
             <FontAwesome6
               name={isCompleted ? "check-circle" : "circle-play"}
               size={32}
               color={isCompleted ? COLORS.primary : COLORS.textSecondary}
             />
+            {hasMenu && (
+              <TouchableOpacity
+                onPress={openMenu}
+                accessibilityLabel={`Options de l'exercice ${exerciseName}`}
+                style={styles.menuBtn}
+              >
+                <FontAwesome6
+                  name="ellipsis-vertical"
+                  size={20}
+                  color={COLORS.textSecondary}
+                />
+              </TouchableOpacity>
+            )}
           </View>
         )}
       </View>
@@ -258,6 +267,20 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     gap: 14,
+  },
+  statusContainer: {
+    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  withMenu: {
+    paddingRight: 2,
+  },
+  menuBtn: {
+    width: 44,
+    height: 64,
+    alignItems: "center",
+    justifyContent: "center",
   },
   actionBtn: {
     padding: 10,

@@ -2,7 +2,7 @@
 
 Décidé avec Thomas le 27/12/2026. Mettre à jour les cases au fur et à mesure.
 
-**Périmètre actuel : phases 0 à 3.** La phase 4 vient après, ne pas la commencer sans demande.
+**Périmètre actuel : phase 4**, demandée par Thomas le 27/12/2026. Les phases 0 à 3 sont faites et en production.
 
 ## Objectif
 
@@ -155,16 +155,25 @@ Pièges :
 
 **Ordre de mise en production : backend, puis migration, puis app.**
 
-## Phase 4 (plus tard) : remplacer un exercice en séance
+## Phase 4 : remplacer un exercice en séance
 
-- Bouton « Remplacer » sur la carte d'exercice pendant la séance.
-- Page avec « Exercices similaires » (même `movement`) puis « Tous les exercices », recherche et tri par muscle.
-- Charge, séries, reps et repos pré-remplis avec la dernière performance sur cet exercice, modifiables.
-- Case « Remplacer définitivement dans le programme », décochée par défaut. Sinon le programme retrouve l'exercice d'origine en fin de séance.
-- Les séries déjà faites sur l'exercice d'origine restent dans l'historique.
-- Le bouton « Ajouter » reste, avec une case « Garder dans le programme » décochée par défaut. Aujourd'hui, il ajoute toujours définitivement.
-- Les exercices temporaires vivent dans `currentWorkout`. `useStartWorkout`, `useExercice` et `useCurrentExercise` lisent aujourd'hui uniquement `workouts`.
-- Le remplacement temporaire marche sans réseau. Le définitif demande du réseau et une nouvelle route backend.
+Codée, testée et mise en production le 27/12/2026 (backend, puis app).
+
+- [x] Menu ⋮ sur la carte pendant la séance, avec « Remplacer l'exercice ». Absent quand l'exercice est terminé.
+- [x] Page avec « Exercices similaires » (même `movement`) puis « Tous les exercices », recherche et filtre par muscle.
+- [x] Charge, séries, reps et repos préremplis avec la dernière performance, modifiables. Tout est vide si l'exercice n'a jamais été fait.
+- [x] Case « Remplacer définitivement dans le programme », décochée par défaut. Sinon le programme retrouve l'exercice d'origine en fin de séance.
+- [x] Les séries déjà faites sur l'exercice d'origine restent dans l'historique.
+- [x] « Ajouter » pendant la séance : case « Garder dans le programme », décochée par défaut. Hors séance, l'ajout reste définitif.
+- [x] Le temporaire marche sans réseau. Si le définitif échoue, la saisie est gardée : réessayer, ou décocher la case.
+- [x] Validée par Thomas.
+- [x] Mettre en production.
+
+Fonctionnement :
+
+- `currentWorkout.exercises` contient les exercices de la séance dès le premier changement. Absent (séance non modifiée ou commencée avant la mise à jour) : ce sont ceux du programme. Toujours passer par `services/currentSession`.
+- `programExerciseID` retient l'exercice du programme dont l'entrée occupe la place. Absent pour un ajout temporaire : la case « définitif » est alors masquée.
+- Route : `PUT /usersWorkouts/replaceExercise`, corps `{ workoutID, exerciseID, exerciseToAdd: { exercise, rest, customSets } }`, réponse `{ result, updatedWorkout }`. Garde la position et peut être relancée sans doublon. 404 si la séance ou l'exercice est introuvable, 409 si le remplaçant est déjà dans le programme.
 
 ## À corriger séparément
 

@@ -1,3 +1,5 @@
+import { WorkoutExercise } from "../../shared/types";
+
 export interface PerformanceSetInput {
   weight: number;
   reps: number;
@@ -9,6 +11,11 @@ export interface CurrentPerformance {
   sets: PerformanceSetInput[];
 }
 
+export interface SessionExercise extends WorkoutExercise {
+  /** Exercice du programme dont celui-ci occupe la place. Absent s'il a été ajouté pour la séance. */
+  programExerciseID?: string;
+}
+
 export interface CurrentWorkoutState {
   user: string | null;
   workout: string | null;
@@ -16,6 +23,8 @@ export interface CurrentWorkoutState {
   note: number | null;
   ressenti: string | null;
   performances: CurrentPerformance[];
+  /** Exercices de la séance, dès qu'elle diffère du programme. Absent : ceux du programme. */
+  exercises?: SessionExercise[];
 }
 
 export interface AddWorkoutInformationPayload {

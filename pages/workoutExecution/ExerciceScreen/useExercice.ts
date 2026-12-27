@@ -10,7 +10,7 @@ import { RootState } from '../../../reducers/store.types';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
 import { RootStackParamList } from '../../../models/navigation';
-import { WorkoutExercise } from '../../../shared/types';
+import { useSessionExercise } from '../../../services/currentSession';
 
 type ExerciceNavigationProp = NativeStackNavigationProp<RootStackParamList, 'exercice'>;
 type ExerciceRouteProp = RouteProp<RootStackParamList, 'exercice'>;
@@ -23,14 +23,10 @@ export function useExercice(
 
   const screenWidth = Dimensions.get('window').width;
 
-  const workouts = useSelector((state: RootState) => state.workouts.value);
   const currentWorkout = useSelector((state: RootState) => state.currentWorkout.value);
   const workoutsHistory = useSelector((state: RootState) => state.workoutsHistory.value);
 
-  const workoutSelected = workouts.find((workout) => workout._id === workoutID);
-  const exerciseSelected = workoutSelected!.exercises.find(
-    (exercise: WorkoutExercise) => exercise.exercise._id === exerciseID,
-  )!;
+  const exerciseSelected = useSessionExercise(workoutID, exerciseID)!;
   const muscleGroup = exerciseSelected.exercise.muscleGroupe;
   const descriptionSentences = splitDescriptionIntoSentences(
     exerciseSelected.exercise.description ?? '',

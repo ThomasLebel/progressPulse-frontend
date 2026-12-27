@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { COLORS } from "../../../../../constants/theme";
+import { COLORS } from "../../constants/theme";
 
 export const styles = StyleSheet.create({
   modalBackground: {
@@ -10,6 +10,7 @@ export const styles = StyleSheet.create({
   },
   modalView: {
     width: "85%",
+    maxHeight: "90%",
     backgroundColor: COLORS.modalBackground,
     borderRadius: 20,
     padding: 20,
@@ -88,6 +89,32 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.accentBorder,
     color: COLORS.textPrimary,
     fontSize: 15,
+  },
+  checkboxRow: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 10,
+  },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderRadius: 7,
+    borderWidth: 2,
+    borderColor: COLORS.textSecondary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkboxChecked: {
+    backgroundColor: COLORS.accent,
+    borderColor: COLORS.accent,
+  },
+  checkboxLabel: {
+    flex: 1,
+    color: COLORS.textPrimary,
+    fontSize: 14,
+    lineHeight: 19,
   },
   errorMessage: {
     color: "#FF4500",

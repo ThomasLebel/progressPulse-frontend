@@ -3,8 +3,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
 import { RootStackParamList } from "../../../models/navigation";
 import { RootState } from "../../../reducers/store.types";
+import { useSession } from "../../../services/currentSession";
 import {
-  getExercisesLength,
   getFinishButtonLabel,
   getFinishButtonWidth,
 } from "./muscleGroup.service";
@@ -21,14 +21,11 @@ export function useMuscleGroupScreen(
   const workoutCreationLength = useSelector(
     (state: RootState) => state.workoutCreation.value.exercises.length
   );
-  const workouts = useSelector((state: RootState) => state.workouts.value);
+  const session = useSession(workoutID);
 
-  const exercisesLength = getExercisesLength(
-    isWorkoutAlreadyCreated,
-    workoutCreationLength,
-    workouts,
-    workoutID
-  );
+  const exercisesLength = isWorkoutAlreadyCreated
+    ? session.exercises.length
+    : workoutCreationLength;
 
   const finishButtonLabel = getFinishButtonLabel(isWorkoutAlreadyCreated);
   const finishButtonWidth = getFinishButtonWidth(isWorkoutAlreadyCreated);

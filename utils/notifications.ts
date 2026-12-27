@@ -43,6 +43,11 @@ export async function scheduleTimerNotification(
   });
 }
 
+/** Le minuteur de repos est le seul à programmer des notifications. */
+export async function cancelTimerNotifications(): Promise<void> {
+  await Notifications.cancelAllScheduledNotificationsAsync();
+}
+
 export async function cancelNotification(notifId: string): Promise<void> {
   await Notifications.cancelScheduledNotificationAsync(notifId);
 }
