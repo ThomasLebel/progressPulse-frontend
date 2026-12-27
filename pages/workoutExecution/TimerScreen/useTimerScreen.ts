@@ -113,7 +113,8 @@ export function useTimerScreen(
   const [weight, setWeight] = useState(weightGoal.toString());
 
   const [emptyFields, setEmptyFields] = useState(false);
-  const [input, setInput] = useState(false);
+  // true quand l'utilisateur a validé sa saisie (reps / charge) : les champs sont bloqués.
+  const [isPerformanceValidated, setIsPerformanceValidated] = useState(false);
   const [showPicker, setShowPicker] = useState(false);
 
   // ── Sound ──────────────────────────────────────────────────────────────────
@@ -153,12 +154,12 @@ export function useTimerScreen(
   function validateFields() {
     const isValid = isCardio ? !!weight : !!reps && !!weight;
     setEmptyFields(!isValid);
-    setInput(isValid);
+    setIsPerformanceValidated(isValid);
   }
 
   const addSet = () => validateFields();
 
-  const updateSet = () => setInput(false);
+  const updateSet = () => setIsPerformanceValidated(false);
 
   const addRep = () => {
     const newReps = parseInt(reps) + 1;
@@ -198,7 +199,7 @@ export function useTimerScreen(
   };
 
   const validateSet = () => {
-    if (!input) {
+    if (!isPerformanceValidated) {
       setEmptyFields(true);
       return;
     }
@@ -241,7 +242,7 @@ export function useTimerScreen(
       initTimer({ exerciseID, minutes: restMinutes, secondes: restSeconds }),
     );
 
-    if (!input) return;
+    if (!isPerformanceValidated) return;
 
     const setToAdd = buildSetPayload({
       exerciseID,
@@ -325,7 +326,7 @@ export function useTimerScreen(
     weight,
     setWeight,
     emptyFields,
-    input,
+    isPerformanceValidated,
     // Timer
     time,
     timerKey,

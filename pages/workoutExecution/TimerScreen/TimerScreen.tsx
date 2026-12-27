@@ -37,7 +37,7 @@ export default function TimerScreen({ navigation, route }: Props) {
     weight,
     setWeight,
     emptyFields,
-    input,
+    isPerformanceValidated,
     showPicker,
     setShowPicker,
     minutes,
@@ -256,7 +256,7 @@ export default function TimerScreen({ navigation, route }: Props) {
                   <Text style={styles.inputTitle}>Reps :</Text>
                   <View style={styles.inputContainer}>
                     {/* Bouton - */}
-                    {!input && (
+                    {!isPerformanceValidated && (
                       <TouchableOpacity
                         style={styles.perfButton}
                         onPress={removeRep}
@@ -267,16 +267,17 @@ export default function TimerScreen({ navigation, route }: Props) {
 
                     {/* Input répétitions */}
                     <TextInput
-                      style={input ? styles.inputValidate : styles.input}
+                      style={isPerformanceValidated ? styles.inputValidate : styles.input}
                       keyboardType="numeric"
                       placeholder="0"
                       placeholderTextColor={COLORS.textSecondary}
                       value={reps}
                       onChangeText={setReps}
+                      editable={!isPerformanceValidated}
                     />
 
                     {/* Bouton + */}
-                    {!input && (
+                    {!isPerformanceValidated && (
                       <TouchableOpacity
                         style={styles.perfButton}
                         onPress={addRep}
@@ -298,7 +299,7 @@ export default function TimerScreen({ navigation, route }: Props) {
                 </Text>
                 <View style={styles.inputContainer}>
                   {/* Bouton - */}
-                  {!input && (
+                  {!isPerformanceValidated && (
                     <TouchableOpacity
                       style={styles.perfButton}
                       onPress={removeWeight}
@@ -309,16 +310,17 @@ export default function TimerScreen({ navigation, route }: Props) {
 
                   {/* Input Charge */}
                   <TextInput
-                    style={input ? styles.inputValidate : styles.input}
+                    style={isPerformanceValidated ? styles.inputValidate : styles.input}
                     keyboardType="numeric"
                     placeholder="0"
                     placeholderTextColor={COLORS.textSecondary}
                     value={weight}
                     onChangeText={setWeight}
+                    editable={!isPerformanceValidated}
                   />
 
                   {/* Bouton + */}
-                  {!input && (
+                  {!isPerformanceValidated && (
                     <TouchableOpacity
                       style={styles.perfButton}
                       onPress={addWeight}
@@ -336,20 +338,20 @@ export default function TimerScreen({ navigation, route }: Props) {
               <View style={styles.btnContainer}>
                 <Button
                   textButton={
-                    input ? "Modifier la saisie" : "Valider la saisie"
+                    isPerformanceValidated ? "Modifier la saisie" : "Valider la saisie"
                   }
                   textColor={"black"}
                   width="60%"
                   height={50}
                   background={COLORS.primary}
-                  onPress={input ? updateSet : addSet}
+                  onPress={isPerformanceValidated ? updateSet : addSet}
                 />
               </View>
             </View>
           </View>
 
           {/* <View style={styles.inputSection}>
-            {!input && (
+            {!isPerformanceValidated && (
               <LinearGradient
                 style={styles.linear}
                 colors={[COLORS.cardBackground, COLORS.cardBackground]}
@@ -412,7 +414,7 @@ export default function TimerScreen({ navigation, route }: Props) {
               </LinearGradient>
             )}
 
-            {input && (
+            {isPerformanceValidated && (
               <LinearGradient
                 style={styles.linearInput}
                 colors={[COLORS.cardBackground, COLORS.cardBackground]}
