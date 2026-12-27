@@ -51,6 +51,7 @@ import WorkoutTypeScreen from "./pages/workoutCreation/WorkoutTypeScreen";
 import { RootStackParamList, TabParamList } from "./models/navigation";
 import { navigationRef } from "./utils/navigationRef";
 import { requestNotificationPermissions } from "./utils/notifications";
+import { configureAudioMode } from "./utils/sounds";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -236,6 +237,7 @@ const TabNavigator = () => {
 export default function App() {
   useEffect(() => {
     requestNotificationPermissions();
+    configureAudioMode();
 
     const subscription = Notifications.addNotificationResponseReceivedListener(
       (response) => {
