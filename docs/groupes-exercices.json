@@ -1,0 +1,702 @@
+[
+  {
+    "_id": "6756b773f510263134c1e590",
+    "name": "Face Pull",
+    "muscleGroupe": "Épaules",
+    "gif": "assets/epaules/facepull.gif",
+    "movement": "arriere-epaule"
+  },
+  {
+    "_id": "6761923d9f79a78501f07233",
+    "name": "Oiseau Banc",
+    "muscleGroupe": "Épaules",
+    "gif": "assets/epaules/oiseauBanc.gif",
+    "movement": "arriere-epaule"
+  },
+  {
+    "_id": "6787cacf45f638637e6fbdd9",
+    "name": "Reverse Butterfly",
+    "muscleGroupe": "Dos",
+    "gif": "assets/dos/reverseButterfly.gif",
+    "movement": "arriere-epaule"
+  },
+  {
+    "_id": "67619aa49f79a78501f07248",
+    "name": "Assault Bike",
+    "muscleGroupe": "Cardio",
+    "gif": "assets/cardio/assaultBike.gif",
+    "movement": "cardio"
+  },
+  {
+    "_id": "67619aa49f79a78501f07249",
+    "name": "Escaliers",
+    "muscleGroupe": "Cardio",
+    "gif": "assets/cardio/escaliers.gif",
+    "movement": "cardio"
+  },
+  {
+    "_id": "6756c12ff510263134c1e5a6",
+    "name": "Rameur",
+    "muscleGroupe": "Cardio",
+    "gif": "assets/cardio/rameur.gif",
+    "movement": "cardio"
+  },
+  {
+    "_id": "6756c172f510263134c1e5a7",
+    "name": "Tapis",
+    "muscleGroupe": "Cardio",
+    "gif": "assets/cardio/tapis.gif",
+    "movement": "cardio"
+  },
+  {
+    "_id": "6756c1a3f510263134c1e5a8",
+    "name": "Vélo",
+    "muscleGroupe": "Cardio",
+    "gif": "assets/cardio/velo.gif",
+    "movement": "cardio"
+  },
+  {
+    "_id": "6756c1eff510263134c1e5a9",
+    "name": "Vélo elliptique",
+    "muscleGroupe": "Cardio",
+    "gif": "assets/cardio/veloelliptique.gif",
+    "movement": "cardio"
+  },
+  {
+    "_id": "6761998c9f79a78501f07240",
+    "name": "Crunch",
+    "muscleGroupe": "Abdominaux",
+    "gif": "assets/abdos/crunchSol.gif",
+    "movement": "crunch"
+  },
+  {
+    "_id": "6761998c9f79a78501f07244",
+    "name": "Crunch Machine",
+    "muscleGroupe": "Abdominaux",
+    "gif": "assets/abdos/crunchMachine.gif",
+    "movement": "crunch"
+  },
+  {
+    "_id": "6756b2e4f510263134c1e581",
+    "name": "Crunch poulie",
+    "muscleGroupe": "Abdominaux",
+    "gif": "assets/abdos/crunchpoulie.gif",
+    "movement": "crunch"
+  },
+  {
+    "_id": "6756b3ddf510263134c1e585",
+    "name": "Curl",
+    "muscleGroupe": "Biceps",
+    "gif": "assets/biceps/curl.gif",
+    "movement": "curl-biceps"
+  },
+  {
+    "_id": "67618dbf9f79a78501f07225",
+    "name": "Curl Barre",
+    "muscleGroupe": "Biceps",
+    "gif": "assets/biceps/curlBarre.gif",
+    "movement": "curl-biceps"
+  },
+  {
+    "_id": "67618dbf9f79a78501f07229",
+    "name": "Curl Incliné avec rotation",
+    "muscleGroupe": "Biceps",
+    "gif": "assets/biceps/curlInclineRotation.gif",
+    "movement": "curl-biceps"
+  },
+  {
+    "_id": "6756b461f510263134c1e587",
+    "name": "Curl poulie",
+    "muscleGroupe": "Biceps",
+    "gif": "assets/biceps/curlpoulie.gif",
+    "movement": "curl-biceps"
+  },
+  {
+    "_id": "67618dbf9f79a78501f0722a",
+    "name": "Curl Poulie Vis à Vis",
+    "muscleGroupe": "Biceps",
+    "gif": "assets/biceps/curlPoulieVisAVis.gif",
+    "movement": "curl-biceps"
+  },
+  {
+    "_id": "6787cbc145f638637e6fbdda",
+    "name": "Drag Curl",
+    "muscleGroupe": "Biceps",
+    "gif": "assets/biceps/dragCurl.gif",
+    "movement": "curl-biceps"
+  },
+  {
+    "_id": "6787ccf545f638637e6fbddb",
+    "name": "Curl inversé poulie",
+    "muscleGroupe": "Biceps",
+    "gif": "assets/biceps/curlInversePoulie.gif",
+    "movement": "curl-marteau"
+  },
+  {
+    "_id": "6756b424f510263134c1e586",
+    "name": "Curl marteau",
+    "muscleGroupe": "Biceps",
+    "gif": "assets/biceps/curlmarteau.gif",
+    "movement": "curl-marteau"
+  },
+  {
+    "_id": "67618dbf9f79a78501f07226",
+    "name": "Curl Concentré",
+    "muscleGroupe": "Biceps",
+    "gif": "assets/biceps/curlConcentre.gif",
+    "movement": "curl-pupitre"
+  },
+  {
+    "_id": "67618dbf9f79a78501f07228",
+    "name": "Curl Machine",
+    "muscleGroupe": "Biceps",
+    "gif": "assets/biceps/curlMachine.gif",
+    "movement": "curl-pupitre"
+  },
+  {
+    "_id": "6756b493f510263134c1e588",
+    "name": "Curl pupitre",
+    "muscleGroupe": "Biceps",
+    "gif": "assets/biceps/curlpupitre.gif",
+    "movement": "curl-pupitre"
+  },
+  {
+    "_id": "67618dbf9f79a78501f07227",
+    "name": "Curl Pupitre Barre EZ",
+    "muscleGroupe": "Biceps",
+    "gif": "assets/biceps/curlPupitreEz.gif",
+    "movement": "curl-pupitre"
+  },
+  {
+    "_id": "676180769f79a78501f07211",
+    "name": "Développé assis machine",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/developpeMachineAssisPectoraux.gif",
+    "movement": "developpe-couche"
+  },
+  {
+    "_id": "676180769f79a78501f07208",
+    "name": "Développé couché",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/developpecouche.gif",
+    "movement": "developpe-couche"
+  },
+  {
+    "_id": "6756bc9df510263134c1e599",
+    "name": "Développé couché haltères",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/developpecouchehalteres.gif",
+    "movement": "developpe-couche"
+  },
+  {
+    "_id": "676180769f79a78501f0720e",
+    "name": "Développé couché Smith machine",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/developpeCoucheSmithMachine.gif",
+    "movement": "developpe-couche"
+  },
+  {
+    "_id": "676180769f79a78501f0720c",
+    "name": "Développé décliné barre",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/developpeDeclineBarre.gif",
+    "movement": "developpe-couche"
+  },
+  {
+    "_id": "6761923d9f79a78501f07230",
+    "name": "Développé Arnold",
+    "muscleGroupe": "Épaules",
+    "gif": "assets/epaules/developpeArnold.gif",
+    "movement": "developpe-epaules"
+  },
+  {
+    "_id": "6761923d9f79a78501f07231",
+    "name": "Développé épaules haltères",
+    "muscleGroupe": "Épaules",
+    "gif": "assets/epaules/developpeEpaulesHalteres.gif",
+    "movement": "developpe-epaules"
+  },
+  {
+    "_id": "6787d0d145f638637e6fbddd",
+    "name": "Développé épaules machine",
+    "muscleGroupe": "Épaules",
+    "gif": "assets/epaules/developpeEpaulesMachine.gif",
+    "movement": "developpe-epaules"
+  },
+  {
+    "_id": "6756b61cf510263134c1e58d",
+    "name": "Développé militaire",
+    "muscleGroupe": "Épaules",
+    "gif": "assets/epaules/developpemilitaire.gif",
+    "movement": "developpe-epaules"
+  },
+  {
+    "_id": "6756bd2df510263134c1e59b",
+    "name": "Développé incliné",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/developpeincline.gif",
+    "movement": "developpe-incline"
+  },
+  {
+    "_id": "676180769f79a78501f07213",
+    "name": "Développé incliné haltères",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/developpeInclineHalteres.gif",
+    "movement": "developpe-incline"
+  },
+  {
+    "_id": "676180769f79a78501f0720b",
+    "name": "Développé incliné machine convergente",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/developpeInclineMachineConvergente.gif",
+    "movement": "developpe-incline"
+  },
+  {
+    "_id": "676180769f79a78501f07210",
+    "name": "Développé incliné poulie",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/developpeInclinePoulie.gif",
+    "movement": "developpe-incline"
+  },
+  {
+    "_id": "6787ac96eb5a4b7d9cb0de1f",
+    "name": "Développé incliné smith machine ",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/developpeInclineSmithMachine.gif",
+    "movement": "developpe-incline"
+  },
+  {
+    "_id": "6756bf9cf510263134c1e5a2",
+    "name": "Dips",
+    "muscleGroupe": "Triceps",
+    "gif": "assets/triceps/dips.gif",
+    "movement": "dips"
+  },
+  {
+    "_id": "67618fd09f79a78501f0722f",
+    "name": "Dips Banc",
+    "muscleGroupe": "Triceps",
+    "gif": "assets/triceps/dipsBanc.gif",
+    "movement": "dips"
+  },
+  {
+    "_id": "6756bce7f510263134c1e59a",
+    "name": "Butterfly",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/butterfly.gif",
+    "movement": "ecarte"
+  },
+  {
+    "_id": "676180769f79a78501f07215",
+    "name": "Écarté unilatéral poulie",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/ecarteUnilateralALlaPoulie.gif",
+    "movement": "ecarte"
+  },
+  {
+    "_id": "676180769f79a78501f0720a",
+    "name": "Écartés couché avec haltères",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/ecarteCoucheHaltere.gif",
+    "movement": "ecarte"
+  },
+  {
+    "_id": "676180769f79a78501f0720f",
+    "name": "Vis à vis couché",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/ecartesPoulieVisAVis.gif",
+    "movement": "ecarte"
+  },
+  {
+    "_id": "6756bd7bf510263134c1e59c",
+    "name": "Vis a vis poulie",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/ecartepoulie.gif",
+    "movement": "ecarte"
+  },
+  {
+    "_id": "676180769f79a78501f07214",
+    "name": "Vis à vis poulie haute",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/ecartePoulieVisAVisHaute.gif",
+    "movement": "ecarte"
+  },
+  {
+    "_id": "676180769f79a78501f07212",
+    "name": "Écartés incliné haltères",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/ecartesInclineAvecHalteres.gif",
+    "movement": "ecarte-incline"
+  },
+  {
+    "_id": "6787c2e945f638637e6fbdd8",
+    "name": "Vis à vis poulie basse",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/visAVisPoulieBasse.gif",
+    "movement": "ecarte-incline"
+  },
+  {
+    "_id": "6756b683f510263134c1e58e",
+    "name": "Élévations frontales",
+    "muscleGroupe": "Épaules",
+    "gif": "assets/epaules/elevationsfrontales.gif",
+    "movement": "elevation-frontale"
+  },
+  {
+    "_id": "6761923d9f79a78501f07232",
+    "name": "Élevations latérales haltères",
+    "muscleGroupe": "Épaules",
+    "gif": "assets/epaules/elevationLateralesHalteres.gif",
+    "movement": "elevation-laterale"
+  },
+  {
+    "_id": "6756b6dcf510263134c1e58f",
+    "name": "Élévations latérales poulie",
+    "muscleGroupe": "Épaules",
+    "gif": "assets/epaules/elevationslaterales.gif",
+    "movement": "elevation-laterale"
+  },
+  {
+    "_id": "6761923d9f79a78501f07234",
+    "name": "Élévations latérales poulie",
+    "muscleGroupe": "Épaules",
+    "gif": "assets/epaules/elevationLateralesPoulie.gif",
+    "movement": "elevation-laterale"
+  },
+  {
+    "_id": "676194539f79a78501f07237",
+    "name": "Extension poulie basse",
+    "muscleGroupe": "Fessiers",
+    "gif": "assets/fessiers/extensionsPoulieBasse.gif",
+    "movement": "extension-de-hanche"
+  },
+  {
+    "_id": "6756b803f510263134c1e592",
+    "name": "Hip-thrust",
+    "muscleGroupe": "Fessiers",
+    "gif": "assets/fessiers/hipthrust.gif",
+    "movement": "extension-de-hanche"
+  },
+  {
+    "_id": "6756bac1f510263134c1e594",
+    "name": "Reverse hyper-extension",
+    "muscleGroupe": "Fessiers",
+    "gif": "assets/fessiers/reversehyperextension.gif",
+    "movement": "extension-de-hanche"
+  },
+  {
+    "_id": "67618fd09f79a78501f0722c",
+    "name": "Extensions à la machine",
+    "muscleGroupe": "Triceps",
+    "gif": "assets/triceps/extensionMachine.gif",
+    "movement": "extension-triceps"
+  },
+  {
+    "_id": "6756c093f510263134c1e5a4",
+    "name": "Extensions triceps",
+    "muscleGroupe": "Triceps",
+    "gif": "assets/triceps/extensiontriceps.gif",
+    "movement": "extension-triceps"
+  },
+  {
+    "_id": "6756c0e2f510263134c1e5a5",
+    "name": "Extensions triceps corde",
+    "muscleGroupe": "Triceps",
+    "gif": "assets/triceps/extensiontricepscorde.gif",
+    "movement": "extension-triceps"
+  },
+  {
+    "_id": "67618fd09f79a78501f0722b",
+    "name": "Barre au front",
+    "muscleGroupe": "Triceps",
+    "gif": "assets/triceps/barreFront.gif",
+    "movement": "extension-triceps-bras-leves"
+  },
+  {
+    "_id": "67618fd09f79a78501f0722e",
+    "name": "Extension Verticale poulie basse",
+    "muscleGroupe": "Triceps",
+    "gif": "assets/triceps/extensionVerticalPoulieBasse.gif",
+    "movement": "extension-triceps-bras-leves"
+  },
+  {
+    "_id": "67618fd09f79a78501f0722d",
+    "name": "Extensions assis",
+    "muscleGroupe": "Triceps",
+    "gif": "assets/triceps/extensionAssis.gif",
+    "movement": "extension-triceps-bras-leves"
+  },
+  {
+    "_id": "6756bfeaf510263134c1e5a3",
+    "name": "Extensions haltères",
+    "muscleGroupe": "Triceps",
+    "gif": "assets/triceps/extensionhalteres.gif",
+    "movement": "extension-triceps-bras-leves"
+  },
+  {
+    "_id": "6756b7b1f510263134c1e591",
+    "name": "Fentes",
+    "muscleGroupe": "Fessiers",
+    "gif": "assets/fessiers/fentes.gif",
+    "movement": "fentes"
+  },
+  {
+    "_id": "6756bb15f510263134c1e595",
+    "name": "Fentes",
+    "muscleGroupe": "Ischio",
+    "gif": "assets/ischio/fente.gif",
+    "movement": "fentes"
+  },
+  {
+    "_id": "676197279f79a78501f0723d",
+    "name": "Fentes Kettlebell",
+    "muscleGroupe": "Quadriceps",
+    "gif": "assets/quadriceps/fentesKettleBell.gif",
+    "movement": "fentes"
+  },
+  {
+    "_id": "676194539f79a78501f07236",
+    "name": "Montées sur banc",
+    "muscleGroupe": "Fessiers",
+    "gif": "assets/fessiers/monteeBanc.gif",
+    "movement": "fentes"
+  },
+  {
+    "_id": "6761998c9f79a78501f07243",
+    "name": "Mountain Climber",
+    "muscleGroupe": "Abdominaux",
+    "gif": "assets/abdos/mountainClimber.gif",
+    "movement": "gainage"
+  },
+  {
+    "_id": "6756b253f510263134c1e580",
+    "name": "Planche",
+    "muscleGroupe": "Abdominaux",
+    "gif": "assets/abdos/planche.gif",
+    "movement": "gainage"
+  },
+  {
+    "_id": "6756b39cf510263134c1e584",
+    "name": "Roulette",
+    "muscleGroupe": "Abdominaux",
+    "gif": "assets/abdos/roulette.gif",
+    "movement": "gainage"
+  },
+  {
+    "_id": "6756bb71f510263134c1e596",
+    "name": "Leg curl",
+    "muscleGroupe": "Ischio",
+    "gif": "assets/ischio/legcurl.gif",
+    "movement": "leg-curl"
+  },
+  {
+    "_id": "676195ba9f79a78501f07239",
+    "name": "Leg Curl Assis Machine",
+    "muscleGroupe": "Ischio",
+    "gif": "assets/ischio/legCurlAssisMachine.gif",
+    "movement": "leg-curl"
+  },
+  {
+    "_id": "6756bf02f510263134c1e5a0",
+    "name": "Leg extension",
+    "muscleGroupe": "Quadriceps",
+    "gif": "assets/quadriceps/legextension.gif",
+    "movement": "leg-extension"
+  },
+  {
+    "_id": "6761998c9f79a78501f07245",
+    "name": "Flexions latérales haltère",
+    "muscleGroupe": "Abdominaux",
+    "gif": "assets/abdos/flexionLatHalteres.gif",
+    "movement": "obliques"
+  },
+  {
+    "_id": "6761998c9f79a78501f07242",
+    "name": "Planche latérale",
+    "muscleGroupe": "Abdominaux",
+    "gif": "assets/abdos/plancheLaterale.gif",
+    "movement": "obliques"
+  },
+  {
+    "_id": "6756beb7f510263134c1e59f",
+    "name": "Press",
+    "muscleGroupe": "Quadriceps",
+    "gif": "assets/quadriceps/press.gif",
+    "movement": "presse-a-cuisses"
+  },
+  {
+    "_id": "676195ba9f79a78501f0723b",
+    "name": "Presse cuisse incliné",
+    "muscleGroupe": "Ischio",
+    "gif": "assets/ischio/presseCuisseIncline.gif",
+    "movement": "presse-a-cuisses"
+  },
+  {
+    "_id": "676197279f79a78501f0723c",
+    "name": "Presse cuisse sur le côté",
+    "muscleGroupe": "Quadriceps",
+    "gif": "assets/quadriceps/presseCuisseCote.gif",
+    "movement": "presse-a-cuisses"
+  },
+  {
+    "_id": "676197cd9f79a78501f0723f",
+    "name": "Presse Horizontale",
+    "muscleGroupe": "Quadriceps",
+    "gif": "assets/quadriceps/presseHorizontale.gif",
+    "movement": "presse-a-cuisses"
+  },
+  {
+    "_id": "67618b2f9f79a78501f0721c",
+    "name": "Pull Over Poulie",
+    "muscleGroupe": "Dos",
+    "gif": "assets/dos/pullOverPoulie.gif",
+    "movement": "pull-over"
+  },
+  {
+    "_id": "676180769f79a78501f0720d",
+    "name": "Pullover haltère",
+    "muscleGroupe": "Pectoraux",
+    "gif": "assets/pectoraux/pullover.gif",
+    "movement": "pull-over"
+  },
+  {
+    "_id": "6761998c9f79a78501f07246",
+    "name": "Ciseaux",
+    "muscleGroupe": "Abdominaux",
+    "gif": "assets/abdos/ciseaux.gif",
+    "movement": "releve-de-jambes"
+  },
+  {
+    "_id": "6756b339f510263134c1e583",
+    "name": "Relevé de genoux ",
+    "muscleGroupe": "Abdominaux",
+    "gif": "assets/abdos/relevegenoux.gif",
+    "movement": "releve-de-jambes"
+  },
+  {
+    "_id": "6761998c9f79a78501f07241",
+    "name": "Relevés de genoux chaise romaine",
+    "muscleGroupe": "Abdominaux",
+    "gif": "assets/abdos/relevesGenouxChaiseRomaine.gif",
+    "movement": "releve-de-jambes"
+  },
+  {
+    "_id": "6756b525f510263134c1e58a",
+    "name": "Rowing barre",
+    "muscleGroupe": "Dos",
+    "gif": "assets/dos/rowingbarre.gif",
+    "movement": "rowing"
+  },
+  {
+    "_id": "67618b2f9f79a78501f07218",
+    "name": "Rowing haltère",
+    "muscleGroupe": "Dos",
+    "gif": "assets/dos/rowingHaltere.gif",
+    "movement": "rowing"
+  },
+  {
+    "_id": "67618b2f9f79a78501f0721a",
+    "name": "Rowing Machine",
+    "muscleGroupe": "Dos",
+    "gif": "assets/dos/rowingMachine.gif",
+    "movement": "rowing"
+  },
+  {
+    "_id": "6756b57af510263134c1e58b",
+    "name": "Tirage horizontal",
+    "muscleGroupe": "Dos",
+    "gif": "assets/dos/tiragehorizontal.gif",
+    "movement": "rowing"
+  },
+  {
+    "_id": "6756ba3df510263134c1e593",
+    "name": "Kettlebell swing",
+    "muscleGroupe": "Fessiers",
+    "gif": "assets/fessiers/kettlebellswing.gif",
+    "movement": "souleve-de-terre"
+  },
+  {
+    "_id": "6756bbb3f510263134c1e597",
+    "name": "Soulevé de terre",
+    "muscleGroupe": "Ischio",
+    "gif": "assets/ischio/soulevedeterre.gif",
+    "movement": "souleve-de-terre"
+  },
+  {
+    "_id": "6756bc0af510263134c1e598",
+    "name": "Soulevé de terre sumo",
+    "muscleGroupe": "Ischio",
+    "gif": "assets/ischio/soulevedeterresumo.gif",
+    "movement": "souleve-de-terre"
+  },
+  {
+    "_id": "676195ba9f79a78501f07238",
+    "name": "Front Squat Haltères",
+    "muscleGroupe": "Ischio",
+    "gif": "assets/ischio/frontSquatHalteres.gif",
+    "movement": "squat"
+  },
+  {
+    "_id": "6756bf49f510263134c1e5a1",
+    "name": "Hack squat",
+    "muscleGroupe": "Quadriceps",
+    "gif": "assets/quadriceps/hacksquat.gif",
+    "movement": "squat"
+  },
+  {
+    "_id": "6756be57f510263134c1e59e",
+    "name": "Squat",
+    "muscleGroupe": "Quadriceps",
+    "gif": "assets/quadriceps/squat.gif",
+    "movement": "squat"
+  },
+  {
+    "_id": "676194539f79a78501f07235",
+    "name": "Squat",
+    "muscleGroupe": "Fessiers",
+    "gif": "assets/fessiers/squat.gif",
+    "movement": "squat"
+  },
+  {
+    "_id": "6756b5c8f510263134c1e58c",
+    "name": "Tirage vertical",
+    "muscleGroupe": "Dos",
+    "gif": "assets/dos/tiragevertical.gif",
+    "movement": "tirage-vertical"
+  },
+  {
+    "_id": "67618b2f9f79a78501f0721b",
+    "name": "Tirage Vertical Machine",
+    "muscleGroupe": "Dos",
+    "gif": "assets/dos/tirageVerticalMachine.gif",
+    "movement": "tirage-vertical"
+  },
+  {
+    "_id": "67618b2f9f79a78501f0721d",
+    "name": "Tirage Vertical Prise Inversée",
+    "muscleGroupe": "Dos",
+    "gif": "assets/dos/tirageVerticalPriseInversee.gif",
+    "movement": "tirage-vertical"
+  },
+  {
+    "_id": "67618b2f9f79a78501f07219",
+    "name": "Tirage vertical prise serrée",
+    "muscleGroupe": "Dos",
+    "gif": "assets/dos/tirageVerticalPriseSeree.gif",
+    "movement": "tirage-vertical"
+  },
+  {
+    "_id": "6756b4d7f510263134c1e589",
+    "name": "Traction ",
+    "muscleGroupe": "Dos",
+    "gif": "assets/dos/traction.gif",
+    "movement": "tirage-vertical"
+  },
+  {
+    "_id": "67618b2f9f79a78501f07217",
+    "name": "Traction supination",
+    "muscleGroupe": "Dos",
+    "gif": "assets/dos/tractionSuppination.gif",
+    "movement": "tirage-vertical"
+  }
+]
