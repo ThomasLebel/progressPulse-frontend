@@ -83,11 +83,11 @@ export default function TimerScreen({ navigation, route }: Props) {
     );
 
     if (exercise.isCardio) {
-      navigation.navigate("startWorkout", { workoutID });
+      navigation.navigate("startWorkout", { workoutID }, { pop: true });
     } else if (exercise.currentSet < exercise.nbSets) {
-      navigation.navigate("exercice", { exerciseID, workoutID });
+      navigation.navigate("exercice", { exerciseID, workoutID }, { pop: true });
     } else {
-      navigation.navigate("startWorkout", { workoutID });
+      navigation.navigate("startWorkout", { workoutID }, { pop: true });
       sound.stop();
     }
   }

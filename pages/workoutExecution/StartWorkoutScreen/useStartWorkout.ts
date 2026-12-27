@@ -221,7 +221,7 @@ export function useStartWorkout(navigation: Navigation, workoutID: string) {
   };
 
   const handleGoToHome = () => {
-    navigation.navigate('TabNavigator', { screen: 'Home' });
+    navigation.navigate('TabNavigator', { screen: 'Home' }, { pop: true });
   };
 
   const handleDeleteWorkout = () => {
@@ -229,7 +229,7 @@ export function useStartWorkout(navigation: Navigation, workoutID: string) {
     apiDeleteWorkout(workoutID, user.token as string).then((data) => {
       if (data.deleted > 0) {
         dispatch(removeWorkout(workoutID));
-        navigation.navigate('TabNavigator', { screen: 'Home' });
+        navigation.navigate('TabNavigator', { screen: 'Home' }, { pop: true });
       }
       setIsLoading(false);
     });

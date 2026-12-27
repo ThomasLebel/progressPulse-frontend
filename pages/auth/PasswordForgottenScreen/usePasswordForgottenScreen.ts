@@ -102,7 +102,7 @@ export function usePasswordForgottenScreen(
   };
 
   const handleGoToSignin = () => {
-    navigation.navigate('Signin');
+    navigation.navigate('Signin', undefined, { pop: true });
   };
 
   return {

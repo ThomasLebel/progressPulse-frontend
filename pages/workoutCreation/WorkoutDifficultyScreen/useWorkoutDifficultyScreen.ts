@@ -12,7 +12,7 @@ export function useWorkoutDifficultyScreen(navigation: Navigation) {
   };
 
   const handleGoBack = () => {
-    navigation.navigate("WorkoutType");
+    navigation.navigate("WorkoutType", undefined, { pop: true });
   };
 
   return { difficultyOptions, handleNavigateToWorkout, handleGoBack };

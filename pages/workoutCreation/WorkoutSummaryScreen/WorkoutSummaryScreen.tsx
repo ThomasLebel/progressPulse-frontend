@@ -130,6 +130,7 @@ export default function WorkoutSummaryScreen({ navigation, route }: Props) {
             navigation.navigate(
               backTo as keyof RootStackParamList,
               { name } as never,
+              { pop: true },
             )
           }
           accessibilityLabel={`Permet de revenir sur la page ${backTo}`}

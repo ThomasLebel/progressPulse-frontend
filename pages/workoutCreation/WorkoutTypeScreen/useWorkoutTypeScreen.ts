@@ -9,7 +9,7 @@ export function useWorkoutTypeScreen(navigation: Navigation) {
   const dispatch = useDispatch();
 
   const handleGoHome = () => {
-    navigation.navigate("TabNavigator", { screen: "Home" });
+    navigation.navigate("TabNavigator", { screen: "Home" }, { pop: true });
   };
 
   const handleGoToPersonalized = () => {

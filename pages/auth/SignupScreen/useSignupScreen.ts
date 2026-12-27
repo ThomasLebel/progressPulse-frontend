@@ -46,7 +46,7 @@ export function useSignupScreen(navigation: SignupNavigation) {
   };
 
   const handleGoToSignin = () => {
-    navigation.navigate('Signin');
+    navigation.navigate('Signin', undefined, { pop: true });
   };
 
   return {

@@ -165,7 +165,7 @@ export function useWorkoutSummaryScreen(
         dispatch(addWorkout(workoutToAddToStore));
         setModalTitleVisible(false);
         dispatch(resetWorkoutCreation());
-        navigation.navigate("TabNavigator", { screen: "Home" });
+        navigation.navigate("TabNavigator", { screen: "Home" }, { pop: true });
         setSaving(false);
       } else {
         showSaveError(getSaveWorkoutError(data.error));

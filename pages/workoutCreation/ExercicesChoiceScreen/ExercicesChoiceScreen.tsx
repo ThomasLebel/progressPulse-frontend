@@ -49,17 +49,18 @@ export default function ExercicesChoicesScreen({ navigation, route }: Props) {
   };
 
   const handleBack = () => {
-    navigation.navigate("muscleGroup", {
-      workoutID: workoutID ?? undefined,
-      isWorkoutAlreadyCreated,
-    });
+    navigation.navigate(
+      "muscleGroup",
+      { workoutID: workoutID ?? undefined, isWorkoutAlreadyCreated },
+      { pop: true },
+    );
   };
 
   const handleValidate = () => {
     if (!isWorkoutAlreadyCreated) {
       navigation.navigate("workoutSummary", { backTo: "muscleGroup" });
     } else {
-      navigation.navigate("startWorkout", { workoutID: workoutID as string });
+      navigation.navigate("startWorkout", { workoutID: workoutID as string }, { pop: true });
     }
   };
 

@@ -109,7 +109,7 @@ export function useSettingsScreen(navigation: NativeStackNavigationProp<RootStac
     dispatch(removeAllWorkout());
     dispatch(resetWorkoutsHistory());
     dispatch(logout(undefined));
-    navigation.navigate('Signin');
+    navigation.navigate('Signin', undefined, { pop: true });
   };
 
   const handleGoToSong = () => {

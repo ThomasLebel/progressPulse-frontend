@@ -1,5 +1,5 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { NavigationContainer, Theme, useNavigation } from "@react-navigation/native";
+import { DefaultTheme, NavigationContainer, Theme, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import * as Notifications from "expo-notifications";
@@ -91,6 +91,7 @@ type AppDispatch = typeof store.dispatch;
 
 const navigationTheme: Theme = {
   dark: true,
+  fonts: DefaultTheme.fonts,
   colors: {
     background: "transparent",
     primary: COLORS.primary,
@@ -115,7 +116,7 @@ const TabNavigator = () => {
           dispatch(removeAllWorkout());
           dispatch(resetWorkoutsHistory());
           dispatch(logout(undefined));
-          navigation.navigate("Signin");
+          navigation.navigate("Signin", undefined, { pop: true });
         },
       },
     ]);
@@ -195,8 +196,9 @@ const TabNavigator = () => {
         tabBarStyle: {
           position: "absolute",
           bottom: 32,
-          left: 40,
-          right: 40,
+          // start/end et non left/right : la barre pose start: 0 et end: 0, qui sont prioritaires.
+          start: 40,
+          end: 40,
           backgroundColor: "transparent",
           borderRadius: 40,
           height: 64,
@@ -205,11 +207,9 @@ const TabNavigator = () => {
           paddingTop: 0,
           paddingBottom: 0,
         },
-        tabBarItemStyle: {
-          height: 64,
-          justifyContent: "center",
-          alignItems: "center",
-        },
+        tabBarItemStyle: { height: 64 },
+        // Icône sur toute la hauteur de la barre, pour garder le bouton Accueil surélevé.
+        tabBarIconStyle: { flex: 1 },
         contentStyle: { backgroundColor: "transparent" },
         sceneStyle: { backgroundColor: "transparent" },
       })}
@@ -257,10 +257,11 @@ export default function App() {
           workoutID?: string;
         };
         if (data?.exerciseID && data?.workoutID && navigationRef.isReady()) {
-          navigationRef.navigate("timer", {
-            exerciseID: data.exerciseID,
-            workoutID: data.workoutID,
-          });
+          navigationRef.navigate(
+            "timer",
+            { exerciseID: data.exerciseID, workoutID: data.workoutID },
+            { pop: true },
+          );
         }
       },
     );

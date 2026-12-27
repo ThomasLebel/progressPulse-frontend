@@ -48,12 +48,12 @@ export function useSongScreen(navigation: SongNavigationProp) {
     const data = await changeSoundApi(user.token as string, soundChoice);
     if (data.result === false) {
       setSoundChoice(null);
-      navigation.navigate("TabNavigator", { screen: "Settings" });
+      navigation.navigate("TabNavigator", { screen: "Settings" }, { pop: true });
       setIsLoading(false);
     } else {
       dispatch(changeSound(data.soundUpdated!));
       setSoundChoice(null);
-      navigation.navigate("TabNavigator", { screen: "Settings" });
+      navigation.navigate("TabNavigator", { screen: "Settings" }, { pop: true });
       setIsLoading(false);
     }
   };

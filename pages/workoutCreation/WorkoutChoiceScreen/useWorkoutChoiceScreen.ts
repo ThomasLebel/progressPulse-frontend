@@ -52,7 +52,7 @@ export function useWorkoutChoiceScreen(navigation: Navigation, route: Route) {
     });
   };
 
-  const handleBack = () => navigation.navigate("WorkoutDifficulty");
+  const handleBack = () => navigation.navigate("WorkoutDifficulty", undefined, { pop: true });
 
   const workoutItems: WorkoutItem[] = workouts.map((data, i) => ({
     key: i,

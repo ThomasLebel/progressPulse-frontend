@@ -66,7 +66,7 @@ export function useExercice(
   const openModal = () => setModalVisible(true);
   const closeModal = () => setModalVisible(false);
 
-  const goBack = () => navigation.navigate('startWorkout', { workoutID });
+  const goBack = () => navigation.navigate('startWorkout', { workoutID }, { pop: true });
   const goToTimer = () =>
     navigation.navigate('timer', { exerciseID, workoutID });
 

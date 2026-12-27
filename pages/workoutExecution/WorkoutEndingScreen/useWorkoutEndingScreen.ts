@@ -38,13 +38,13 @@ export function useWorkoutEndingScreen(
     postWorkoutHistory(payload).then((data) => {
       dispatch(addWorkout(data.workoutAdded));
       dispatch(resetCurrentWorkout());
-      navigation.navigate("TabNavigator", { screen: "Home" });
+      navigation.navigate("TabNavigator", { screen: "Home" }, { pop: true });
       setIsLoading(false);
     });
   };
 
   const handleBack = () => {
-    navigation.navigate("startWorkout", { workoutID });
+    navigation.navigate("startWorkout", { workoutID }, { pop: true });
   };
 
   return {

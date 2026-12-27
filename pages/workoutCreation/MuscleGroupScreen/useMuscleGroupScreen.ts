@@ -37,7 +37,7 @@ export function useMuscleGroupScreen(
     if (!isWorkoutAlreadyCreated) {
       navigation.navigate("workoutSummary", { backTo: "muscleGroup" });
     } else {
-      navigation.navigate("startWorkout", { workoutID: workoutID! });
+      navigation.navigate("startWorkout", { workoutID: workoutID! }, { pop: true });
     }
   };
 
@@ -46,7 +46,7 @@ export function useMuscleGroupScreen(
   };
 
   const handleBack = () => {
-    navigation.navigate("WorkoutType");
+    navigation.navigate("WorkoutType", undefined, { pop: true });
   };
 
   return {
