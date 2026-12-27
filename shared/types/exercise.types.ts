@@ -3,5 +3,7 @@ export interface Exercise {
   name: string;
   muscleGroupe: string; // field name as defined in DB schema
   description?: string;
-  image?: string;
+  image?: string; // ancienne clé d'image embarquée, plus utilisée par l'app
+  imageUrl?: string; // URL Cloudinary, change à chaque remplacement du GIF
+  movement?: string; // groupe d'exercices similaires, ex. "developpe-couche"
 }

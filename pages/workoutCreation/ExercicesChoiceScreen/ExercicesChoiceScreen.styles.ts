@@ -66,13 +66,16 @@ export const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "700",
   },
-  backgroundLoading: {
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    justifyContent: "center",
+  emptyContainer: {
     alignItems: "center",
+    gap: 16,
+    paddingTop: 40,
+    paddingHorizontal: 24,
+  },
+  emptyText: {
+    color: COLORS.textSecondary,
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: "center",
   },
 });

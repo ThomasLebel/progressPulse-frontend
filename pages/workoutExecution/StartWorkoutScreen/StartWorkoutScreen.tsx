@@ -156,7 +156,6 @@ export default function StartWorkoutScreen({ navigation, route }: Props) {
                   isEditable={isEditable}
                   startExercise={startExercise}
                   accessibilityLabel={`Commencer l'exercice ${exercise.exercise.name}`}
-                  image={exercise.exercise.image}
                 />
               ))}
             </View>

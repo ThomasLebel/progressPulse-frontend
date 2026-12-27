@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
@@ -6,12 +5,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { COLORS } from "../constants/theme";
 import { removeExercise } from "../reducers/workoutCreation";
 import { RootState } from "../reducers/store.types";
+import ExerciseImage from "./ExerciseImage";
 
 interface ExerciseBtnProps {
   exerciseID: string;
   textButton: string;
-  image: number | undefined;
-  openModal: (textButton: string, id: string, image: number | undefined) => void;
+  openModal: (textButton: string, id: string) => void;
   accessibilityLabel?: string;
   accessibilityHint?: string;
   isWorkoutAlreadyCreated?: boolean;
@@ -21,7 +20,6 @@ interface ExerciseBtnProps {
 const ExerciseBtn = ({
   exerciseID,
   textButton,
-  image,
   openModal,
   accessibilityLabel,
   accessibilityHint,
@@ -58,7 +56,7 @@ const ExerciseBtn = ({
 
   const handlePress = () => {
     if (!isAdded) {
-      openModal(textButton, exerciseID, image);
+      openModal(textButton, exerciseID);
     } else {
       dispatch(removeExercise(exerciseID));
     }
@@ -74,7 +72,7 @@ const ExerciseBtn = ({
     >
       <View style={[styles.card, isAdded && styles.cardAdded]}>
         <View style={styles.imageContainer}>
-          <Image source={image} style={styles.image} />
+          <ExerciseImage exerciseID={exerciseID} style={styles.image} />
         </View>
 
         <View style={styles.textContainer}>

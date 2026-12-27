@@ -1,68 +1,77 @@
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
+import { useDispatch } from "react-redux";
+import Button from "../../../components/Button";
 import ExerciseBtn from "../../../components/ExerciseBtn";
 import Loader from "../../../components/Loader";
 import Underline from "../../../components/Underline";
 import { COLORS } from "../../../constants/theme";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../../models/navigation";
+import { addExercise } from "../../../reducers/workoutCreation";
 import { styles } from "./ExercicesChoiceScreen.styles";
+import { useExerciseForm } from "./hooks/useExerciseForm";
+import { useMuscleExercises } from "./hooks/useMuscleExercises";
+import { useSaveToWorkout } from "./hooks/useSaveToWorkout";
 import AddExerciseModal from "./modals/AddExerciseModal";
-import { useExercicesChoice } from "./useExercicesChoice";
 
 type Props = NativeStackScreenProps<RootStackParamList, "exercicesChoices">;
 
 export default function ExercicesChoicesScreen({ navigation, route }: Props) {
-  const {
-    name,
-    isWorkoutAlreadyCreated,
-    workoutID,
-    sortedExercises,
-    modalVisible,
-    exerciseName,
-    charge,
-    setCharge,
-    nbSets,
-    setNbSets,
-    nbReps,
-    setNbReps,
-    restMinutes,
-    setRestMinutes,
-    restSeconds,
-    setRestSeconds,
-    emptyFields,
-    isCardio,
-    isLoading,
-    handleBack,
-    handleValidate,
-    validateLabel,
-    openModal,
-    closeModal,
-    addToWorkout,
-    addToExistingWorkout,
-  } = useExercicesChoice(navigation, route);
+  const { name, isWorkoutAlreadyCreated, workoutID } = route.params;
+  const dispatch = useDispatch();
+
+  const catalog = useMuscleExercises(name);
+  const form = useExerciseForm(name);
+  const workoutSave = useSaveToWorkout();
+
+  const validateLabel = isWorkoutAlreadyCreated
+    ? "Retourner à ma séance"
+    : "Voir le récap";
+
+  const closeModal = () => {
+    // Pendant l'envoi, la modale reste ouverte pour garder la saisie en cas d'échec.
+    if (workoutSave.isSaving) return;
+    workoutSave.clearError();
+    form.close();
+  };
+
+  const submitExercise = async () => {
+    const exercise = form.submit();
+    if (!exercise) return;
+
+    if (!isWorkoutAlreadyCreated) {
+      dispatch(addExercise(exercise));
+      form.close();
+    } else if (await workoutSave.save(workoutID as string, exercise)) {
+      form.close();
+    }
+  };
+
+  const handleBack = () => {
+    navigation.navigate("muscleGroup", {
+      workoutID: workoutID ?? undefined,
+      isWorkoutAlreadyCreated,
+    });
+  };
+
+  const handleValidate = () => {
+    if (!isWorkoutAlreadyCreated) {
+      navigation.navigate("workoutSummary", { backTo: "muscleGroup" });
+    } else {
+      navigation.navigate("startWorkout", { workoutID: workoutID as string });
+    }
+  };
 
   return (
     <View style={styles.container}>
       <AddExerciseModal
-        visible={modalVisible}
+        form={form}
+        isCardio={name === "Cardio"}
+        isSaving={workoutSave.isSaving}
+        hasSaveFailed={workoutSave.hasFailed}
         onClose={closeModal}
-        exerciseName={exerciseName}
-        isCardio={isCardio}
-        charge={charge}
-        setCharge={setCharge}
-        nbSets={nbSets}
-        setNbSets={setNbSets}
-        nbReps={nbReps}
-        setNbReps={setNbReps}
-        restMinutes={restMinutes}
-        setRestMinutes={setRestMinutes}
-        restSeconds={restSeconds}
-        setRestSeconds={setRestSeconds}
-        emptyFields={emptyFields}
-        isWorkoutAlreadyCreated={isWorkoutAlreadyCreated}
-        addToWorkout={addToWorkout}
-        addToExistingWorkout={addToExistingWorkout}
+        onSubmit={submitExercise}
       />
       <View style={styles.topContainer}>
         <View style={{ marginVertical: 20 }}>
@@ -79,18 +88,44 @@ export default function ExercicesChoicesScreen({ navigation, route }: Props) {
             paddingBottom: 75,
           }}
         >
-          {sortedExercises.map((exercise, i) => (
+          {catalog.exercises.map((exercise) => (
             <ExerciseBtn
-              key={i}
+              key={exercise._id}
               exerciseID={exercise._id}
               textButton={exercise.name}
-              image={exercise.imagePath}
-              openModal={openModal}
+              openModal={form.open}
               accessibilityLabel={`Sélectionné l'exercice ${exercise.name}`}
               workoutID={workoutID}
               isWorkoutAlreadyCreated={isWorkoutAlreadyCreated}
             />
           ))}
+          {catalog.exercises.length === 0 && (
+            <View style={styles.emptyContainer}>
+              {catalog.isLoading ? (
+                <Loader />
+              ) : (
+                <>
+                  <FontAwesome6
+                    name="cloud-arrow-down"
+                    size={48}
+                    color={COLORS.textSecondary}
+                  />
+                  <Text style={styles.emptyText}>
+                    Ces exercices ne sont pas encore sur ton téléphone.
+                    Connecte-toi à internet puis réessaie.
+                  </Text>
+                  <Button
+                    textButton="Réessayer"
+                    textColor={COLORS.background}
+                    width={200}
+                    background={COLORS.primary}
+                    onPress={catalog.reload}
+                    accessibilityLabel="Réessayer de récupérer les exercices"
+                  />
+                </>
+              )}
+            </View>
+          )}
         </ScrollView>
       </View>
       <View style={styles.bottomContainer}>
@@ -111,11 +146,6 @@ export default function ExercicesChoicesScreen({ navigation, route }: Props) {
           <Text style={styles.validateBtnText}>{validateLabel}</Text>
         </Pressable>
       </View>
-      {isLoading && (
-        <View style={styles.backgroundLoading}>
-          <Loader />
-        </View>
-      )}
     </View>
   );
 }

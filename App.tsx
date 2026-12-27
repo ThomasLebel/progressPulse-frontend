@@ -14,6 +14,7 @@ import { Provider, useDispatch } from "react-redux";
 import { persistReducer, persistStore } from "redux-persist";
 import { PersistGate } from "redux-persist/integration/react";
 import currentWorkout from "./reducers/currentWorkout";
+import exerciseCatalog from "./reducers/exerciseCatalog";
 import timer from "./reducers/timer";
 import user, { logout } from "./reducers/user";
 import workoutCreation from "./reducers/workoutCreation";
@@ -23,11 +24,12 @@ import workoutsHistory, {
 } from "./reducers/workoutsHistory";
 
 import { FontAwesome6 } from "@expo/vector-icons";
-import { COLORS } from "./constants/theme";
+import { BACKGROUND_GRADIENT, COLORS } from "./constants/theme";
 import AllExercisesScreen from "./pages/stats/AllExercisesScreen";
 import AllWorkoutsScreen from "./pages/stats/AllWorkoutsScreen";
 import ExercicesChoiceScreen from "./pages/workoutCreation/ExercicesChoiceScreen";
 import ExerciceScreen from "./pages/workoutExecution/ExerciceScreen";
+import ExerciseSetupGate from "./pages/setup/ExerciseSetupScreen";
 import ExercisesByMuscleScreen from "./pages/stats/ExercisesByMuscleScreen";
 import ExerciseStatsScreen from "./pages/stats/ExerciseStatsScreen";
 import HistoryScreen from "./pages/stats/HistoryScreen";
@@ -56,6 +58,13 @@ import { configureAudioMode } from "./utils/sounds";
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
+// Clé séparée : sur Android, AsyncStorage ne relit pas une valeur de plus de 2 Mo environ,
+// et l'historique des séances grossit déjà dans la clé principale.
+const exerciseCatalogConfig = {
+  key: "progressPulseExerciseCatalog",
+  storage: AsyncStorage,
+};
+
 const reducers = combineReducers({
   user,
   workouts,
@@ -63,10 +72,12 @@ const reducers = combineReducers({
   currentWorkout,
   workoutsHistory,
   timer,
+  exerciseCatalog: persistReducer(exerciseCatalogConfig, exerciseCatalog),
 });
 const persistConfig = {
   key: "progressPulse",
   storage: AsyncStorage,
+  blacklist: ["exerciseCatalog"],
 };
 const store = configureStore({
   reducer: persistReducer(persistConfig, reducers),
@@ -262,81 +273,83 @@ export default function App() {
       <PersistGate persistor={persistor}>
         <View style={{ flex: 1 }}>
           <LinearGradient
-            colors={["#0D0D36", "#2A1B5A", "#09091F"]}
+            colors={BACKGROUND_GRADIENT}
             style={StyleSheet.absoluteFill}
           />
-          <NavigationContainer ref={navigationRef} theme={navigationTheme}>
-            <Stack.Navigator
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: "transparent" },
-              }}
-            >
-              <Stack.Screen name="Signin" component={SigninScreen} />
-              <Stack.Screen
-                name="passwordForgotten"
-                component={PasswordForgottenScreen}
-              />
-              <Stack.Screen name="Signup" component={SignupScreen} />
-              <Stack.Screen
-                name="TabNavigator"
-                component={TabNavigator}
-                options={{ gestureEnabled: false }}
-              />
-              <Stack.Screen name="song" component={SongScreen} />
-              <Stack.Screen name="WorkoutType" component={WorkoutTypeScreen} />
-              <Stack.Screen
-                name="WorkoutDifficulty"
-                component={WorkoutDifficultyScreen}
-              />
-              <Stack.Screen
-                name="workoutChoice"
-                component={WorkoutChoiceScreen}
-              />
-              <Stack.Screen
-                name="workoutSummary"
-                component={WorkoutSummaryScreen}
-              />
-              <Stack.Screen name="muscleGroup" component={MuscleGroupScreen} />
-              <Stack.Screen
-                name="exercicesChoices"
-                component={ExercicesChoiceScreen}
-              />
-              <Stack.Screen
-                name="startWorkout"
-                component={StartWorkoutScreen}
-              />
-              <Stack.Screen name="exercice" component={ExerciceScreen} />
-              {/* Geste retour iOS désactivé : il se déclenchait en glissant sur la molette du pas. */}
-              <Stack.Screen
-                name="timer"
-                component={TimerScreen}
-                options={{ gestureEnabled: false }}
-              />
-              <Stack.Screen
-                name="workoutEnding"
-                component={WorkoutEndingScreen}
-              />
-              <Stack.Screen
-                name="historyWorkout"
-                component={HystoryWorkoutScreen}
-              />
-              <Stack.Screen name="history" component={HistoryScreen} />
-              <Stack.Screen
-                name="exerciseStats"
-                component={ExerciseStatsScreen}
-              />
-              <Stack.Screen
-                name="allExercises"
-                component={AllExercisesScreen}
-              />
-              <Stack.Screen name="allWorkouts" component={AllWorkoutsScreen} />
-              <Stack.Screen
-                name="exercisesByMuscle"
-                component={ExercisesByMuscleScreen}
-              />
-            </Stack.Navigator>
-          </NavigationContainer>
+          <ExerciseSetupGate>
+            <NavigationContainer ref={navigationRef} theme={navigationTheme}>
+              <Stack.Navigator
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: "transparent" },
+                }}
+              >
+                <Stack.Screen name="Signin" component={SigninScreen} />
+                <Stack.Screen
+                  name="passwordForgotten"
+                  component={PasswordForgottenScreen}
+                />
+                <Stack.Screen name="Signup" component={SignupScreen} />
+                <Stack.Screen
+                  name="TabNavigator"
+                  component={TabNavigator}
+                  options={{ gestureEnabled: false }}
+                />
+                <Stack.Screen name="song" component={SongScreen} />
+                <Stack.Screen name="WorkoutType" component={WorkoutTypeScreen} />
+                <Stack.Screen
+                  name="WorkoutDifficulty"
+                  component={WorkoutDifficultyScreen}
+                />
+                <Stack.Screen
+                  name="workoutChoice"
+                  component={WorkoutChoiceScreen}
+                />
+                <Stack.Screen
+                  name="workoutSummary"
+                  component={WorkoutSummaryScreen}
+                />
+                <Stack.Screen name="muscleGroup" component={MuscleGroupScreen} />
+                <Stack.Screen
+                  name="exercicesChoices"
+                  component={ExercicesChoiceScreen}
+                />
+                <Stack.Screen
+                  name="startWorkout"
+                  component={StartWorkoutScreen}
+                />
+                <Stack.Screen name="exercice" component={ExerciceScreen} />
+                {/* Geste retour iOS désactivé : il se déclenchait en glissant sur la molette du pas. */}
+                <Stack.Screen
+                  name="timer"
+                  component={TimerScreen}
+                  options={{ gestureEnabled: false }}
+                />
+                <Stack.Screen
+                  name="workoutEnding"
+                  component={WorkoutEndingScreen}
+                />
+                <Stack.Screen
+                  name="historyWorkout"
+                  component={HystoryWorkoutScreen}
+                />
+                <Stack.Screen name="history" component={HistoryScreen} />
+                <Stack.Screen
+                  name="exerciseStats"
+                  component={ExerciseStatsScreen}
+                />
+                <Stack.Screen
+                  name="allExercises"
+                  component={AllExercisesScreen}
+                />
+                <Stack.Screen name="allWorkouts" component={AllWorkoutsScreen} />
+                <Stack.Screen
+                  name="exercisesByMuscle"
+                  component={ExercisesByMuscleScreen}
+                />
+              </Stack.Navigator>
+            </NavigationContainer>
+          </ExerciseSetupGate>
         </View>
       </PersistGate>
     </Provider>

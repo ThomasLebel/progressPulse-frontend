@@ -78,14 +78,4 @@ export const styles = StyleSheet.create({
   validateBtnDisabled: {
     backgroundColor: 'rgba(139, 195, 74, 0.35)',
   },
-  backgroundLoading: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
 });

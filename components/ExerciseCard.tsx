@@ -1,11 +1,10 @@
 import { FontAwesome6 } from "@expo/vector-icons";
-import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSelector } from "react-redux";
 import { COLORS } from "../constants/theme";
 import { RootState } from "../reducers/store.types";
-import images from "../utils/images";
+import ExerciseImage from "./ExerciseImage";
 
 interface ExerciseCardProps {
   exerciseName: string;
@@ -30,8 +29,6 @@ interface ExerciseCardProps {
   handleDelete?: (exerciseID: string) => void;
   startExercise?: (exerciseID: string) => void;
   accessibilityLabel?: string;
-  image?: string;
-  exerciseAddedImg?: number;
 }
 
 const ExerciseCard = ({
@@ -48,8 +45,6 @@ const ExerciseCard = ({
   handleDelete,
   startExercise,
   accessibilityLabel,
-  image,
-  exerciseAddedImg,
 }: ExerciseCardProps) => {
   const currentWorkout = useSelector(
     (state: RootState) => state.currentWorkout.value,
@@ -57,8 +52,6 @@ const ExerciseCard = ({
   const currentExercise = currentWorkout.performances.find(
     (e) => e.exercise === exerciseID,
   );
-
-  const imagePath = image ? images[muscleGroup.toLowerCase()][image] : null;
 
   const [isCompleted, setIsCompleted] = useState(false);
 
@@ -101,11 +94,7 @@ const ExerciseCard = ({
     >
       <View style={[styles.card, isCompleted && styles.cardCompleted]}>
         <View style={styles.imageContainer}>
-          <Image
-            style={styles.image}
-            source={image ? imagePath : exerciseAddedImg}
-            contentFit="cover"
-          />
+          <ExerciseImage exerciseID={exerciseID} style={styles.image} />
         </View>
 
         <View style={styles.textContainer}>

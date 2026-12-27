@@ -2,7 +2,6 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import FontAwesome6 from 'react-native-vector-icons/FontAwesome6';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import ExerciseCard from '../../../components/ExerciseCard';
-import Loader from '../../../components/Loader';
 import Underline from '../../../components/Underline';
 import { COLORS } from '../../../constants/theme';
 import { RootStackParamList } from '../../../models/navigation';
@@ -20,7 +19,8 @@ export default function WorkoutSummaryScreen({ navigation, route }: Props) {
     name,
     modalCustomSetsVisible,
     modalTitleVisible,
-    setModalTitleVisible,
+    openModalTitle,
+    closeModalTitle,
     exerciseName,
     muscleGroup,
     charge,
@@ -38,8 +38,8 @@ export default function WorkoutSummaryScreen({ navigation, route }: Props) {
     setWorkoutName,
     selectedIcon,
     setSelectedIcon,
-    postError,
-    isLoading,
+    saveError,
+    isSaving,
     groupedExercises,
     closeModalCustomSets,
     openModalCustomSets,
@@ -52,13 +52,14 @@ export default function WorkoutSummaryScreen({ navigation, route }: Props) {
     <View style={styles.container}>
       <ModalTitle
         visible={modalTitleVisible}
-        onClose={() => setModalTitleVisible(false)}
+        onClose={closeModalTitle}
         workoutName={workoutName}
         onChangeWorkoutName={setWorkoutName}
         selectedIcon={selectedIcon}
         onSelectIcon={setSelectedIcon}
         emptyFields={emptyFields}
-        postError={postError}
+        saveError={saveError}
+        isSaving={isSaving}
         onSubmit={handleSubmit}
       />
       <ModalCustomSets
@@ -114,7 +115,6 @@ export default function WorkoutSummaryScreen({ navigation, route }: Props) {
                     openModalCustomSets={openModalCustomSets}
                     handleDelete={handleDelete}
                     accessibilityLabel={`Donnée de l'exercice ${exercise.exerciseName}`}
-                    exerciseAddedImg={exercise.imagePath}
                   />
                 );
               })}
@@ -142,18 +142,13 @@ export default function WorkoutSummaryScreen({ navigation, route }: Props) {
             styles.validateBtn,
             Object.keys(groupedExercises).length === 0 && styles.validateBtnDisabled,
           ]}
-          onPress={() => Object.keys(groupedExercises).length > 0 && setModalTitleVisible(true)}
+          onPress={() => Object.keys(groupedExercises).length > 0 && openModalTitle()}
           accessibilityLabel="Valider la séance"
         >
           <FontAwesome6 name="check" size={15} color={COLORS.background} />
           <Text style={styles.validateBtnText}>Valider ma séance</Text>
         </Pressable>
       </View>
-      {isLoading && (
-        <View style={styles.backgroundLoading}>
-          <Loader />
-        </View>
-      )}
     </View>
   );
 }

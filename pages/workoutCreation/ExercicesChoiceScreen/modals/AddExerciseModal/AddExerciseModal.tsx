@@ -10,54 +10,31 @@ import {
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import Underline from "../../../../../components/Underline";
 import { COLORS } from "../../../../../constants/theme";
+import { ExerciseForm } from "../../hooks/useExerciseForm";
 import { styles } from "./AddExerciseModal.styles";
 
 interface AddExerciseModalProps {
-  visible: boolean;
-  onClose: () => void;
-  exerciseName: string;
+  form: ExerciseForm;
   isCardio: boolean;
-  charge: string;
-  setCharge: (value: string) => void;
-  nbSets: string;
-  setNbSets: (value: string) => void;
-  nbReps: string;
-  setNbReps: (value: string) => void;
-  restMinutes: string;
-  setRestMinutes: (value: string) => void;
-  restSeconds: string;
-  setRestSeconds: (value: string) => void;
-  emptyFields: boolean;
-  isWorkoutAlreadyCreated?: boolean;
-  addToWorkout: () => void;
-  addToExistingWorkout: () => void | Promise<void>;
+  isSaving: boolean;
+  hasSaveFailed: boolean;
+  onClose: () => void;
+  onSubmit: () => void;
 }
 
 export default function AddExerciseModal({
-  visible,
-  onClose,
-  exerciseName,
+  form,
   isCardio,
-  charge,
-  setCharge,
-  nbSets,
-  setNbSets,
-  nbReps,
-  setNbReps,
-  restMinutes,
-  setRestMinutes,
-  restSeconds,
-  setRestSeconds,
-  emptyFields,
-  isWorkoutAlreadyCreated,
-  addToWorkout,
-  addToExistingWorkout,
+  isSaving,
+  hasSaveFailed,
+  onClose,
+  onSubmit,
 }: AddExerciseModalProps) {
   return (
     <Modal
       animationType="fade"
       transparent={true}
-      visible={visible}
+      visible={form.isOpen}
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView
@@ -75,7 +52,7 @@ export default function AddExerciseModal({
             />
           </View>
           <View style={styles.modalTitleContainer}>
-            <Text style={styles.modalTitle}>{exerciseName}</Text>
+            <Text style={styles.modalTitle}>{form.exerciseName}</Text>
             <Underline width={70} />
           </View>
           <View style={styles.infoContainer}>
@@ -100,8 +77,8 @@ export default function AddExerciseModal({
               placeholder={isCardio ? "Resistance/Inclinaison" : "Charge"}
               placeholderTextColor={COLORS.textSecondary}
               keyboardType="numeric"
-              onChangeText={(value) => setCharge(value)}
-              value={charge}
+              onChangeText={form.setCharge}
+              value={form.charge}
               accessibilityLabel="Entrez la charge ou la résistance pour l'exercice"
             />
             {!isCardio && (
@@ -112,9 +89,9 @@ export default function AddExerciseModal({
                   placeholder="Nombre de séries"
                   placeholderTextColor={COLORS.textSecondary}
                   keyboardType="numeric"
-                  onChangeText={(value) => setNbSets(value)}
+                  onChangeText={form.setNbSets}
                   accessibilityLabel="Entrez le nombres de série pour l'exercice"
-                  value={nbSets}
+                  value={form.nbSets}
                 />
                 <Text style={styles.inputText}>Nombre de répétitions</Text>
                 <TextInput
@@ -122,9 +99,9 @@ export default function AddExerciseModal({
                   placeholder="Nombre de répétitions"
                   placeholderTextColor={COLORS.textSecondary}
                   keyboardType="numeric"
-                  onChangeText={(value) => setNbReps(value)}
+                  onChangeText={form.setNbReps}
                   accessibilityLabel="Entrez le nombres de répétitions pour l'exercice"
-                  value={nbReps}
+                  value={form.nbReps}
                 />
               </>
             )}
@@ -139,9 +116,9 @@ export default function AddExerciseModal({
                 placeholder="Minutes"
                 placeholderTextColor={COLORS.textSecondary}
                 keyboardType="numeric"
-                onChangeText={(value) => setRestMinutes(value)}
+                onChangeText={form.setRestMinutes}
                 accessibilityLabel="Entrez le nombres de minutes pour l'exercice"
-                value={restMinutes}
+                value={form.restMinutes}
               />
               <Text style={styles.inputText}>{isCardio ? "h" : "min"}</Text>
               <TextInput
@@ -149,26 +126,35 @@ export default function AddExerciseModal({
                 placeholder="Secondes"
                 placeholderTextColor={COLORS.textSecondary}
                 keyboardType="numeric"
-                onChangeText={(value) => setRestSeconds(value)}
+                onChangeText={form.setRestSeconds}
                 accessibilityLabel="Entrez le nombres de secondes pour l'exercice"
-                value={restSeconds}
+                value={form.restSeconds}
               />
               <Text style={styles.inputText}>{isCardio ? "min" : "sec"}</Text>
             </View>
           </View>
-          {emptyFields && (
+          {form.emptyFields && (
             <Text style={styles.errorMessage}>
               Veuillez remplir tous les champs
             </Text>
           )}
+          {hasSaveFailed && (
+            <Text style={styles.errorMessage}>
+              L'exercice n'a pas pu être ajouté. Vérifie ta connexion puis
+              réessaie
+            </Text>
+          )}
           <TouchableOpacity
             activeOpacity={0.8}
-            style={styles.button}
-            onPress={!isWorkoutAlreadyCreated ? addToWorkout : addToExistingWorkout}
+            style={[styles.button, isSaving && styles.buttonDisabled]}
+            onPress={onSubmit}
+            disabled={isSaving}
             accessibilityLabel="Ajouter l'exercice avec les modifications faites à la séance"
             accessibilityHint="Ferme la modale"
           >
-            <Text style={styles.buttonText}>Ajouter à la séance</Text>
+            <Text style={styles.buttonText}>
+              {isSaving ? "Ajout en cours…" : "Ajouter à la séance"}
+            </Text>
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>

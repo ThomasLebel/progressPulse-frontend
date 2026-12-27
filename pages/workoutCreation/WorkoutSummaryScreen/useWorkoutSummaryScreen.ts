@@ -1,6 +1,6 @@
 import { RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootStackParamList } from "../../../models/navigation";
 import { RootState } from "../../../reducers/store.types";
@@ -11,12 +11,14 @@ import {
   updateCustomSets,
 } from "../../../reducers/workoutCreation";
 import { addWorkout } from "../../../reducers/workouts";
-import { saveWorkout } from "./workoutSummaryScreen.api";
+import { saveWorkout, SaveWorkoutResponse } from "./workoutSummaryScreen.api";
 import {
   buildCustomSets,
   buildWorkoutPayload,
   convertRestForStorage,
+  getSaveWorkoutError,
   groupExercisesByMuscleGroup,
+  SaveWorkoutError,
 } from "./workoutSummaryScreen.service";
 
 type WorkoutSummaryNavProp = NativeStackNavigationProp<
@@ -43,8 +45,9 @@ export function useWorkoutSummaryScreen(
   const [emptyFields, setEmptyFields] = useState(false);
   const [workoutName, setWorkoutName] = useState("");
   const [muscleGroup, setMuscleGroup] = useState("");
-  const [postError, setPostError] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [saveError, setSaveError] = useState<SaveWorkoutError | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const isSavingRef = useRef(false); // à jour tout de suite, contrairement au state : pas de double envoi
   const [selectedIcon, setSelectedIcon] = useState("dumbbell");
 
   const dispatch = useDispatch();
@@ -113,7 +116,25 @@ export function useWorkoutSummaryScreen(
     closeModalCustomSets();
   };
 
+  const closeModalTitle = () => {
+    // Pendant l'envoi, la modale reste ouverte pour garder la saisie en cas d'échec.
+    if (isSavingRef.current) return;
+    setSaveError(null);
+    setModalTitleVisible(false);
+  };
+
+  const setSaving = (value: boolean) => {
+    isSavingRef.current = value;
+    setIsSaving(value);
+  };
+
+  const showSaveError = (error: SaveWorkoutError) => {
+    setSaveError(error);
+    setSaving(false);
+  };
+
   const handleSubmit = async () => {
+    if (isSavingRef.current) return;
     if (!workoutName) {
       setEmptyFields(true);
     } else {
@@ -125,11 +146,16 @@ export function useWorkoutSummaryScreen(
         workout.exercises,
         selectedIcon,
       );
-      setModalTitleVisible(false);
-      setIsLoading(true);
-      const data = await saveWorkout(payload);
+      setSaveError(null);
+      setSaving(true);
+      let data: SaveWorkoutResponse;
+      try {
+        data = await saveWorkout(payload);
+      } catch {
+        showSaveError("notSaved");
+        return;
+      }
       if (data.result === true && data.userWorkout) {
-        setPostError(false);
         const workoutToAddToStore = {
           _id: data.userWorkout._id,
           name: data.userWorkout.name,
@@ -140,11 +166,9 @@ export function useWorkoutSummaryScreen(
         setModalTitleVisible(false);
         dispatch(resetWorkoutCreation());
         navigation.navigate("TabNavigator", { screen: "Home" });
-        setIsLoading(false);
+        setSaving(false);
       } else {
-        setModalTitleVisible(true);
-        setPostError(true);
-        setIsLoading(false);
+        showSaveError(getSaveWorkoutError(data.error));
       }
     }
   };
@@ -154,7 +178,8 @@ export function useWorkoutSummaryScreen(
     name,
     modalCustomSetsVisible,
     modalTitleVisible,
-    setModalTitleVisible,
+    openModalTitle: () => setModalTitleVisible(true),
+    closeModalTitle,
     exerciseName,
     muscleGroup,
     charge,
@@ -172,8 +197,8 @@ export function useWorkoutSummaryScreen(
     setWorkoutName,
     selectedIcon,
     setSelectedIcon,
-    postError,
-    isLoading,
+    saveError,
+    isSaving,
     groupedExercises,
     closeModalCustomSets,
     openModalCustomSets,

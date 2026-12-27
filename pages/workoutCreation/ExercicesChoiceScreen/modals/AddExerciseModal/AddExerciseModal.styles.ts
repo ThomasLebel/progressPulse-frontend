@@ -95,6 +95,9 @@ export const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: 12,
   },
+  buttonDisabled: {
+    opacity: 0.5,
+  },
   button: {
     backgroundColor: COLORS.primary,
     height: 44,

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { COLORS } from '../../../../../constants/theme';
+import { SaveWorkoutError } from '../../workoutSummaryScreen.service';
 import { styles } from './ModalTitle.styles';
 
 const WORKOUT_ICONS = [
@@ -46,7 +47,8 @@ interface ModalTitleProps {
   selectedIcon: string;
   onSelectIcon: (iconName: string) => void;
   emptyFields: boolean;
-  postError: boolean;
+  saveError: SaveWorkoutError | null;
+  isSaving: boolean;
   onSubmit: () => void;
 }
 
@@ -58,7 +60,8 @@ export default function ModalTitle({
   selectedIcon,
   onSelectIcon,
   emptyFields,
-  postError,
+  saveError,
+  isSaving,
   onSubmit,
 }: ModalTitleProps) {
   return (
@@ -134,19 +137,27 @@ export default function ModalTitle({
           {emptyFields && (
             <Text style={styles.errorMessage}>Veuillez saisir un nom de séance</Text>
           )}
-          {postError && (
+          {saveError === 'nameTaken' && (
             <Text style={styles.errorMessage}>
               Ce nom est déjà attribué à l'une de vos séances. Choisissez un autre nom
             </Text>
           )}
+          {saveError === 'notSaved' && (
+            <Text style={styles.errorMessage}>
+              Ta séance n'a pas pu être enregistrée. Vérifie ta connexion puis réessaie
+            </Text>
+          )}
           <TouchableOpacity
             activeOpacity={0.8}
-            style={styles.button}
+            style={[styles.button, isSaving && styles.buttonDisabled]}
             onPress={onSubmit}
+            disabled={isSaving}
             accessibilityLabel="Valider le nom donné à la séance"
             accessibilityHint="Vous serez redirigé vers la page d'accueil après la validation."
           >
-            <Text style={styles.buttonText}>Valider ma séance</Text>
+            <Text style={styles.buttonText}>
+              {isSaving ? 'Enregistrement…' : 'Valider ma séance'}
+            </Text>
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>

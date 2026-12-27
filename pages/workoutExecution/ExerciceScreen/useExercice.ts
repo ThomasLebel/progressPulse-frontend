@@ -1,9 +1,7 @@
 import { Dimensions } from 'react-native';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import images from '../../../utils/images';
 import {
-  findExerciseImage,
   splitDescriptionIntoSentences,
   formatHistoryDate,
   formatCardioDuration,
@@ -34,7 +32,6 @@ export function useExercice(
     (exercise: WorkoutExercise) => exercise.exercise._id === exerciseID,
   )!;
   const muscleGroup = exerciseSelected.exercise.muscleGroupe;
-  const imagePath = findExerciseImage(exerciseSelected.exercise, images);
   const descriptionSentences = splitDescriptionIntoSentences(
     exerciseSelected.exercise.description ?? '',
   );
@@ -76,7 +73,6 @@ export function useExercice(
   return {
     exerciseSelected,
     muscleGroup,
-    imagePath,
     descriptionSentences,
     screenWidth,
     currentSet,

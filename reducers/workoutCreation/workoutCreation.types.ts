@@ -6,7 +6,6 @@ export interface WorkoutExerciseCreation {
   muscleGroup: string;
   rest: number;
   customSets: CustomSet[];
-  imagePath: number | undefined;
 }
 
 export interface WorkoutCreationState {

@@ -1,5 +1,4 @@
 import { FontAwesome6 } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   Platform,
@@ -11,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import ExerciseImage from '../../../components/ExerciseImage';
 import { COLORS } from '../../../constants/theme';
 import { RootStackParamList } from '../../../models/navigation';
 import { styles } from './ExerciceScreen.styles';
@@ -24,7 +24,6 @@ export default function ExerciceScreen({ navigation, route }: Props) {
   const {
     exerciseSelected,
     muscleGroup,
-    imagePath,
     descriptionSentences,
     screenWidth,
     currentSet,
@@ -52,7 +51,11 @@ export default function ExerciceScreen({ navigation, route }: Props) {
 
       {/* ── Full-width GIF with gradient overlay ── */}
       <View style={styles.imageWrapper}>
-        <Image style={styles.image} source={imagePath} contentFit="contain" />
+        <ExerciseImage
+          exerciseID={exerciseID}
+          style={styles.image}
+          contentFit="contain"
+        />
         <LinearGradient
           colors={['transparent', '#2A1B5A']}
           style={styles.imageGradient}

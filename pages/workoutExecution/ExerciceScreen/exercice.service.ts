@@ -1,16 +1,3 @@
-import { Exercise } from '../../../shared/types';
-import { ExerciseImageMap } from '../../../utils/images';
-
-/**
- * Retourne le chemin de l'image correspondant à un exercice.
- */
-export function findExerciseImage(
-  exercise: Exercise,
-  images: ExerciseImageMap,
-): number | undefined {
-  return images[exercise.muscleGroupe.toLowerCase()]?.[exercise.image ?? ''];
-}
-
 /**
  * Découpe le texte de description en phrases individuelles.
  */

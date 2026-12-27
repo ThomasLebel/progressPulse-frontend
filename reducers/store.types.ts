@@ -4,6 +4,7 @@ import { CurrentWorkoutState } from './currentWorkout/currentWorkout.types';
 import { WorkoutHistory } from '../shared/types';
 import { WorkoutCreationState } from './workoutCreation/workoutCreation.types';
 import { TimerState } from './timer/timer.types';
+import { ExerciseCatalogState } from './exerciseCatalog/exerciseCatalog.types';
 
 export interface RootState {
   user: { value: UserState };
@@ -12,4 +13,5 @@ export interface RootState {
   currentWorkout: { value: CurrentWorkoutState };
   workoutsHistory: { value: WorkoutHistory[] };
   timer: { value: TimerState };
+  exerciseCatalog: { value: ExerciseCatalogState };
 }

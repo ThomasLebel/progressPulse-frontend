@@ -6,6 +6,8 @@ export interface RestDisplay {
   seconds: number;
 }
 
+export type SaveWorkoutError = 'nameTaken' | 'notSaved';
+
 export interface WorkoutPayload {
   userToken: string;
   name: string;
@@ -87,6 +89,11 @@ export function buildWorkoutPayload(
     exercices,
     image: imageName,
   };
+}
+
+/** Distingue un nom déjà pris des autres refus du serveur. */
+export function getSaveWorkoutError(serverError?: string): SaveWorkoutError {
+  return serverError === 'Workout name already exist' ? 'nameTaken' : 'notSaved';
 }
 
 export function getRandomImageIndex(imagesLength: number): number {

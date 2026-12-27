@@ -1,3 +1,6 @@
+/** Dégradé de fond de toute l'app. */
+export const BACKGROUND_GRADIENT = ["#0D0D36", "#2A1B5A", "#09091F"] as const;
+
 export const COLORS = {
   primary: "#8BC34A",
 
