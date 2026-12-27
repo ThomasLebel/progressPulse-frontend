@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { formatWeight, parseWeight } from "../stepWheel.service";
+
 interface PerformanceInputsParams {
   isCardio: boolean;
   repsGoal: number;
@@ -13,12 +15,10 @@ export function usePerformanceInputs({
   weightGoal,
 }: PerformanceInputsParams) {
   const [reps, setReps] = useState(repsGoal.toString());
-  const [weight, setWeight] = useState(weightGoal.toString());
+  const [weight, setWeight] = useState(formatWeight(weightGoal));
   const [hasError, setHasError] = useState(false);
   // true quand l'utilisateur a validé sa saisie : les champs sont bloqués.
   const [isValidated, setIsValidated] = useState(false);
-
-  const weightStep = isCardio ? 0.5 : 1.25;
 
   return {
     reps,
@@ -37,13 +37,9 @@ export function usePerformanceInputs({
       setReps((parseInt(reps) - 1).toString());
     },
 
-    addWeight() {
-      setWeight((parseFloat(weight) + weightStep).toString());
-    },
-
-    removeWeight() {
-      const newWeight = parseFloat(weight) - weightStep;
-      setWeight(newWeight < 0 ? "0" : newWeight.toString());
+    /** Ajoute `amount` à la charge (l'enlève s'il est négatif), sans passer sous 0. */
+    changeWeight(amount: number) {
+      setWeight(formatWeight(Math.max(0, parseWeight(weight) + amount)));
     },
 
     /** Bloque les champs s'ils sont remplis, sinon affiche l'erreur. */

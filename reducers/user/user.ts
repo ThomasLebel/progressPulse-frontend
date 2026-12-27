@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { WeightEntry, FitnessTarget, SoundName } from '../../shared/types';
-import { UserState, LoginPayload } from './user.types';
+import { UserState, LoginPayload, SetWeightStepPayload } from './user.types';
 
 const initialState: { value: UserState } = {
   value: {
@@ -62,6 +62,12 @@ export const userSlice = createSlice({
     setStatsPeriod: (state, action: PayloadAction<string>) => {
       state.value.statsPeriod = action.payload;
     },
+
+    setWeightStep: (state, action: PayloadAction<SetWeightStepPayload>) => {
+      const { isCardio, step } = action.payload;
+      if (isCardio) state.value.cardioStep = step;
+      else state.value.weightStep = step;
+    },
   },
 });
 
@@ -74,6 +80,7 @@ export const {
   updateTarget,
   updateUsername,
   setStatsPeriod,
+  setWeightStep,
 } = userSlice.actions;
 
 export default userSlice.reducer;

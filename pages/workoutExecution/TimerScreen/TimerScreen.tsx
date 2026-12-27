@@ -1,3 +1,4 @@
+import Feather from "@expo/vector-icons/Feather";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -23,12 +24,17 @@ import Button from "../../../components/Button";
 import { COLORS } from "../../../constants/theme";
 import { RootStackParamList } from "../../../models/navigation";
 import { addExerciseSet } from "../../../reducers/currentWorkout";
+import StepButton from "./components/StepButton";
+import StepWheel from "./components/StepWheel";
 import { styles } from "./TimerScreen.styles";
+import { formatWeight } from "./stepWheel.service";
 import { buildSetPayload } from "./timerScreen.service";
 import { useCurrentExercise } from "./hooks/useCurrentExercise";
 import { usePerformanceInputs } from "./hooks/usePerformanceInputs";
 import { useRestTimer } from "./hooks/useRestTimer";
+import { StepSign, useStepWheel } from "./hooks/useStepWheel";
 import { useTimerSound } from "./hooks/useTimerSound";
+import { useWeightStep } from "./hooks/useWeightStep";
 
 type Props = NativeStackScreenProps<RootStackParamList, "timer">;
 
@@ -44,7 +50,23 @@ export default function TimerScreen({ navigation, route }: Props) {
   });
   const performance = usePerformanceInputs(exercise);
   const sound = useTimerSound();
+  const weightStep = useWeightStep(exercise.isCardio);
+  const wheel = useStepWheel({
+    step: weightStep.value,
+    onTap: applyWeightStep,
+    onSelect: selectWeightStep,
+  });
   const [showPicker, setShowPicker] = useState(false);
+
+  function applyWeightStep(sign: StepSign) {
+    performance.changeWeight(sign * weightStep.value);
+  }
+
+  /** Applique le pas choisi sur la molette et le garde pour les prochains appuis. */
+  function selectWeightStep(sign: StepSign, step: number) {
+    performance.changeWeight(sign * step);
+    weightStep.change(step);
+  }
 
   /** Enregistre la série, puis passe à la suivante ou revient à la séance. */
   function saveSetAndNavigate() {
@@ -286,7 +308,11 @@ export default function TimerScreen({ navigation, route }: Props) {
                         style={styles.perfButton}
                         onPress={performance.removeRep}
                       >
-                        <Text style={styles.perfButtonText}>−</Text>
+                        <Feather
+                          name="minus"
+                          size={22}
+                          color={COLORS.textPrimary}
+                        />
                       </TouchableOpacity>
                     )}
 
@@ -307,7 +333,11 @@ export default function TimerScreen({ navigation, route }: Props) {
                         style={styles.perfButton}
                         onPress={performance.addRep}
                       >
-                        <Text style={styles.perfButtonText}>+</Text>
+                        <Feather
+                          name="plus"
+                          size={22}
+                          color={COLORS.textPrimary}
+                        />
                       </TouchableOpacity>
                     )}
                   </View>
@@ -325,12 +355,13 @@ export default function TimerScreen({ navigation, route }: Props) {
                 <View style={styles.inputContainer}>
                   {/* Bouton - */}
                   {!performance.isValidated && (
-                    <TouchableOpacity
-                      style={styles.perfButton}
-                      onPress={performance.removeWeight}
-                    >
-                      <Text style={styles.perfButtonText}>−</Text>
-                    </TouchableOpacity>
+                    <StepButton
+                      sign={-1}
+                      step={weightStep.value}
+                      wheel={wheel}
+                      onTap={applyWeightStep}
+                      onSelect={selectWeightStep}
+                    />
                   )}
 
                   {/* Input Charge */}
@@ -346,14 +377,21 @@ export default function TimerScreen({ navigation, route }: Props) {
 
                   {/* Bouton + */}
                   {!performance.isValidated && (
-                    <TouchableOpacity
-                      style={styles.perfButton}
-                      onPress={performance.addWeight}
-                    >
-                      <Text style={styles.perfButtonText}>+</Text>
-                    </TouchableOpacity>
+                    <StepButton
+                      sign={1}
+                      step={weightStep.value}
+                      wheel={wheel}
+                      onTap={applyWeightStep}
+                      onSelect={selectWeightStep}
+                    />
                   )}
                 </View>
+                {!performance.isValidated && (
+                  <Text style={styles.stepLabel}>
+                    par {formatWeight(weightStep.value)}
+                    {exercise.isCardio ? "" : " kg"}
+                  </Text>
+                )}
               </View>
 
               {/* Bouton Validation Input */}
@@ -479,6 +517,7 @@ export default function TimerScreen({ navigation, route }: Props) {
           </View> */}
         </Animated.View>
       </TouchableWithoutFeedback>
+      <StepWheel wheel={wheel} />
     </>
   );
 }

@@ -307,7 +307,12 @@ export default function App() {
                 component={StartWorkoutScreen}
               />
               <Stack.Screen name="exercice" component={ExerciceScreen} />
-              <Stack.Screen name="timer" component={TimerScreen} />
+              {/* Geste retour iOS désactivé : il se déclenchait en glissant sur la molette du pas. */}
+              <Stack.Screen
+                name="timer"
+                component={TimerScreen}
+                options={{ gestureEnabled: false }}
+              />
               <Stack.Screen
                 name="workoutEnding"
                 component={WorkoutEndingScreen}

@@ -215,9 +215,9 @@ export const styles = StyleSheet.create({
   },
 
   perfButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     borderWidth: 1,
     backgroundColor: COLORS.cardBackground,
     borderColor: COLORS.accentBorder,
@@ -225,10 +225,10 @@ export const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  perfButtonText: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "white",
+  stepLabel: {
+    marginTop: 10,
+    fontSize: 14,
+    color: COLORS.textSecondary,
   },
 
   input: {
