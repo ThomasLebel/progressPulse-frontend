@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { WeightEntry, FitnessTarget } from '../../shared/types';
+import { WeightEntry, FitnessTarget, SoundName } from '../../shared/types';
 import { UserState, LoginPayload } from './user.types';
 
 const initialState: { value: UserState } = {
@@ -39,7 +39,7 @@ export const userSlice = createSlice({
       };
     },
 
-    changeSound: (state, action: PayloadAction<string>) => {
+    changeSound: (state, action: PayloadAction<SoundName>) => {
       state.value.sound = action.payload;
     },
 

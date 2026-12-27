@@ -1,11 +1,13 @@
+import { SoundName } from "../../../shared/types";
+
 export interface ChangeSoundResponse {
   result: boolean;
-  soundUpdated?: string;
+  soundUpdated?: SoundName;
 }
 
 export async function changeSoundApi(
   token: string,
-  newSound: string,
+  newSound: SoundName,
 ): Promise<ChangeSoundResponse> {
   const response = await fetch(
     `${process.env.EXPO_PUBLIC_SERVER_IP}/users/changeSound`,

@@ -1,9 +1,6 @@
-export type SoundName =
-  | "Alarm"
-  | "Notification"
-  | "Ring de boxe"
-  | "Ring"
-  | "Féerique"
-  | "Silencieux";
+import { SoundName } from "../../shared/types";
 
-export type SoundMap = Record<SoundName, number>;
+// "Silencieux" n'a pas de fichier audio : il ne joue rien.
+export type PlayableSoundName = Exclude<SoundName, "Silencieux">;
+
+export type SoundMap = Record<PlayableSoundName, number>;

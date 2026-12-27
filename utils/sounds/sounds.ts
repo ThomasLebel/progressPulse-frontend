@@ -6,7 +6,6 @@ const sounds: SoundMap = {
   "Ring de boxe": require("../../assets/sonneries/ring-boxe.mp3"),
   Ring: require("../../assets/sonneries/ring.mp3"),
   Féerique: require("../../assets/sonneries/féerique.mp3"),
-  Silencieux: require("../../assets/sonneries/silencieux.mp3"),
 };
 
 export default sounds;

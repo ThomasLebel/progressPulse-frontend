@@ -1,18 +1,19 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { AudioPlayer, createAudioPlayer } from "expo-audio";
+import { AudioPlayer } from "expo-audio";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { changeSound } from "../../../reducers/user";
-import sounds from "../../../utils/sounds";
+import { playSoundByName } from "../../../utils/sounds";
 import { RootState } from "../../../reducers/store.types";
 import { RootStackParamList } from "../../../models/navigation";
 import { changeSoundApi } from "./song.api";
 import { getSoundNames } from "./song.service";
+import { SoundName } from "../../../shared/types";
 
 type SongNavigationProp = NativeStackNavigationProp<RootStackParamList, "song">;
 
 export function useSongScreen(navigation: SongNavigationProp) {
-  const [soundChoice, setSoundChoice] = useState("");
+  const [soundChoice, setSoundChoice] = useState<SoundName | null>(null);
   const [currentSound, setCurrentSound] = useState<AudioPlayer | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -20,7 +21,7 @@ export function useSongScreen(navigation: SongNavigationProp) {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    setSoundChoice(user.sound ?? '');
+    setSoundChoice(user.sound);
   }, []);
 
   const stopSound = async () => {
@@ -30,35 +31,34 @@ export function useSongScreen(navigation: SongNavigationProp) {
     }
   };
 
-  const playSound = async (soundName: string) => {
+  const playSound = async (soundName: SoundName) => {
     if (currentSound) {
       currentSound.pause();
       currentSound.remove();
     }
-    const sound = createAudioPlayer(sounds[soundName as keyof typeof sounds]);
-    setCurrentSound(sound);
-    sound.play();
+    setCurrentSound(playSoundByName(soundName));
   };
 
   const validateSoundAndNavigate = async () => {
     if (currentSound) {
       await stopSound();
     }
+    if (!soundChoice) return;
     setIsLoading(true);
     const data = await changeSoundApi(user.token as string, soundChoice);
     if (data.result === false) {
-      setSoundChoice("");
+      setSoundChoice(null);
       navigation.navigate("TabNavigator", { screen: "Settings" });
       setIsLoading(false);
     } else {
       dispatch(changeSound(data.soundUpdated!));
-      setSoundChoice("");
+      setSoundChoice(null);
       navigation.navigate("TabNavigator", { screen: "Settings" });
       setIsLoading(false);
     }
   };
 
-  const handleChangeSound = (soundName: string) => {
+  const handleChangeSound = (soundName: SoundName) => {
     if (!soundName) return;
     setSoundChoice(soundName);
     playSound(soundName);

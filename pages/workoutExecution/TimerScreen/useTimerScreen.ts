@@ -1,6 +1,6 @@
 import { RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { AudioPlayer, createAudioPlayer } from "expo-audio";
+import { AudioPlayer } from "expo-audio";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -13,11 +13,11 @@ import {
   startTimer,
   stopTimer,
 } from "../../../reducers/timer";
-import sounds from "../../../utils/sounds";
 import {
   cancelNotification,
   scheduleTimerNotification,
 } from "../../../utils/notifications";
+import { playSoundByName } from "../../../utils/sounds";
 import {
   buildSetPayload,
   convertRestTime,
@@ -123,9 +123,7 @@ export function useTimerScreen(
       currentSound.pause();
       currentSound.remove();
     }
-    const sound = createAudioPlayer(sounds[user.sound as keyof typeof sounds]);
-    setCurrentSound(sound);
-    sound.play();
+    setCurrentSound(playSoundByName(user.sound));
   }
 
   async function stopSound() {
@@ -280,8 +278,7 @@ export function useTimerScreen(
         dispatch(setTimerTime({ minutes: m, secondes: "00" }));
     } else {
       const s = formatSecondTime({ seconds: parseInt(secondes) + 15 });
-      if (s !== undefined)
-        dispatch(setTimerTime({ minutes, secondes: s }));
+      if (s !== undefined) dispatch(setTimerTime({ minutes, secondes: s }));
     }
   };
 
@@ -293,8 +290,7 @@ export function useTimerScreen(
         dispatch(setTimerTime({ minutes: m, secondes: "45" }));
     } else {
       const s = formatSecondTime({ seconds: parseInt(secondes) - 15 });
-      if (s !== undefined)
-        dispatch(setTimerTime({ minutes, secondes: s }));
+      if (s !== undefined) dispatch(setTimerTime({ minutes, secondes: s }));
     }
   };
 
