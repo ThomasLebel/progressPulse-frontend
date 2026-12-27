@@ -1,4 +1,5 @@
 import { CustomSet } from '../../../shared/types';
+import { authHeaders } from '../../../utils/authHeaders';
 
 interface DeleteExerciseResponse {
   result: boolean;
@@ -25,13 +26,14 @@ export interface UpdateExerciseSetsPayload {
 
 export async function apiDeleteExercise(
   workoutID: string,
-  exerciseID: string
+  exerciseID: string,
+  token: string
 ): Promise<DeleteExerciseResponse> {
   const response = await fetch(
     `${process.env.EXPO_PUBLIC_SERVER_IP}/usersWorkouts/deleteExercise`,
     {
       method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(token),
       body: JSON.stringify({ workoutID, exerciseID }),
     }
   );
@@ -48,7 +50,7 @@ export async function apiUpdateWorkoutName(
     `${process.env.EXPO_PUBLIC_SERVER_IP}/usersWorkouts/updateName`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(token),
       body: JSON.stringify({ workoutID, newWorkoutName, newIcon, token }),
     }
   );
@@ -56,13 +58,14 @@ export async function apiUpdateWorkoutName(
 }
 
 export async function apiUpdateWorkoutSets(
-  payload: UpdateExerciseSetsPayload
+  payload: UpdateExerciseSetsPayload,
+  token: string
 ): Promise<UpdateSetsResponse> {
   const response = await fetch(
     `${process.env.EXPO_PUBLIC_SERVER_IP}/usersWorkouts/updateSets`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(token),
       body: JSON.stringify(payload),
     }
   );
@@ -70,13 +73,14 @@ export async function apiUpdateWorkoutSets(
 }
 
 export async function apiDeleteWorkout(
-  workoutID: string
+  workoutID: string,
+  token: string
 ): Promise<DeleteWorkoutResponse> {
   const response = await fetch(
     `${process.env.EXPO_PUBLIC_SERVER_IP}/usersWorkouts/deleteWorkout/${workoutID}`,
     {
       method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(token),
     }
   );
   return response.json();

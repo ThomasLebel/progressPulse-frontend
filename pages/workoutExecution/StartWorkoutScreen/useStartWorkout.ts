@@ -84,7 +84,7 @@ export function useStartWorkout(navigation: Navigation, workoutID: string) {
   const handleDeleteExercise = (exerciseID: string) => {
     const exerciseToRemove = { workoutID, exerciseID };
     setIsLoading(true);
-    apiDeleteExercise(workoutID, exerciseID).then((data) => {
+    apiDeleteExercise(workoutID, exerciseID, user.token as string).then((data) => {
       if (data.result === true) {
         dispatch(removeExercise(exerciseToRemove));
       }
@@ -170,7 +170,7 @@ export function useStartWorkout(navigation: Navigation, workoutID: string) {
     };
     closeModalCustomSets();
     setIsLoading(true);
-    apiUpdateWorkoutSets(updateExerciseSets)
+    apiUpdateWorkoutSets(updateExerciseSets, user.token as string)
       .then((data) => {
         if (data.result === true) {
           dispatch(updateWorkoutSets(updateExerciseSets));
@@ -226,7 +226,7 @@ export function useStartWorkout(navigation: Navigation, workoutID: string) {
 
   const handleDeleteWorkout = () => {
     setIsLoading(true);
-    apiDeleteWorkout(workoutID).then((data) => {
+    apiDeleteWorkout(workoutID, user.token as string).then((data) => {
       if (data.deleted > 0) {
         dispatch(removeWorkout(workoutID));
         navigation.navigate('TabNavigator', { screen: 'Home' });

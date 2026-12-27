@@ -1,5 +1,6 @@
 import { WorkoutExerciseCreation } from "../../../reducers/workoutCreation/workoutCreation.types";
 import { WorkoutExercise } from "../../../shared/types";
+import { authHeaders } from "../../../utils/authHeaders";
 import { fetchJson } from "../../../utils/fetchJson";
 
 const ADD_EXERCISE_TIMEOUT_MS = 30_000;
@@ -14,14 +15,15 @@ interface AddExerciseResponse {
 /** Retourne les exercices à jour de la séance. Échoue sans réseau ou si le serveur refuse. */
 export async function addExerciseToWorkout(
   workoutID: string,
-  exerciseToAdd: WorkoutExerciseCreation
+  exerciseToAdd: WorkoutExerciseCreation,
+  token: string
 ): Promise<WorkoutExercise[]> {
   const data = await fetchJson<AddExerciseResponse>(
     `${process.env.EXPO_PUBLIC_SERVER_IP}/usersWorkouts/addExercise`,
     ADD_EXERCISE_TIMEOUT_MS,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders(token),
       body: JSON.stringify({ workoutID, exerciseToAdd }),
     }
   );
