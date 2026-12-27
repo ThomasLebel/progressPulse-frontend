@@ -1,5 +1,5 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Animated,
   Keyboard,
@@ -18,49 +18,71 @@ import {
   default as FontAwesome,
   default as Icon,
 } from "react-native-vector-icons/FontAwesome";
+import { useDispatch } from "react-redux";
 import Button from "../../../components/Button";
 import { COLORS } from "../../../constants/theme";
 import { RootStackParamList } from "../../../models/navigation";
+import { addExerciseSet } from "../../../reducers/currentWorkout";
 import { styles } from "./TimerScreen.styles";
-import { useTimerScreen } from "./useTimerScreen";
+import { buildSetPayload } from "./timerScreen.service";
+import { useCurrentExercise } from "./hooks/useCurrentExercise";
+import { usePerformanceInputs } from "./hooks/usePerformanceInputs";
+import { useRestTimer } from "./hooks/useRestTimer";
+import { useTimerSound } from "./hooks/useTimerSound";
 
 type Props = NativeStackScreenProps<RootStackParamList, "timer">;
 
 export default function TimerScreen({ navigation, route }: Props) {
-  const {
-    muscleGroup,
-    reps,
-    exerciseSelected,
-    currentSet,
-    nbSets,
-    setReps,
-    weight,
-    setWeight,
-    emptyFields,
-    isPerformanceValidated,
-    showPicker,
-    setShowPicker,
-    minutes,
-    secondes,
-    isPlaying,
-    isTimerVisible,
-    time,
-    timerKey,
-    timerClick,
-    handleAddTime,
-    handleRemoveTime,
-    addSet,
-    validateSet,
-    handleTimerComplete,
-    updateSet,
-    addRep,
-    removeRep,
-    addWeight,
-    removeWeight,
-    handleOpenPicker,
-    handleCancelPicker,
-    handleConfirmPicker,
-  } = useTimerScreen(navigation, route);
+  const { workoutID, exerciseID } = route.params;
+
+  const dispatch = useDispatch();
+  const exercise = useCurrentExercise(workoutID, exerciseID);
+  const timer = useRestTimer({
+    workoutID,
+    exerciseID,
+    restTime: exercise.restTime,
+  });
+  const performance = usePerformanceInputs(exercise);
+  const sound = useTimerSound();
+  const [showPicker, setShowPicker] = useState(false);
+
+  /** Enregistre la série, puis passe à la suivante ou revient à la séance. */
+  function saveSetAndNavigate() {
+    dispatch(
+      addExerciseSet(
+        buildSetPayload({
+          exerciseID,
+          weight: performance.weight,
+          reps: exercise.isCardio ? 1 : performance.reps,
+          minutes: timer.minutes,
+          secondes: timer.secondes,
+        }),
+      ),
+    );
+
+    if (exercise.isCardio) {
+      navigation.navigate("startWorkout", { workoutID });
+    } else if (exercise.currentSet < exercise.nbSets) {
+      navigation.navigate("exercice", { exerciseID, workoutID });
+    } else {
+      navigation.navigate("startWorkout", { workoutID });
+      sound.stop();
+    }
+  }
+
+  function handleSkipTimer() {
+    if (!performance.checkValidated()) return;
+    timer.stop();
+    saveSetAndNavigate();
+  }
+
+  // Quand le décompte atteint 0 : son + remise au temps de repos par défaut.
+  // Si la saisie était déjà validée, on enregistre la série et on navigue.
+  function handleTimerComplete() {
+    sound.play();
+    timer.reset();
+    if (performance.isValidated) saveSetAndNavigate();
+  }
 
   const cardOffset = useRef(new Animated.Value(0)).current;
 
@@ -122,25 +144,25 @@ export default function TimerScreen({ navigation, route }: Props) {
                     numberOfLines={1}
                     ellipsizeMode="tail"
                   >
-                    {exerciseSelected?.exercise.name}
+                    {exercise.name}
                   </Text>
                 </View>
               </View>
             </View>
             <View style={styles.setsContainer}>
               <Text style={styles.nbSets}>
-                Série : {currentSet} / {nbSets}
+                Série : {exercise.currentSet} / {exercise.nbSets}
               </Text>
             </View>
           </View>
           {/* ── Main Container────────────────────── */}
           <View style={styles.mainContainer}>
-            {isTimerVisible ? (
+            {timer.isVisible ? (
               <View style={styles.countdownContainer}>
                 <CountdownCircleTimer
-                  key={timerKey}
-                  isPlaying={isPlaying}
-                  duration={time}
+                  key={timer.countdownKey}
+                  isPlaying={timer.isPlaying}
+                  duration={timer.duration}
                   colors={[
                     COLORS.primary as `#${string}`,
                     "#E57373",
@@ -171,9 +193,9 @@ export default function TimerScreen({ navigation, route }: Props) {
                 </CountdownCircleTimer>
               </View>
             ) : (
-              <TouchableOpacity style={styles.timer} onPress={handleOpenPicker}>
+              <TouchableOpacity style={styles.timer} onPress={() => setShowPicker(true)}>
                 <Text style={styles.textTimer}>
-                  {minutes}:{secondes}
+                  {timer.minutes}:{timer.secondes}
                 </Text>
               </TouchableOpacity>
             )}
@@ -181,7 +203,7 @@ export default function TimerScreen({ navigation, route }: Props) {
               {/* Bouton enlever 15 secondes */}
               <TouchableOpacity
                 activeOpacity={0.7}
-                onPress={handleRemoveTime}
+                onPress={timer.removeTime}
                 accessibilityLabel="Enlever 15 secondes"
                 accessibilityHint="Enleve 15 secondes au minuteur"
                 style={styles.timerTimeButton}
@@ -192,19 +214,19 @@ export default function TimerScreen({ navigation, route }: Props) {
               {/* Bouton démarrer / arreter minuteur */}
               <TouchableOpacity
                 activeOpacity={0.7}
-                onPress={isTimerVisible ? () => validateSet() : timerClick}
+                onPress={timer.isVisible ? handleSkipTimer : timer.start}
                 accessibilityLabel={
-                  isTimerVisible ? "Passer le minuteur" : "Démarrer le minuteur"
+                  timer.isVisible ? "Passer le minuteur" : "Démarrer le minuteur"
                 }
                 accessibilityHint={
-                  isTimerVisible
+                  timer.isVisible
                     ? "Le minuteur va s'arreter"
                     : "Le minuteur va se mettre en route"
                 }
                 style={styles.timerActionButton}
               >
                 <Icon
-                  name={isTimerVisible ? "forward" : "play"}
+                  name={timer.isVisible ? "forward" : "play"}
                   size={20}
                   color={COLORS.accent}
                 />
@@ -213,7 +235,7 @@ export default function TimerScreen({ navigation, route }: Props) {
               {/* Bouton ajout 15 secondes */}
               <TouchableOpacity
                 activeOpacity={0.7}
-                onPress={handleAddTime}
+                onPress={timer.addTime}
                 accessibilityLabel="Ajouter 15 secondes"
                 accessibilityHint="Ajoute 15 secondes au minuteur"
                 style={styles.timerTimeButton}
@@ -227,15 +249,18 @@ export default function TimerScreen({ navigation, route }: Props) {
             <TimerPickerModal
               visible={showPicker}
               setIsVisible={setShowPicker}
-              onConfirm={handleConfirmPicker}
+              onConfirm={(time) => {
+                timer.setTime(time);
+                setShowPicker(false);
+              }}
               modalTitle="Temps de repos"
               confirmButtonText="Valider"
               cancelButtonText="Annuler"
               initialValue={{
-                minutes: parseInt(minutes),
-                seconds: parseInt(secondes),
+                minutes: parseInt(timer.minutes),
+                seconds: parseInt(timer.secondes),
               }}
-              onCancel={handleCancelPicker}
+              onCancel={() => setShowPicker(false)}
               closeOnOverlayPress
               hideHours
               styles={{
@@ -251,15 +276,15 @@ export default function TimerScreen({ navigation, route }: Props) {
             <View style={styles.perfContainer}>
               {/* Répétitions */}
 
-              {muscleGroup !== "Cardio" && (
+              {!exercise.isCardio && (
                 <View style={styles.inputSection}>
                   <Text style={styles.inputTitle}>Reps :</Text>
                   <View style={styles.inputContainer}>
                     {/* Bouton - */}
-                    {!isPerformanceValidated && (
+                    {!performance.isValidated && (
                       <TouchableOpacity
                         style={styles.perfButton}
-                        onPress={removeRep}
+                        onPress={performance.removeRep}
                       >
                         <Text style={styles.perfButtonText}>−</Text>
                       </TouchableOpacity>
@@ -267,20 +292,20 @@ export default function TimerScreen({ navigation, route }: Props) {
 
                     {/* Input répétitions */}
                     <TextInput
-                      style={isPerformanceValidated ? styles.inputValidate : styles.input}
+                      style={performance.isValidated ? styles.inputValidate : styles.input}
                       keyboardType="numeric"
                       placeholder="0"
                       placeholderTextColor={COLORS.textSecondary}
-                      value={reps}
-                      onChangeText={setReps}
-                      editable={!isPerformanceValidated}
+                      value={performance.reps}
+                      onChangeText={performance.setReps}
+                      editable={!performance.isValidated}
                     />
 
                     {/* Bouton + */}
-                    {!isPerformanceValidated && (
+                    {!performance.isValidated && (
                       <TouchableOpacity
                         style={styles.perfButton}
-                        onPress={addRep}
+                        onPress={performance.addRep}
                       >
                         <Text style={styles.perfButtonText}>+</Text>
                       </TouchableOpacity>
@@ -293,16 +318,16 @@ export default function TimerScreen({ navigation, route }: Props) {
 
               <View style={styles.inputSection}>
                 <Text style={styles.inputTitle}>
-                  {muscleGroup === "Cardio"
+                  {exercise.isCardio
                     ? "Res / Incl / Vitesse :"
                     : "Charge :"}
                 </Text>
                 <View style={styles.inputContainer}>
                   {/* Bouton - */}
-                  {!isPerformanceValidated && (
+                  {!performance.isValidated && (
                     <TouchableOpacity
                       style={styles.perfButton}
-                      onPress={removeWeight}
+                      onPress={performance.removeWeight}
                     >
                       <Text style={styles.perfButtonText}>−</Text>
                     </TouchableOpacity>
@@ -310,20 +335,20 @@ export default function TimerScreen({ navigation, route }: Props) {
 
                   {/* Input Charge */}
                   <TextInput
-                    style={isPerformanceValidated ? styles.inputValidate : styles.input}
+                    style={performance.isValidated ? styles.inputValidate : styles.input}
                     keyboardType="numeric"
                     placeholder="0"
                     placeholderTextColor={COLORS.textSecondary}
-                    value={weight}
-                    onChangeText={setWeight}
-                    editable={!isPerformanceValidated}
+                    value={performance.weight}
+                    onChangeText={performance.setWeight}
+                    editable={!performance.isValidated}
                   />
 
                   {/* Bouton + */}
-                  {!isPerformanceValidated && (
+                  {!performance.isValidated && (
                     <TouchableOpacity
                       style={styles.perfButton}
-                      onPress={addWeight}
+                      onPress={performance.addWeight}
                     >
                       <Text style={styles.perfButtonText}>+</Text>
                     </TouchableOpacity>
@@ -332,19 +357,19 @@ export default function TimerScreen({ navigation, route }: Props) {
               </View>
 
               {/* Bouton Validation Input */}
-              {emptyFields && (
+              {performance.hasError && (
                 <Text style={styles.errorMessage}>Valide tes performances</Text>
               )}
               <View style={styles.btnContainer}>
                 <Button
                   textButton={
-                    isPerformanceValidated ? "Modifier la saisie" : "Valider la saisie"
+                    performance.isValidated ? "Modifier la saisie" : "Valider la saisie"
                   }
                   textColor={"black"}
                   width="60%"
                   height={50}
                   background={COLORS.primary}
-                  onPress={isPerformanceValidated ? updateSet : addSet}
+                  onPress={performance.isValidated ? performance.edit : performance.validate}
                 />
               </View>
             </View>
