@@ -1,6 +1,8 @@
+import { IconName } from "../../../components/Icon";
+
 export type DifficultyOption = {
   name: string;
-  icon: string;
+  icon: IconName;
   subText: string;
   id: number;
 };
@@ -9,19 +11,19 @@ export function getDifficultyOptions(): DifficultyOption[] {
   return [
     {
       name: "Débutant",
-      icon: "seedling",
+      icon: "debutant",
       subText: "Pour bien commencer",
       id: 1,
     },
     {
       name: "Intermédiaire",
-      icon: "fire",
+      icon: "intermediaire",
       subText: "Tu as les bases",
       id: 2,
     },
     {
       name: "Confirmé",
-      icon: "trophy",
+      icon: "confirme",
       subText: "Pousse tes limites",
       id: 3,
     },

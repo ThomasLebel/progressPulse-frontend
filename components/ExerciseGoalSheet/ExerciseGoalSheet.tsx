@@ -1,3 +1,4 @@
+import { View } from "react-native";
 import AlertMessage from "../AlertMessage";
 import Checkbox from "../Checkbox";
 import DividedCard from "../DividedCard";
@@ -148,7 +149,11 @@ export default function ExerciseGoalSheet({
           onToggle={form.togglePermanent}
         />
       )}
-      {error && <AlertMessage message={error} />}
+      {error && (
+        <View style={styles.alert}>
+          <AlertMessage message={error} />
+        </View>
+      )}
     </Sheet>
   );
 }

@@ -1,25 +1,24 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { Pressable, ScrollView, Text, View } from "react-native";
-import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
-import { useDispatch } from "react-redux";
-import Button from "../../../components/LegacyButton";
-import ExerciseBtn from "../../../components/ExerciseBtn";
-import ExerciseFormModal, {
-  EMPTY_FORM_VALUES,
-  toWorkoutExercise,
-  useExerciseForm,
-} from "../../../components/ExerciseFormModal";
+import { View } from "react-native";
+import { useDispatch, useSelector } from "react-redux";
+import Button from "../../../components/Button";
+import EmptyState from "../../../components/EmptyState";
+import { toWorkoutExercise, useExerciseForm } from "../../../components/ExerciseFormModal";
+import ExerciseGoalSheet, { getDefaultGoalValues } from "../../../components/ExerciseGoalSheet";
+import ExerciseRow from "../../../components/ExerciseRow";
 import Loader from "../../../components/Loader";
-import Underline from "../../../components/Underline";
-import { COLORS } from "../../../constants/theme";
-import { Exercise } from "../../../shared/types";
 import { RootStackParamList } from "../../../models/navigation";
-import { addExercise } from "../../../reducers/workoutCreation";
+import { RootState } from "../../../reducers/store.types";
+import { addExercise, removeExercise } from "../../../reducers/workoutCreation";
 import { useSession } from "../../../services/currentSession";
 import {
   addExerciseToProgram,
   useProgramSave,
 } from "../../../services/workoutProgram";
+import { Exercise } from "../../../shared/types";
+import CreationLayout from "../CreationLayout";
+import { getFinishButtonLabel } from "../workoutCreation.service";
+import { formatAddedExercise } from "./exercicesChoice.service";
 import { styles } from "./ExercicesChoiceScreen.styles";
 import { useMuscleExercises } from "./hooks/useMuscleExercises";
 
@@ -33,24 +32,23 @@ export default function ExercicesChoicesScreen({ navigation, route }: Props) {
   const form = useExerciseForm();
   const session = useSession(workoutID);
   const programSave = useProgramSave();
-
-  const validateLabel = isWorkoutAlreadyCreated
-    ? "Retourner à ma séance"
-    : "Voir le récap";
+  const createdExercises = useSelector(
+    (state: RootState) => state.workoutCreation.value.exercises,
+  );
 
   const saveError = session.isInProgress
-    ? "Le programme n'a pas pu être modifié. Vérifie ta connexion puis réessaie, ou décoche la case pour continuer"
-    : "L'exercice n'a pas pu être ajouté. Vérifie ta connexion puis réessaie";
+    ? "Le programme n’a pas pu être modifié. Vérifie ta connexion puis réessaie, ou décoche la case pour continuer."
+    : "L’exercice n’a pas pu être ajouté. Vérifie ta connexion puis réessaie.";
 
-  const closeModal = () => {
-    // Pendant l'envoi, la modale reste ouverte pour garder la saisie en cas d'échec.
+  const closeSheet = () => {
+    // Pendant l'envoi, la popup reste ouverte pour garder la saisie en cas d'échec.
     if (programSave.isSaving) return;
     programSave.clearError();
     form.close();
   };
 
-  const openModal = (exercise: Exercise) => {
-    form.open(exercise, session.isInProgress ? EMPTY_FORM_VALUES : undefined);
+  const openSheet = (exercise: Exercise) => {
+    form.open(exercise, getDefaultGoalValues(exercise.muscleGroupe === "Cardio"));
   };
 
   const togglePermanent = () => {
@@ -98,93 +96,92 @@ export default function ExercicesChoicesScreen({ navigation, route }: Props) {
     }
   };
 
+  const renderRow = (exercise: Exercise) => {
+    const row = { exerciseID: exercise._id, name: exercise.name };
+
+    if (isWorkoutAlreadyCreated) {
+      const isInSession = session.exercises.some((e) => e.exercise._id === exercise._id);
+      if (isInSession) {
+        return (
+          <ExerciseRow
+            key={exercise._id}
+            {...row}
+            detail="Déjà dans la séance"
+            state={{ type: "unavailable" }}
+          />
+        );
+      }
+    } else {
+      const created = createdExercises.find((e) => e.exercise === exercise._id);
+      if (created) {
+        return (
+          <ExerciseRow
+            key={exercise._id}
+            {...row}
+            detail={formatAddedExercise(created)}
+            state={{ type: "chosen" }}
+            onPress={() => dispatch(removeExercise(exercise._id))}
+          />
+        );
+      }
+    }
+
+    return (
+      <ExerciseRow
+        key={exercise._id}
+        {...row}
+        detail={exercise.muscleGroupe}
+        state={{ type: "available", icon: "plus" }}
+        onPress={() => openSheet(exercise)}
+      />
+    );
+  };
+
   return (
-    <View style={styles.container}>
-      <ExerciseFormModal
-        form={form}
+    <>
+      <CreationLayout
+        title={name}
+        subtitle="Touche un exercice pour l’ajouter."
+        onBack={handleBack}
+        action={{
+          label: getFinishButtonLabel(!!isWorkoutAlreadyCreated),
+          icon: "chevronDroite",
+          onPress: handleValidate,
+        }}
+      >
+        <View style={styles.list}>{catalog.exercises.map(renderRow)}</View>
+        {catalog.exercises.length === 0 &&
+          (catalog.isLoading ? (
+            <View style={styles.loader}>
+              <Loader />
+            </View>
+          ) : (
+            <>
+              <EmptyState
+                icon="haltere"
+                title="Aucun exercice sur ton téléphone"
+                text="Connecte-toi à internet puis réessaie."
+              />
+              <Button
+                variant="secondary"
+                label="Réessayer"
+                accessibilityLabel="Réessayer de récupérer les exercices"
+                style={styles.retry}
+                onPress={catalog.reload}
+              />
+            </>
+          ))}
+      </CreationLayout>
+      <ExerciseGoalSheet
+        form={{ ...form, togglePermanent }}
         submitLabel="Ajouter à la séance"
+        submitIcon="plus"
         isSaving={programSave.isSaving}
         saveError={programSave.hasFailed ? saveError : undefined}
-        permanentLabel={
-          session.isInProgress ? "Garder dans le programme" : undefined
-        }
-        onClose={closeModal}
+        permanentLabel={session.isInProgress ? "Garder dans le programme" : undefined}
+        onClose={closeSheet}
         onSubmit={submitExercise}
-        onTogglePermanent={togglePermanent}
       />
-      <View style={styles.topContainer}>
-        <View style={{ marginVertical: 20 }}>
-          <Text style={styles.title}>{name}</Text>
-          <Underline width={40} />
-        </View>
-      </View>
-      <View style={styles.btnContainer}>
-        <ScrollView
-          contentContainerStyle={{
-            justifyContent: "center",
-            alignItems: "center",
-            marginBottom: 20,
-            paddingBottom: 75,
-          }}
-        >
-          {catalog.exercises.map((exercise) => (
-            <ExerciseBtn
-              key={exercise._id}
-              exerciseID={exercise._id}
-              textButton={exercise.name}
-              openModal={() => openModal(exercise)}
-              accessibilityLabel={`Sélectionné l'exercice ${exercise.name}`}
-              workoutID={workoutID}
-              isWorkoutAlreadyCreated={isWorkoutAlreadyCreated}
-            />
-          ))}
-          {catalog.exercises.length === 0 && (
-            <View style={styles.emptyContainer}>
-              {catalog.isLoading ? (
-                <Loader />
-              ) : (
-                <>
-                  <FontAwesome6
-                    name="cloud-arrow-down"
-                    size={48}
-                    color={COLORS.textSecondary}
-                  />
-                  <Text style={styles.emptyText}>
-                    Ces exercices ne sont pas encore sur ton téléphone.
-                    Connecte-toi à internet puis réessaie.
-                  </Text>
-                  <Button
-                    textButton="Réessayer"
-                    textColor={COLORS.background}
-                    width={200}
-                    background={COLORS.primary}
-                    onPress={catalog.reload}
-                    accessibilityLabel="Réessayer de récupérer les exercices"
-                  />
-                </>
-              )}
-            </View>
-          )}
-        </ScrollView>
-      </View>
-      <View style={styles.bottomContainer}>
-        <Pressable
-          style={styles.backBtn}
-          onPress={handleBack}
-          accessibilityLabel="Revenir sur la page pour choisir le groupe musculaire"
-        >
-          <FontAwesome6 name="chevron-left" size={14} color={COLORS.textSecondary} />
-          <Text style={styles.backBtnText}>Retour</Text>
-        </Pressable>
-        <Pressable
-          style={styles.validateBtn}
-          onPress={handleValidate}
-          accessibilityLabel={validateLabel}
-        >
-          <FontAwesome6 name="check" size={15} color={COLORS.background} />
-          <Text style={styles.validateBtnText}>{validateLabel}</Text>
-        </Pressable>
-      </View>
-    </View>
+    </>
   );
 }

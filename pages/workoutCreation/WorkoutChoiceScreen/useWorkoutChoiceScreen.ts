@@ -2,17 +2,16 @@ import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
+import { getWorkoutLogoIcon, IconName } from "../../../components/Icon";
 import {
   addAllExercise,
   resetWorkoutCreation,
 } from "../../../reducers/workoutCreation";
-import imagesWorkout from "../../../utils/imagesWorkout";
 import { RootStackParamList } from "../../../models/navigation";
+import { formatExerciseCount } from "../workoutCreation.service";
 import { fetchWorkoutsByDifficulty, WorkoutAPI } from "./workoutChoice.api";
 import {
   calculateWorkoutTime,
-  formatExerciseCount,
-  findWorkoutImage,
   buildExercisesToAdd,
 } from "./workoutChoice.service";
 
@@ -22,9 +21,9 @@ type Route = RouteProp<RootStackParamList, "workoutChoice">;
 type WorkoutItem = {
   key: number;
   name: string;
-  time: string;
-  nbExercise: string;
-  image: { name: string; source: unknown }[];
+  /** « 35 min · 6 exercices » */
+  summary: string;
+  icon: IconName;
   onPress: () => void;
 };
 
@@ -57,9 +56,8 @@ export function useWorkoutChoiceScreen(navigation: Navigation, route: Route) {
   const workoutItems: WorkoutItem[] = workouts.map((data, i) => ({
     key: i,
     name: data.name,
-    time: calculateWorkoutTime(data.exercices) + " min",
-    nbExercise: formatExerciseCount(data.exercices.length),
-    image: findWorkoutImage(data.image, imagesWorkout),
+    summary: `${calculateWorkoutTime(data.exercices)} min · ${formatExerciseCount(data.exercices.length)}`,
+    icon: getWorkoutLogoIcon(data.image),
     onPress: () => handleNavigateToSummary(data.exercices),
   }));
 
