@@ -10,6 +10,9 @@ export const styles = StyleSheet.create({
     paddingVertical: 13,
     paddingHorizontal: SPACING.s16,
   },
+  metricNarrow: {
+    paddingHorizontal: SPACING.s10,
+  },
   divider: {
     borderLeftWidth: 1,
     borderLeftColor: COLORS.border,

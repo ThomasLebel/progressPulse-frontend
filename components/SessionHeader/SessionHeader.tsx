@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COLORS, SPACING } from "../../constants/theme";
 import Button from "../Button";
@@ -22,10 +22,13 @@ interface SessionHeaderProps {
 /** En-tête fixe d'une séance, à passer à `header` de `BottomBarLayout`. */
 export default function SessionHeader({ title, subtitle, actions }: SessionHeaderProps) {
   const { top } = useSafeAreaInsets();
+  const isStacked = useWindowDimensions().width < 360 && actions.length > 1;
 
   return (
-    <View style={[styles.container, { paddingTop: top + SPACING.s8 }]}>
-      <View style={styles.texts}>
+    <View
+      style={[styles.container, isStacked && styles.stacked, { paddingTop: top + SPACING.s8 }]}
+    >
+      <View style={!isStacked && styles.texts}>
         <Text style={styles.title} numberOfLines={2} accessibilityRole="header">
           {title}
         </Text>

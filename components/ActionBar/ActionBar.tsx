@@ -1,5 +1,5 @@
 import { RefObject } from "react";
-import { HostInstance, TouchableOpacity, View } from "react-native";
+import { HostInstance, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import Button, { ButtonProps } from "../Button";
 import GlassBar from "../GlassBar";
 import Icon from "../Icon";
@@ -21,6 +21,7 @@ interface ActionBarProps {
 
 /** Barre du bas des écrans sans onglets. À poser dans `BottomBarLayout`. */
 export default function ActionBar({ blurTarget, onBack, action, onAdd }: ActionBarProps) {
+  const isNarrow = useWindowDimensions().width < 360;
   const back = <Button variant="plain" size="bar" icon="retour" label="Retour" onPress={onBack} />;
 
   if (!action && !onAdd) {
@@ -58,7 +59,19 @@ export default function ActionBar({ blurTarget, onBack, action, onAdd }: ActionB
         </TouchableOpacity>
       </GlassBar>
       <GlassBar blurTarget={blurTarget} style={[styles.bar, styles.wide]}>
-        <Button variant="plain" size="bar" icon="plus" label="Ajouter" onPress={onAdd} />
+        {isNarrow ? (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={styles.addNarrow}
+            onPress={onAdd}
+            accessibilityRole="button"
+            accessibilityLabel="Ajouter"
+          >
+            <Icon name="plus" size={18} />
+          </TouchableOpacity>
+        ) : (
+          <Button variant="plain" size="bar" icon="plus" label="Ajouter" onPress={onAdd} />
+        )}
         {primary}
       </GlassBar>
     </View>

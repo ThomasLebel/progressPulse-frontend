@@ -9,6 +9,12 @@ export const styles = StyleSheet.create({
     paddingHorizontal: SPACING.s22,
     paddingBottom: SPACING.s12,
   },
+  /** Petit écran : les boutons passent sous le nom. */
+  stacked: {
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gap: SPACING.s8,
+  },
   texts: {
     flex: 1,
     minHeight: SIZES.touch,
