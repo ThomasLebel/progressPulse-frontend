@@ -1,4 +1,5 @@
-import { WorkoutExercise } from '../../../shared/types';
+import { CurrentPerformance } from "../../../reducers/currentWorkout/currentWorkout.types";
+import { WorkoutExercise } from "../../../shared/types";
 
 /**
  * Calcule la durée estimée d'une séance en minutes.
@@ -22,15 +23,13 @@ export function formatExerciseCount(count: number): string {
   return count === 1 ? `${count} exercice` : `${count} exercices`;
 }
 
-export interface WorkoutImage {
-  name: string;
-  source: number;
-}
-
-/**
- * Trouve l'image d'une séance dans la liste statique par son nom.
- * Retourne un tableau (compatible avec BtnWorkoutSession qui accède à image[0].source).
- */
-export function findWorkoutImage(imageName: string, imageList: WorkoutImage[]): WorkoutImage[] {
-  return imageList.filter((imageWorkout) => imageWorkout.name === imageName);
+/** Un exercice est terminé quand toutes ses séries sont enregistrées. */
+export function countCompletedExercises(
+  exercises: WorkoutExercise[],
+  performances: CurrentPerformance[],
+): number {
+  return exercises.filter(({ exercise, customSets }) => {
+    const performance = performances.find((p) => p.exercise === exercise._id);
+    return !!performance && performance.sets.length >= customSets.length;
+  }).length;
 }

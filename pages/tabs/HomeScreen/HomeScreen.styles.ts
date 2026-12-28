@@ -1,77 +1,46 @@
 import { StyleSheet } from "react-native";
-import { COLORS } from "../../../constants/theme";
+import { COLORS, SPACING, TYPOGRAPHY } from "../../../constants/theme";
+
+const GRID_GAP = SPACING.s12;
 
 export const styles = StyleSheet.create({
   container: {
-    display: "flex",
-    height: "100%",
-    backgroundColor: "transparent",
-    paddingTop: 50,
-    paddingHorizontal: 20,
+    flex: 1,
   },
-
-  topContainer: {
-    display: "flex",
-    marginTop: 10,
+  content: {
+    paddingTop: SPACING.s16,
+    paddingHorizontal: SPACING.s22,
   },
-
-  title: {
-    fontSize: 40,
-    fontWeight: "600",
-    color: "white",
-    paddingTop: 10,
+  greeting: {
+    ...TYPOGRAPHY.greeting,
+    color: COLORS.text,
   },
-
-  infoContainer: {
+  subtitle: {
+    ...TYPOGRAPHY.label,
+    marginTop: 3,
+    color: COLORS.accent,
+  },
+  currentSession: {
+    marginTop: SPACING.s22,
+  },
+  sectionTitle: {
+    ...TYPOGRAPHY.sectionTitle,
+    marginTop: 24,
+    marginBottom: SPACING.s10,
+    color: COLORS.text,
+  },
+  // L'écart entre les cartes est réparti autour de chacune : deux colonnes égales, même incomplètes.
+  grid: {
     flexDirection: "row",
-    alignItems: "center",
-    marginVertical: 20,
+    flexWrap: "wrap",
+    margin: -GRID_GAP / 2,
   },
-
-  span: {
-    color: COLORS.primary,
+  cell: {
+    width: "50%",
+    padding: GRID_GAP / 2,
   },
-
-  infoIcon: {
-    marginRight: 10,
-  },
-
-  textInfo: {
-    color: "white",
-  },
-
-  btnContainer: {
-    display: "flex",
-    marginTop: 20,
-  },
-
-  btn: {
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: 20,
-  },
-
-  text: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-
-  seances: {
-    marginHorizontal: 15,
-    marginBottom: 15,
-  },
-
-  emptyStateWrapper: {
-    alignItems: "center",
-
-    marginTop: 125,
-    gap: 16,
-  },
-
-  emptyStateText: {
-    color: COLORS.textSecondary,
-    fontSize: 15,
-    textAlign: "center",
+  empty: {
+    marginTop: 28,
+    gap: SPACING.s14,
   },
 });

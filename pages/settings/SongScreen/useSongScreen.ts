@@ -1,74 +1,66 @@
-import { useState, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useCallback, useRef, useState } from "react";
+import { useStore } from "react-redux";
 import { AudioPlayer } from "expo-audio";
+import { useFocusEffect } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { changeSound } from "../../../reducers/user";
-import { playSoundByName } from "../../../utils/sounds";
-import { RootState } from "../../../reducers/store.types";
 import { RootStackParamList } from "../../../models/navigation";
-import { changeSoundApi } from "./song.api";
-import { getSoundNames } from "./song.service";
+import { RootState } from "../../../reducers/store.types";
+import { changeSound } from "../../../reducers/user";
 import { SoundName } from "../../../shared/types";
+import { playSoundByName } from "../../../utils/sounds";
+import { changeSoundApi } from "./song.api";
 
 type SongNavigationProp = NativeStackNavigationProp<RootStackParamList, "song">;
 
 export function useSongScreen(navigation: SongNavigationProp) {
-  const [soundChoice, setSoundChoice] = useState<SoundName | null>(null);
-  const [currentSound, setCurrentSound] = useState<AudioPlayer | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const store = useStore<RootState>();
+  const [soundChoice, setSoundChoice] = useState(store.getState().user.value.sound);
+  /** Dernier choix, lu en quittant l'écran. `null` si rien n'a été touché. */
+  const latestChoice = useRef<SoundName | null>(null);
+  const preview = useRef<AudioPlayer | null>(null);
 
-  const user = useSelector((state: RootState) => state.user.value);
-  const dispatch = useDispatch();
-
-  useEffect(() => {
-    setSoundChoice(user.sound);
-  }, []);
-
-  const stopSound = async () => {
-    if (currentSound) {
-      currentSound.pause();
-      currentSound.remove();
-    }
+  const stopPreview = () => {
+    preview.current?.pause();
+    preview.current?.remove();
+    preview.current = null;
   };
 
-  const playSound = async (soundName: SoundName) => {
-    if (currentSound) {
-      currentSound.pause();
-      currentSound.remove();
-    }
-    setCurrentSound(playSoundByName(soundName));
-  };
-
-  const validateSoundAndNavigate = async () => {
-    if (currentSound) {
-      await stopSound();
-    }
-    if (!soundChoice) return;
-    setIsLoading(true);
-    const data = await changeSoundApi(user.token as string, soundChoice);
-    if (data.result === false) {
-      setSoundChoice(null);
-      navigation.navigate("TabNavigator", { screen: "Settings" }, { pop: true });
-      setIsLoading(false);
-    } else {
-      dispatch(changeSound(data.soundUpdated!));
-      setSoundChoice(null);
-      navigation.navigate("TabNavigator", { screen: "Settings" }, { pop: true });
-      setIsLoading(false);
-    }
-  };
-
-  const handleChangeSound = (soundName: SoundName) => {
-    if (!soundName) return;
+  const selectSound = (soundName: SoundName) => {
+    latestChoice.current = soundName;
     setSoundChoice(soundName);
-    playSound(soundName);
+    stopPreview();
+    preview.current = playSoundByName(soundName);
   };
 
-  return {
-    soundChoice,
-    isLoading,
-    soundNames: getSoundNames(),
-    validateSoundAndNavigate,
-    handleChangeSound,
+  /** Affiché tout de suite dans Réglages, et annulé si le serveur ne l'enregistre pas. */
+  const saveSound = async () => {
+    const newSound = latestChoice.current;
+    latestChoice.current = null;
+    const { token, sound: previousSound } = store.getState().user.value;
+    if (!token || !newSound || newSound === previousSound) return;
+
+    store.dispatch(changeSound(newSound));
+    const data = await changeSoundApi(token, newSound).catch(() => null);
+    if (data?.result) return;
+
+    const user = store.getState().user.value;
+    if (user.token === token && user.sound === newSound && previousSound) {
+      store.dispatch(changeSound(previousSound));
+    }
   };
+
+  // Couvre toutes les sorties : bouton Retour, geste d'iOS et bouton retour d'Android.
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        stopPreview();
+        saveSound();
+      },
+      [],
+    ),
+  );
+
+  const goBack = () => navigation.navigate("TabNavigator", { screen: "Settings" }, { pop: true });
+
+  return { soundChoice, selectSound, goBack };
 }
