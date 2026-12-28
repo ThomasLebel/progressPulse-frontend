@@ -24,4 +24,7 @@ export const styles = StyleSheet.create({
     ...TYPOGRAPHY.caption,
     color: COLORS.textMuted,
   },
+  action: {
+    paddingHorizontal: SPACING.s16,
+  },
 });
