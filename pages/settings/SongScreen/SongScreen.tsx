@@ -1,84 +1,41 @@
-import { Text, TouchableOpacity, View } from "react-native";
-import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import Loader from "../../../components/Loader";
-import { COLORS } from "../../../constants/theme";
+import { ScrollView, Text } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import ActionBar from "../../../components/ActionBar";
+import BottomBarLayout, { useBottomBarSpace } from "../../../components/BottomBarLayout";
+import { ChoiceList } from "../../../components/OptionList";
 import { RootStackParamList } from "../../../models/navigation";
+import { SOUND_OPTIONS } from "./song.service";
 import { styles } from "./SongScreen.styles";
 import { useSongScreen } from "./useSongScreen";
 
 type Props = NativeStackScreenProps<RootStackParamList, "song">;
 
 export default function SongScreen({ navigation }: Props) {
-  const {
-    soundChoice,
-    isLoading,
-    soundNames,
-    validateSoundAndNavigate,
-    handleChangeSound,
-  } = useSongScreen(navigation);
+  const { soundChoice, selectSound, goBack } = useSongScreen(navigation);
+  const { top } = useSafeAreaInsets();
+  const bottomBarSpace = useBottomBarSpace();
 
   return (
-    <View style={styles.container}>
-      <View style={styles.topContainer}>
-        <TouchableOpacity
-          style={styles.backToContainer}
-          onPress={validateSoundAndNavigate}
-          accessibilityLabel="Permet de retourner sur la page Réglages"
-          accessibilityHint="Vous allez être redirigé vers la page Réglages"
-        >
-          <FontAwesome name={"chevron-left"} size={20} color={COLORS.primary} />
-        </TouchableOpacity>
-
-        <Text style={styles.topTitle}>Son</Text>
-      </View>
-
-      <View style={styles.settingWrapper}>
-        <View style={styles.settingContainer}>
-          <View style={styles.songWrapper}>
-            {soundNames.map((name) => (
-              <TouchableOpacity
-                key={name}
-                style={styles.songContainer}
-                activeOpacity={0.7}
-                onPress={() => handleChangeSound(name)}
-                accessibilityLabel={`Sonnerie ${name}`}
-                accessibilityHint={`Vous avez choisi ${name} comme sonnerie`}
-              >
-                <Text style={styles.text}>{name}</Text>
-                {soundChoice === name && (
-                  <FontAwesome
-                    name={"check"}
-                    size={20}
-                    color={COLORS.primary}
-                    style={styles.infoIcon}
-                  />
-                )}
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.infoContainer}>
-        <FontAwesome
-          name={"info-circle"}
-          size={30}
-          color={COLORS.primary}
-          style={styles.infoIcon}
-          accessibilityLabel="Affiche une information pour choisir la sonnerie de minuteur"
-        />
-        <Text style={styles.textInfo}>
-          Choisis la sonnerie que tu souhaites entendre à la fin de chaque
-          exercice
+    <BottomBarLayout
+      renderBar={(blurTarget) => <ActionBar blurTarget={blurTarget} onBack={goBack} />}
+    >
+      <ScrollView
+        style={[styles.container, { marginTop: top }]}
+        contentContainerStyle={[styles.content, { paddingBottom: bottomBarSpace }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.title} accessibilityRole="header">
+          Son du minuteur
         </Text>
-      </View>
-
-      {isLoading && (
-        <View style={styles.backgroundLoading}>
-          <Loader />
-        </View>
-      )}
-    </View>
+        <Text style={styles.text}>La sonnerie que tu entends à la fin de chaque exercice.</Text>
+        <ChoiceList
+          accessibilityLabel="Son du minuteur"
+          options={SOUND_OPTIONS}
+          selected={soundChoice}
+          onSelect={selectSound}
+        />
+      </ScrollView>
+    </BottomBarLayout>
   );
 }

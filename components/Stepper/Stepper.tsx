@@ -8,8 +8,10 @@ import { StepSign, useStepper } from "./useStepper";
 
 interface StepperProps extends StepperRules {
   label: string;
-  /** Sous le libellé, en petite taille seulement : « en kg ». */
+  /** « en kg » : sous le libellé en petite taille, sous le réglage en grande. */
   hint?: string;
+  /** Si le titre de la popup nomme déjà la valeur. Grande taille seulement. */
+  isLabelHidden?: boolean;
   value: number;
   /** Appelé aussi pendant la frappe : toucher un bouton sans fermer le clavier ne perd rien. */
   onChange: (value: number) => void;
@@ -23,6 +25,7 @@ interface StepperProps extends StepperRules {
 export default function Stepper({
   label,
   hint,
+  isLabelHidden,
   value,
   onChange,
   size = "small",
@@ -71,8 +74,9 @@ export default function Stepper({
   if (isLarge) {
     return (
       <View style={styles.large}>
-        <Text style={styles.labelLarge}>{label}</Text>
+        {!isLabelHidden && <Text style={styles.labelLarge}>{label}</Text>}
         {control}
+        {hint && <Text style={styles.hintLarge}>{hint}</Text>}
       </View>
     );
   }

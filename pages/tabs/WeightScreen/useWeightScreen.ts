@@ -1,234 +1,135 @@
 import * as Haptics from "expo-haptics";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { addWeight, updateTarget } from "../../../reducers/user";
-import { RootStackParamList } from "../../../models/navigation";
 import { RootState } from "../../../reducers/store.types";
 import {
   computeProgressPercent,
   computeProgressValue,
-  getCurrentDate,
   getCurrentWeight,
-  getStartDate,
+  getDefaultTargetForm,
+  getDefaultWeight,
   getStartWeight,
-  getTargetDate,
-  getTargetWeight,
-  getWeightChartPoints,
-  sortWeightsByDate,
+  TargetForm,
 } from "./weight.service";
-import {
-  AddWeightResponse,
-  apiAddWeight,
-  apiWeightTarget,
-} from "./weightScreen.api";
+import { apiAddWeight, apiWeightTarget } from "./weightScreen.api";
 
-export function useWeightScreen(navigation: NativeStackNavigationProp<RootStackParamList>) {
-  const [modalVisibleWeight, setModalVisibleWeight] = useState(false);
-  const [modalVisibleTarget, setModalVisibleTarget] = useState(false);
-  const [weight, setWeight] = useState<string | null>(null);
-  const [weightTarget, setWeightTarget] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [error, setError] = useState(false);
-  const [date, setDate] = useState(new Date());
-  const [progressValue, setProgressValue] = useState(0);
-  const [progressValuePourcent, setProgressValuePourcent] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
-  const [showConfetti, setShowConfetti] = useState(false);
-  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
-  const [initialWeightInput, setInitialWeighInput] = useState<string | null>(
-    null,
-  );
+const NETWORK_ERROR = "Pas de réseau. Vérifie ta connexion et réessaie.";
+const UNKNOWN_ERROR = "Une erreur est survenue. Réessaie.";
 
+type WeightSheet = "weight" | "target";
+
+export function useWeightScreen() {
   const user = useSelector((state: RootState) => state.user.value);
   const dispatch = useDispatch();
 
+  const [openSheet, setOpenSheet] = useState<WeightSheet | null>(null);
+  const [weightInput, setWeightInput] = useState(() => getDefaultWeight(user.weight));
+  const [targetForm, setTargetForm] = useState(() =>
+    getDefaultTargetForm(user.weight, user.target),
+  );
+  const [error, setError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+
   const currentWeight = getCurrentWeight(user.weight);
-  const targetWeight = getTargetWeight(user.target);
+  const startWeight = getStartWeight(user.weight, user.target);
+  const targetWeight = user.target.weight;
+  const hasProgress = !!currentWeight && !!targetWeight;
+  const progressValue = hasProgress
+    ? computeProgressValue(startWeight, currentWeight, targetWeight)
+    : 0;
+  const progressPercent = hasProgress
+    ? computeProgressPercent(startWeight, currentWeight, targetWeight)
+    : 0;
 
   useEffect(() => {
-    if (currentWeight && targetWeight && user.target.objectif) {
-      const newProgressValue = computeProgressValue(
-        user.target.initialWeight,
-        currentWeight,
-        targetWeight,
-      );
-      const newProgressValuePourcent = computeProgressPercent(
-        user.target.initialWeight,
-        currentWeight,
-        targetWeight,
-      );
-
-      setProgressValue(newProgressValue);
-      setProgressValuePourcent(newProgressValuePourcent);
-
-      if (newProgressValue === 1) {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-        setShowConfetti(true);
-      }
-    }
+    if (progressValue !== 1) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    setShowConfetti(true);
   }, [user.weight, user.target]);
 
-  const showDatePicker = () => {
-    setDatePickerVisibility(true);
+  const openWeightSheet = () => {
+    setWeightInput(getDefaultWeight(user.weight));
+    setError("");
+    setOpenSheet("weight");
   };
 
-  const hideDatePicker = () => {
-    setDatePickerVisibility(false);
+  const openTargetSheet = () => {
+    setTargetForm(getDefaultTargetForm(user.weight, user.target));
+    setError("");
+    setOpenSheet("target");
   };
 
-  const handleConfirmDate = (selectedDate: Date) => {
-    setDate(selectedDate);
-    hideDatePicker();
-  };
+  const closeSheet = () => setOpenSheet(null);
 
-  const handleAddWeight = async () => {
-    if (!weight) {
-      setError(true);
-      setErrorMessage("Veuillez remplir correctement le champ de saisie");
-      return;
-    }
-    setIsLoading(true);
-    closeModalWeight();
-    const data: AddWeightResponse | null = await apiAddWeight(
-      weight,
-      user.token ?? '',
-    ).catch((err: unknown): null => {
-      console.error("addWeight fetch error:", err);
+  const changeTargetForm = (changes: Partial<TargetForm>) =>
+    setTargetForm((form) => ({ ...form, ...changes }));
+
+  /** Garde la popup ouverte et la saisie en cas d'échec. */
+  const save = async <Response extends { result: boolean; error?: string }>(
+    request: Promise<Response>,
+    onSuccess: (data: Response) => void,
+  ) => {
+    setError("");
+    setIsSaving(true);
+    const data = await request.catch((err: unknown): null => {
+      console.error("weight fetch error:", err);
       return null;
     });
+    setIsSaving(false);
     if (!data) {
-      setIsLoading(false);
-      setError(true);
-      setErrorMessage("Erreur réseau, veuillez réessayer");
-      setModalVisibleWeight(true);
-      return;
-    }
-    if (data.result === false) {
-      setError(true);
-      setErrorMessage(data.error ?? "");
-      setIsLoading(false);
-      setModalVisibleWeight(true);
+      setError(NETWORK_ERROR);
+    } else if (!data.result) {
+      setError(data.error || UNKNOWN_ERROR);
     } else {
+      onSuccess(data);
+      closeSheet();
+    }
+  };
+
+  const handleAddWeight = () =>
+    save(apiAddWeight(String(weightInput), user.token ?? ""), (data) => {
       dispatch(addWeight(data.newWeight!));
-      setIsLoading(false);
-    }
-  };
-
-  const addTargetWeight = async () => {
-    if (!weightTarget || !date || !initialWeightInput) {
-      setError(true);
-      setErrorMessage("Veuillez remplir correctement les champs de saisies");
-      return;
-    }
-    const objectif =
-      parseFloat(initialWeightInput) < parseFloat(weightTarget)
-        ? "Gain"
-        : "Loss";
-    setIsLoading(true);
-    closeModalTarget();
-    const data = await apiWeightTarget(
-      weightTarget,
-      user.token ?? '',
-      date,
-      objectif,
-      initialWeightInput,
-    ).catch((err: unknown): null => {
-      console.error("weightTarget fetch error:", err);
-      return null;
     });
-    if (!data) {
-      setIsLoading(false);
-      setError(true);
-      setErrorMessage("Erreur réseau, veuillez réessayer");
-      setModalVisibleTarget(true);
+
+  const handleSaveTarget = () => {
+    const { initialWeight, weight, date } = targetForm;
+    if (initialWeight === weight) {
+      setError("Choisis un objectif différent de ton poids de départ.");
       return;
     }
-    if (data.result === true) {
-      const now = new Date().toISOString();
-      dispatch(updateTarget({ ...data.weightTarget!, startDate: now }));
-      dispatch(
-        addWeight({
-          weight: parseFloat(
-            initialWeightInput.toString().trim().replace(",", "."),
-          ),
-          date: now,
-        }),
-      );
-      setIsLoading(false);
-    } else {
-      setError(true);
-      setErrorMessage(data.error ?? "");
-      setModalVisibleTarget(true);
-      setIsLoading(false);
-    }
+    const objectif = initialWeight < weight ? "Gain" : "Loss";
+    save(
+      apiWeightTarget(String(weight), user.token ?? "", date, objectif, String(initialWeight)),
+      (data) => {
+        const now = new Date().toISOString();
+        dispatch(updateTarget({ ...data.weightTarget!, startDate: now }));
+        dispatch(addWeight({ weight: initialWeight, date: now }));
+      },
+    );
   };
-
-  const closeModalWeight = () => {
-    setModalVisibleWeight(false);
-    setError(false);
-    setErrorMessage("");
-    setWeight(null);
-  };
-
-  const closeModalTarget = () => {
-    setModalVisibleTarget(false);
-    setError(false);
-    setErrorMessage("");
-    setWeightTarget(null);
-    setDate(new Date());
-    setInitialWeighInput(null);
-  };
-
-  const handleGoToStats = () => {
-    navigation.goBack();
-  };
-
-  const startWeight = user.target?.initialWeight || getStartWeight(user.weight);
-  const startDate = getStartDate(user.weight, user.target);
-  const currentDate = getCurrentDate(user.weight);
-  const targetDate = getTargetDate(user.target);
-  const sortedWeights = sortWeightsByDate(user.weight);
-  const { points: weightChartPoints, minValue: weightChartMin } =
-    getWeightChartPoints(user.weight);
 
   return {
-    modalVisibleWeight,
-    setModalVisibleWeight,
-    modalVisibleTarget,
-    setModalVisibleTarget,
-    weight,
-    setWeight,
-    weightTarget,
-    setWeightTarget,
-    errorMessage,
-    error,
-    date,
-    progressValue,
-    progressValuePourcent,
-    isLoading,
-    showConfetti,
-    isDatePickerVisible,
-    initialWeightInput,
-    setInitialWeighInput,
-    username: user.username,
-    targetObjectif: user.target.objectif,
+    weights: user.weight,
     startWeight,
-    startDate,
     currentWeight,
-    currentDate,
     targetWeight,
-    targetDate,
-    sortedWeights,
-    weightChartPoints,
-    weightChartMin,
-    showDatePicker,
-    hideDatePicker,
-    handleConfirmDate,
+    targetDate: user.target.date,
+    progressValue,
+    progressPercent,
+    showConfetti,
+    openSheet,
+    openWeightSheet,
+    openTargetSheet,
+    closeSheet,
+    weightInput,
+    setWeightInput,
+    targetForm,
+    changeTargetForm,
+    error,
+    isSaving,
     handleAddWeight,
-    addTargetWeight,
-    closeModalWeight,
-    closeModalTarget,
-    handleGoToStats,
+    handleSaveTarget,
   };
 }

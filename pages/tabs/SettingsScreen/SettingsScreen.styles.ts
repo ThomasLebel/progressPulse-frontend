@@ -1,57 +1,31 @@
-import { StyleSheet } from 'react-native';
-import { COLORS } from '../../../constants/theme';
+import { StyleSheet } from "react-native";
+import { COLORS, FONTS, SPACING, TYPOGRAPHY } from "../../../constants/theme";
 
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingVertical: 60,
-    paddingHorizontal: 20,
+  },
+  content: {
+    paddingTop: SPACING.s16,
+    paddingHorizontal: SPACING.s22,
   },
   title: {
-    fontSize: 40,
-    color: COLORS.textPrimary,
-    fontWeight: '600',
+    ...TYPOGRAPHY.pageTitle,
+    color: COLORS.text,
   },
-  settingWrapper: {
-    alignItems: 'center',
-    marginTop: 20,
-    marginBottom: 30,
+  groupTitle: {
+    ...TYPOGRAPHY.label,
+    marginTop: SPACING.s22,
+    marginBottom: SPACING.s8,
+    fontFamily: FONTS.medium,
+    color: COLORS.textMuted,
   },
-  settingContainer: {
-    width: '100%',
-    maxWidth: 500,
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    backgroundColor: COLORS.cardBackground,
-    borderWidth: 1,
-    borderColor: COLORS.accentBorder,
-    borderRadius: 16,
-    overflow: 'hidden',
+  logout: {
+    marginTop: SPACING.s22,
   },
-  accentBar: {
-    width: 4,
-    backgroundColor: COLORS.primary,
-  },
-  inputWrapper: {
-    flex: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderBottomColor: COLORS.accentBorder,
-    borderBottomWidth: 1,
-    height: 46,
-  },
-  text: {
-    marginLeft: 14,
-    color: COLORS.textPrimary,
-    fontSize: 14,
-  },
-  infoIcon: {
-    marginRight: 4,
-    width: 28,
-    alignItems: 'center',
+
+  // Popup
+  fields: {
+    gap: SPACING.s14,
   },
 });
