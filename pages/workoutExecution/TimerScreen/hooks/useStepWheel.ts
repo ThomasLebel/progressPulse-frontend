@@ -6,22 +6,19 @@ import {
   HostInstance,
   Keyboard,
 } from "react-native";
-
+import { StepSign } from "../../../../components/Stepper";
 import {
   findTouchedIndex,
   getDraggedPosition,
   STEPS,
 } from "../stepWheel.service";
 
-/** 1 pour le bouton +, -1 pour le bouton −. */
-export type StepSign = 1 | -1;
-
 interface StepWheelParams {
   step: number;
   /** Appui court sur − ou +. */
   onTap: (sign: StepSign) => void;
   /** Pas choisi sur la molette. */
-  onSelect: (sign: StepSign, step: number) => void;
+  onSelect: (step: number) => void;
 }
 
 interface OpenedWheel {
@@ -31,7 +28,7 @@ interface OpenedWheel {
   y: number;
 }
 
-const LONG_PRESS_DURATION = 250;
+const LONG_PRESS_DURATION = 350;
 /** Le temps que l'écran redescende quand le clavier était ouvert. */
 const KEYBOARD_CLOSING_DURATION = 300;
 const DRAG_THRESHOLD = 8;
@@ -42,11 +39,15 @@ export function useStepWheel({ step, onTap, onSelect }: StepWheelParams) {
   const [opened, setOpened] = useState<OpenedWheel | null>(null);
   const [aimedIndex, setAimedIndex] = useState(0);
   const layerRef = useRef<HostInstance>(null);
+  const minusRef = useRef<HostInstance>(null);
+  const plusRef = useRef<HostInstance>(null);
+  const buttonRefs = { [-1]: minusRef, 1: plusRef };
   const position = useRef(new Animated.Value(0)).current;
   const appearance = useRef(new Animated.Value(0)).current;
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const gesture = useRef({
-    isPressed: false,
+    /** Faux dès que le doigt se lève : l'ouverture en attente est abandonnée. */
+    isOpening: false,
     startX: 0,
     startY: 0,
     lastX: 0,
@@ -58,6 +59,7 @@ export function useStepWheel({ step, onTap, onSelect }: StepWheelParams) {
   useEffect(() => cancelLongPress, []);
 
   function cancelLongPress() {
+    gesture.isOpening = false;
     if (longPressTimer.current) clearTimeout(longPressTimer.current);
     longPressTimer.current = null;
   }
@@ -68,12 +70,11 @@ export function useStepWheel({ step, onTap, onSelect }: StepWheelParams) {
     gesture.hasMoved = false;
   }
 
-  function open(sign: StepSign, button: HostInstance | null) {
+  function open(sign: StepSign) {
     // La mesure place la molette sur le bouton, où qu'il soit dans l'écran.
     layerRef.current?.measureInWindow((layerX, layerY) => {
-      button?.measureInWindow((x, y, width, height) => {
-        if (!gesture.isPressed) return;
-
+      buttonRefs[sign].current?.measureInWindow((x, y, width, height) => {
+        if (!gesture.isOpening) return;
         const index = Math.max(0, STEPS.indexOf(step));
         gesture.position = index;
         startDrag(gesture.lastX);
@@ -96,6 +97,18 @@ export function useStepWheel({ step, onTap, onSelect }: StepWheelParams) {
     });
   }
 
+  /** Attend que l'écran redescende si le clavier était ouvert : sa place serait fausse. */
+  function openAfter(delay: number, sign: StepSign) {
+    const isKeyboardOpen = Keyboard.isVisible();
+    if (isKeyboardOpen) Keyboard.dismiss();
+    cancelLongPress();
+    gesture.isOpening = true;
+    longPressTimer.current = setTimeout(
+      () => open(sign),
+      isKeyboardOpen ? delay + KEYBOARD_CLOSING_DURATION : delay,
+    );
+  }
+
   function drag(x: number) {
     gesture.lastX = x;
     if (!opened) return;
@@ -115,13 +128,12 @@ export function useStepWheel({ step, onTap, onSelect }: StepWheelParams) {
   }
 
   function close() {
-    gesture.isPressed = false;
     cancelLongPress();
     setOpened(null);
   }
 
   function select(index: number) {
-    if (opened) onSelect(opened.sign, STEPS[index]);
+    onSelect(STEPS[index]);
     close();
   }
 
@@ -129,30 +141,22 @@ export function useStepWheel({ step, onTap, onSelect }: StepWheelParams) {
     opened,
     aimedIndex,
     layerRef,
+    buttonRefs,
     position,
     appearance,
     close,
 
-    pressButton(
-      event: GestureResponderEvent,
-      sign: StepSign,
-      button: HostInstance | null,
-    ) {
-      const isKeyboardOpen = Keyboard.isVisible();
-      if (isKeyboardOpen) Keyboard.dismiss();
+    tap: onTap,
+    selectStep: onSelect,
 
-      gesture.isPressed = true;
+    /** « par 2,5 kg » : le même choix, sans appui long. */
+    openFromLabel: () => openAfter(0, 1),
+
+    pressButton(event: GestureResponderEvent, sign: StepSign) {
       gesture.startX = event.nativeEvent.pageX;
       gesture.startY = event.nativeEvent.pageY;
       gesture.lastX = event.nativeEvent.pageX;
-
-      cancelLongPress();
-      longPressTimer.current = setTimeout(
-        () => open(sign, button),
-        isKeyboardOpen
-          ? LONG_PRESS_DURATION + KEYBOARD_CLOSING_DURATION
-          : LONG_PRESS_DURATION,
-      );
+      openAfter(LONG_PRESS_DURATION, sign);
     },
 
     moveFinger(event: GestureResponderEvent) {
@@ -162,7 +166,6 @@ export function useStepWheel({ step, onTap, onSelect }: StepWheelParams) {
     /** Applique le pas visé, ou laisse la molette ouverte si le doigt n'a pas glissé. */
     releaseButton(event: GestureResponderEvent, sign: StepSign) {
       const { pageX, pageY } = event.nativeEvent;
-      gesture.isPressed = false;
       cancelLongPress();
 
       if (opened) {

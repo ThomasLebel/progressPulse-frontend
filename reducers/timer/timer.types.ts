@@ -1,23 +1,31 @@
 export interface TimerState {
-  exerciseID: string | null; // identifiant de l'exercice en cours — détecte les changements
-  minutes: string;
-  secondes: string;
-  isPlaying: boolean;
-  isTimerVisible: boolean;
-  startedAt: number | null; // epoch ms — pour recalculer le temps restant au retour
+  /** Exercice auquel appartient le minuteur. */
+  exerciseID: string | null;
+  /** Durée réglée, en secondes : c'est elle qui est enregistrée avec la série. */
+  restTime: number;
+  /** Durée de l'anneau plein, en secondes. */
+  totalTime: number;
+  /** Heure de fin du décompte (epoch ms). `null` s'il ne tourne pas. */
+  endsAt: number | null;
+  /** Temps restant en pause, en ms. 0 : décompte terminé. `null` : pas en pause. */
+  pausedRemaining: number | null;
+  /** Série déjà enregistrée dont c'est le repos. `null` tant que la saisie n'est pas enregistrée. */
+  savedSet: number | null;
 }
 
 export interface InitTimerPayload {
   exerciseID: string;
-  minutes: string;
-  secondes: string;
+  restTime: number;
 }
 
-export interface StartTimerPayload {
-  startedAt: number;
+export interface TimerNowPayload {
+  /** Heure actuelle (epoch ms). */
+  now: number;
 }
 
-export interface SetTimerTimePayload {
-  minutes: string;
-  secondes: string;
+export interface AdjustTimerPayload extends TimerNowPayload {
+  /** Secondes à ajouter, négatives pour en retirer. */
+  delta: number;
+  /** Durée réglée maximale, en secondes. */
+  max: number;
 }

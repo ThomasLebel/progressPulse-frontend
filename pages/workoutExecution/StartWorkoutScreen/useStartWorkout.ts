@@ -5,6 +5,7 @@ import { RootStackParamList } from "../../../models/navigation";
 import { addWorkoutInformation, resetCurrentWorkout } from "../../../reducers/currentWorkout";
 import { RootState } from "../../../reducers/store.types";
 import { useSession } from "../../../services/currentSession";
+import { cancelTimerNotifications } from "../../../utils/notifications";
 import { calculateWorkoutDuration, formatExerciseCount } from "../../tabs/HomeScreen/homeScreen.service";
 import {
   formatCompletedCount,
@@ -58,12 +59,14 @@ export function useStartWorkout(navigation: Navigation, workoutID: string) {
     /** Abandonne l'autre séance en cours, puis commence celle-ci. */
     replaceSession() {
       dispatch(resetCurrentWorkout());
+      cancelTimerNotifications();
       startSession();
       setConfirmation(null);
     },
 
     stop() {
       dispatch(resetCurrentWorkout());
+      cancelTimerNotifications();
       setConfirmation(null);
     },
 

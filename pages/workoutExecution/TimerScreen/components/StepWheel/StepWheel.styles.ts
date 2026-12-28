@@ -1,80 +1,59 @@
 import { StyleSheet } from "react-native";
-
-import { COLORS } from "../../../../../constants/theme";
+import { COLORS, RADIUS, SIZES, SPACING, TYPOGRAPHY } from "../../../../../constants/theme";
 
 export const CROWN_SIZE = 260;
-const RING_SIZE = 80;
+const RING_SIZE = 84;
+
+/** Du centre du bouton au texte d'aide. */
+export const HINT_DISTANCE = 176;
 
 export const styles = StyleSheet.create({
   layer: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
+    ...StyleSheet.absoluteFill,
     overflow: "hidden",
   },
-
   content: {
     flex: 1,
+    backgroundColor: COLORS.scrimDial,
   },
-
-  scrim: {
+  hint: {
+    ...TYPOGRAPHY.groupTitle,
     position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: COLORS.background,
-    opacity: 0.9,
+    left: SPACING.s22,
+    right: SPACING.s22,
+    textAlign: "center",
+    color: COLORS.text,
   },
-
   crown: {
     position: "absolute",
     width: CROWN_SIZE,
     height: CROWN_SIZE,
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "center",
   },
-
   ring: {
     position: "absolute",
     width: RING_SIZE,
     height: RING_SIZE,
-    borderRadius: RING_SIZE / 2,
+    borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: COLORS.accentBorder,
-    alignItems: "center",
+    borderColor: COLORS.accentBorderActive,
   },
-
-  /* Repère fixe au sommet : il désigne le pas visé. */
-  marker: {
-    position: "absolute",
-    top: -4,
-    width: 7,
-    height: 7,
-    borderRadius: 4,
+  button: {
+    width: SIZES.stepper,
+    height: SIZES.stepper,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: RADIUS.pill,
     backgroundColor: COLORS.accent,
   },
-
-  button: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: COLORS.primary,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
   number: {
+    ...TYPOGRAPHY.stat,
     position: "absolute",
     width: 100,
     textAlign: "center",
-    fontSize: 32,
-    fontWeight: "600",
-    color: COLORS.textPrimary,
+    color: COLORS.text,
   },
-
   numberAimed: {
     color: COLORS.accent,
   },

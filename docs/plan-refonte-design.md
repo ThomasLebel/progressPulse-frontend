@@ -37,11 +37,11 @@ En cas de désaccord : les décisions ci-dessous, puis la capture, puis les règ
 | Dernières performances | Les 10 dernières, avec deux flèches (`Exercice`) |
 | Graphiques | Valeur du point touché en haut à droite, plus de bulle |
 
-### À confirmer avec Thomas avant la phase 4
+### Confirmé par Thomas pour la phase 4
 
-- [ ] **Pause du minuteur.** L'état du minuteur est déjà gardé sur le téléphone. Il faut y ajouter l'heure de fin, le temps restant en pause et la durée totale. Rien ne change côté serveur ni pour les séances enregistrées.
-- [ ] **Fin du chrono cardio.** Le chrono mesure l'effort, pas un repos, donc « enregistrer puis lancer le repos » ne s'applique pas. Proposition : à 0, son seulement. « Valider la saisie » enregistre la durée et la résistance affichées, puis revient à la séance.
-- [ ] **Unités cardio.** L'app accepte des décimales (0,5 par défaut) car le champ sert aussi à l'inclinaison et à la vitesse. La maquette montre un « niveau » entier. Proposition : garder les décimales et le pas actuel, comme le demande `design/README.md`.
+- [x] **Pause du minuteur.** L'état du minuteur est déjà gardé sur le téléphone. On y ajoute l'heure de fin, le temps restant en pause et la durée totale. Rien ne change côté serveur ni pour les séances enregistrées.
+- [x] **Fin du chrono cardio.** Le chrono mesure l'effort, pas un repos, donc « enregistrer puis lancer le repos » ne s'applique pas. À 0, son seulement. « Valider la saisie » enregistre la durée et la résistance affichées, puis revient à la séance.
+- [x] **Unités cardio.** L'app accepte des décimales (0,5 par défaut) car le champ sert aussi à l'inclinaison et à la vitesse. La maquette montre un « niveau » entier. On garde les décimales et le pas actuel, comme le demande `design/README.md`.
 
 ## Dépendances
 
@@ -154,19 +154,19 @@ Tests : une séance complète avec musculation et cardio, ajout et remplacement 
 
 ### Phase 4 : minuteur
 
-Après la phase 3, et après les trois confirmations ci-dessus.
+Après la phase 3. Voir les trois points confirmés ci-dessus.
 
 Écrans : `Minuteur`, `MinuteurActif`, `Molette`, `CardioSaisie`.
 
 Fichiers : `pages/workoutExecution/TimerScreen/`, `reducers/timer/`, `utils/notifications.ts`, et `useReplacedTimer.ts` si besoin.
 
-- [ ] Temps restant calculé depuis une heure de fin
+- [x] Temps restant calculé depuis une heure de fin
 - [ ] Pause et reprise, notification annulée puis reprogrammée
 - [ ] ±15 s pendant le décompte : anneau et notification à jour
-- [ ] Enregistrement de la série dès « Valider la saisie »
-- [ ] « Série suivante » et « Terminer l'exercice »
+- [x] Enregistrement de la série dès « Valider la saisie »
+- [x] « Série suivante » et « Terminer l'exercice »
 - [ ] Molette (`StepDial`) : ouverture par appui long ou en touchant « par 2,5 kg », glisser à droite augmente
-- [ ] Cardio, avec ±60 s
+- [x] Cardio, avec ±60 s
 
 Points de vigilance :
 
@@ -277,3 +277,11 @@ La fusion dans `main` et la publication se font seulement à la demande de Thoma
 | 28/12/2026 | 3, 5 à 8 | Phases réunies. `tsc` et exports passent, tests de chaque phase relancés sur l'ensemble, plus un parcours de la connexion à l'historique. Serveur simulé, rien n'a tourné sur un téléphone. Les cases non cochées sont codées, en attente d'un test sur iOS et Android |
 | 28/12/2026 | 3, 5 à 8 | Ajout de `utils/serverError.ts` : les refus du serveur, écrits en anglais, s'affichent en français. À compléter si le serveur ajoute un message |
 | 28/12/2026 | 9 | À réunir ou supprimer : `CreationLayout` et `StatsLayout`, les deux `formatExerciseCount`, `HystoryWorkout`, `ExerciseBtn`, `ExerciseCard`, `BtnMuscleGroup`, `BtnWorkoutSession`. À vérifier : `react-native-progress`, couleurs en dur de `Loader` |
+| 28/12/2026 | 4 | Les 4 écrans sont faits. `tsc` et exports passent. Essayés dans un navigateur : pause, reprise, ±15 s, dernière série, molette, cardio, app rechargée pendant le repos, ancien minuteur sauvegardé, et chaque double enregistrement sauf l'ouverture par la notification. **À tester sur iOS et Android** : notification (pause, ±15 s, toucher), son, app en arrière-plan, appui long, clavier, bouton retour d'Android |
+| 28/12/2026 | 4 | −15 et +15 changent aussi la durée réglée, donc le repos enregistré s'ils sont touchés avant la validation. Chaque série repart du repos de l'objectif |
+| 28/12/2026 | 4 | Choisir un pas sur la molette ne change plus la charge, comme sur la maquette. Avant, le pas choisi était aussi ajouté |
+| 28/12/2026 | 4 | Écarts avec la maquette : boutons − et + estompés une fois la série enregistrée, et « par 0,5 » avec la molette au lieu de « niveau » sous la résistance |
+| 28/12/2026 | 4 | Cardio : la durée tapée après le départ du chrono change ce qui est enregistré, pas le décompte. ±60 s change les deux |
+| 28/12/2026 | 4 | Arrêter, remplacer ou terminer une séance arrête le minuteur et sa notification : problème noté en phase 3 corrigé |
+| 28/12/2026 | 4 | Non corrigé : si le repos finit pendant qu'on est sur un autre écran de l'app, rien ne sonne. Pendant le repos, l'écran de l'exercice affiche déjà « Valider la série 3 », qui rouvre le repos de la série 2 |
+| 28/12/2026 | 9 | Dépendances devenues inutiles : `react-native-countdown-circle-timer` et `react-native-timer-picker` |

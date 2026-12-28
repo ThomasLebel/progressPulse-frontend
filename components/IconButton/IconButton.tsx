@@ -11,6 +11,7 @@ interface IconButtonProps {
   /** Nomme ce qui change : « Augmenter les répétitions ». */
   accessibilityLabel: string;
   accessibilityHint?: string;
+  isDisabled?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
   onPressOut?: () => void;
@@ -23,6 +24,7 @@ export default function IconButton({
   size = "small",
   accessibilityLabel,
   accessibilityHint,
+  isDisabled,
   onPress,
   onLongPress,
   onPressOut,
@@ -32,14 +34,16 @@ export default function IconButton({
   return (
     <TouchableOpacity
       activeOpacity={0.6}
-      style={[styles.button, isLarge && styles.large]}
+      style={[styles.button, isLarge && styles.large, isDisabled && styles.disabled]}
       onPress={onPress}
       onLongPress={onLongPress}
       onPressOut={onPressOut}
       delayLongPress={400}
+      disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: !!isDisabled }}
     >
       {icon && (
         <Icon

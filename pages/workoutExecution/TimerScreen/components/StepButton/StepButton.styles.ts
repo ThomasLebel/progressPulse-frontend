@@ -1,10 +1,14 @@
 import { StyleSheet, ViewStyle } from "react-native";
-
-import { COLORS } from "../../../../../constants/theme";
+import { COLORS, RADIUS, SIZES } from "../../../../../constants/theme";
 import { LAST_STEP_INDEX, toRadians } from "../../stepWheel.service";
 
-const DOTS_RADIUS = 31;
-const DOTS_ANGLE = 24;
+const DOTS_RADIUS = 34;
+const DOTS_ANGLE = 23.4;
+const DOT_SIZE = 4;
+const ACTIVE_DOT_SIZE = 6;
+
+/** Centre du bouton, à l'intérieur de son contour de 1 px. */
+const CENTER = SIZES.stepper / 2 - 1;
 
 /** Place un point du pas en arc au-dessus du bouton. */
 export function getDotPosition(index: number): ViewStyle {
@@ -19,37 +23,37 @@ export function getDotPosition(index: number): ViewStyle {
 
 export const styles = StyleSheet.create({
   button: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 1,
-    backgroundColor: COLORS.cardBackground,
-    borderColor: COLORS.accentBorder,
-    justifyContent: "center",
+    width: SIZES.stepper,
+    height: SIZES.stepper,
     alignItems: "center",
+    justifyContent: "center",
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
-
-  buttonPressed: {
-    backgroundColor: COLORS.accentBorder,
+  pressed: {
+    backgroundColor: COLORS.track,
   },
-
+  disabled: {
+    opacity: 0.5,
+  },
   dot: {
     position: "absolute",
-    top: 21,
-    left: 21,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: COLORS.textSecondary,
+    top: CENTER - DOT_SIZE / 2,
+    left: CENTER - DOT_SIZE / 2,
+    width: DOT_SIZE,
+    height: DOT_SIZE,
+    borderRadius: DOT_SIZE / 2,
+    backgroundColor: COLORS.textMuted,
     opacity: 0.6,
   },
-
   dotActive: {
-    top: 20,
-    left: 20,
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    top: CENTER - ACTIVE_DOT_SIZE / 2,
+    left: CENTER - ACTIVE_DOT_SIZE / 2,
+    width: ACTIVE_DOT_SIZE,
+    height: ACTIVE_DOT_SIZE,
+    borderRadius: ACTIVE_DOT_SIZE / 2,
     backgroundColor: COLORS.accent,
     opacity: 1,
   },

@@ -7,6 +7,7 @@ import { RootStackParamList } from "../../../models/navigation";
 import { resetCurrentWorkout } from "../../../reducers/currentWorkout";
 import { RootState } from "../../../reducers/store.types";
 import { addWorkout } from "../../../reducers/workoutsHistory";
+import { cancelTimerNotifications } from "../../../utils/notifications";
 import { postWorkoutHistory } from "./workoutEndingScreen.api";
 import { buildWorkoutPayload } from "./workoutEndingScreen.service";
 
@@ -51,6 +52,7 @@ export function useWorkoutEndingScreen(
         if (!data.workoutAdded) throw new Error("Séance non enregistrée");
         dispatch(addWorkout(data.workoutAdded));
         dispatch(resetCurrentWorkout());
+        cancelTimerNotifications();
         navigation.navigate("TabNavigator", { screen: "Home" }, { pop: true });
       } catch {
         setHasFailed(true);

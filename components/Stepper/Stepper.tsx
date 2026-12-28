@@ -17,6 +17,8 @@ interface StepperProps extends StepperRules {
   onChange: (value: number) => void;
   /** small : une ligne de popup, à poser dans `DividedCard`. large : au minuteur. */
   size?: "small" | "large";
+  /** Valeur verrouillée : ni boutons, ni saisie. */
+  isDisabled?: boolean;
   /** Remplace les boutons − et +, pour la molette du pas de la charge. */
   renderButton?: (sign: StepSign) => ReactNode;
 }
@@ -29,6 +31,7 @@ export default function Stepper({
   value,
   onChange,
   size = "small",
+  isDisabled,
   renderButton,
   ...rules
 }: StepperProps) {
@@ -41,6 +44,7 @@ export default function Stepper({
       <IconButton
         icon={sign > 0 ? "plus" : "moins"}
         size={size}
+        isDisabled={isDisabled}
         accessibilityLabel={`${sign > 0 ? "Augmenter" : "Diminuer"} : ${label}`}
         onPress={() => stepper.move(sign)}
         onLongPress={() => stepper.startRepeat(sign)}
@@ -55,6 +59,7 @@ export default function Stepper({
       <TextInput
         style={[styles.input, isLarge && styles.inputLarge]}
         value={stepper.text}
+        editable={!isDisabled}
         onFocus={stepper.startTyping}
         onChangeText={stepper.type}
         onBlur={stepper.endTyping}
@@ -74,7 +79,9 @@ export default function Stepper({
   if (isLarge) {
     return (
       <View style={styles.large}>
-        {!isLabelHidden && <Text style={styles.labelLarge}>{label}</Text>}
+        {!isLabelHidden && (
+          <Text style={[styles.labelLarge, renderButton && styles.labelAboveDots]}>{label}</Text>
+        )}
         {control}
         {hint && <Text style={styles.hintLarge}>{hint}</Text>}
       </View>

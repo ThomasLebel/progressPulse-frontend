@@ -1,61 +1,63 @@
-import Feather from "@expo/vector-icons/Feather";
-import { useRef, useState } from "react";
-import { AccessibilityActionEvent, HostInstance, View } from "react-native";
-
+import { useState } from "react";
+import { AccessibilityActionEvent, View } from "react-native";
+import Icon from "../../../../../components/Icon";
+import { StepSign } from "../../../../../components/Stepper";
 import { COLORS } from "../../../../../constants/theme";
-import { StepSign, StepWheelController } from "../../hooks/useStepWheel";
-import { formatWeight, STEPS } from "../../stepWheel.service";
+import { formatDecimal } from "../../../../../utils/format";
+import { StepWheelController } from "../../hooks/useStepWheel";
+import { STEPS } from "../../stepWheel.service";
 import { getDotPosition, styles } from "./StepButton.styles";
 
 interface StepButtonProps {
   sign: StepSign;
+  /** « la charge » ou « la résistance ». */
+  name: string;
+  /** « kg » précédé d'une espace, ou rien. */
+  unit: string;
   step: number;
   wheel: StepWheelController;
-  onTap: (sign: StepSign) => void;
-  onSelect: (sign: StepSign, step: number) => void;
+  isDisabled?: boolean;
 }
 
 /** Bouton − ou + : appui court pour appliquer le pas, appui long pour le choisir. */
 export default function StepButton({
   sign,
+  name,
+  unit,
   step,
   wheel,
-  onTap,
-  onSelect,
+  isDisabled = false,
 }: StepButtonProps) {
-  const buttonRef = useRef<HostInstance>(null);
   const [isPressed, setIsPressed] = useState(false);
-  const verb = sign > 0 ? "Ajouter" : "Enlever";
 
   // Les lecteurs d'écran ne peuvent pas glisser : chaque pas devient une action.
   function handleAccessibilityAction(event: AccessibilityActionEvent) {
+    if (isDisabled) return;
     const { actionName } = event.nativeEvent;
-    if (actionName === "activate") onTap(sign);
-    else onSelect(sign, Number(actionName));
+    if (actionName === "activate") wheel.tap(sign);
+    else wheel.selectStep(Number(actionName));
   }
 
   return (
     <View
-      ref={buttonRef}
+      ref={wheel.buttonRefs[sign]}
       collapsable={false}
-      style={[styles.button, isPressed && styles.buttonPressed]}
+      style={[styles.button, isPressed && styles.pressed, isDisabled && styles.disabled]}
       accessible
       accessibilityRole="button"
-      accessibilityLabel={`${verb} ${formatWeight(step)}`}
-      accessibilityHint="Appui long pour changer le pas"
+      accessibilityLabel={`${sign > 0 ? "Augmenter" : "Diminuer"} ${name} de ${formatDecimal(step)}${unit}`}
+      accessibilityHint="Maintenir pour changer le pas"
+      accessibilityState={{ disabled: isDisabled }}
       accessibilityActions={[
         { name: "activate" },
-        ...STEPS.map((s) => ({
-          name: String(s),
-          label: `${verb} ${formatWeight(s)}`,
-        })),
+        ...STEPS.map((s) => ({ name: String(s), label: `Pas de ${formatDecimal(s)}${unit}` })),
       ]}
       onAccessibilityAction={handleAccessibilityAction}
-      onStartShouldSetResponder={() => true}
+      onStartShouldSetResponder={() => !isDisabled}
       onResponderTerminationRequest={() => false}
       onResponderGrant={(event) => {
         setIsPressed(true);
-        wheel.pressButton(event, sign, buttonRef.current);
+        wheel.pressButton(event, sign);
       }}
       onResponderMove={wheel.moveFinger}
       onResponderRelease={(event) => {
@@ -68,19 +70,12 @@ export default function StepButton({
       }}
     >
       {STEPS.map((s, index) => (
-        <View
-          key={s}
-          style={[
-            styles.dot,
-            getDotPosition(index),
-            s === step && styles.dotActive,
-          ]}
-        />
+        <View key={s} style={[styles.dot, getDotPosition(index), s === step && styles.dotActive]} />
       ))}
-      <Feather
-        name={sign > 0 ? "plus" : "minus"}
+      <Icon
+        name={sign > 0 ? "plus" : "moins"}
         size={22}
-        color={COLORS.textPrimary}
+        color={sign > 0 ? COLORS.accent : COLORS.text}
       />
     </View>
   );

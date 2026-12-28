@@ -18,6 +18,9 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
+  disabled: {
+    opacity: 0.5,
+  },
   text: {
     ...TYPOGRAPHY.actionLabel,
     color: COLORS.text,

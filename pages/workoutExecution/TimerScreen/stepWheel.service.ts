@@ -4,13 +4,14 @@ export const STEPS = [0.5, 1, 1.25, 2.5, 5];
 export const LAST_STEP_INDEX = STEPS.length - 1;
 
 /** Distance (px) que le doigt doit parcourir pour tourner la molette d'un cran. */
-const PIXELS_PER_STEP = 40;
+const PIXELS_PER_STEP = 32;
 
 /** Angle (degrés) entre deux nombres de la couronne. */
 const ANGLE_PER_STEP = 36;
 
-const CROWN_RADIUS = 88;
-const SMALL_SCALE = 0.47;
+const CROWN_RADIUS = 92;
+const SMALL_SCALE = 0.6;
+const AIMED_SCALE = 1.14;
 
 /** Écart entre deux points échantillonnés pour animer la couronne. */
 const SAMPLE_GAP = 0.25;
@@ -19,25 +20,15 @@ export function toRadians(degrees: number): number {
   return (degrees * Math.PI) / 180;
 }
 
-/** Affiche un nombre avec une virgule et sans zéro inutile (1.25 → "1,25"). */
-export function formatWeight(weight: number): string {
-  return String(Number(weight.toFixed(2))).replace(".", ",");
-}
-
-/** Lit une saisie avec virgule ou point. Un champ vide vaut 0. */
-export function parseWeight(weight: string): number {
-  return parseFloat(weight.replace(",", ".")) || 0;
-}
-
 /**
- * Position de la molette après un glissement. La couronne suit le doigt :
- * glisser vers la gauche amène les nombres plus grands.
+ * Position de la molette après un glissement. Glisser vers la droite
+ * choisit un nombre plus grand.
  */
 export function getDraggedPosition(
   startPosition: number,
   dragX: number,
 ): number {
-  const position = startPosition - dragX / PIXELS_PER_STEP;
+  const position = startPosition + dragX / PIXELS_PER_STEP;
   return Math.max(0, Math.min(LAST_STEP_INDEX, position));
 }
 
@@ -48,13 +39,13 @@ export function getDraggedPosition(
 function getNumberLayout(distance: number) {
   const nearness = Math.exp(-3 * distance * distance);
   const angle = toRadians(distance * ANGLE_PER_STEP);
-  const radius = CROWN_RADIUS + 14 * nearness;
+  const radius = CROWN_RADIUS + 8 * nearness;
 
   return {
     x: radius * Math.sin(angle),
     y: -radius * Math.cos(angle),
-    scale: SMALL_SCALE + (1 - SMALL_SCALE) * nearness,
-    opacity: Math.max(0, Math.min(1, 1.05 - Math.abs(distance) * 0.36)),
+    scale: SMALL_SCALE + (AIMED_SCALE - SMALL_SCALE) * nearness,
+    opacity: Math.max(0, Math.min(1, 1.2 - Math.abs(distance) * 0.35)),
   };
 }
 

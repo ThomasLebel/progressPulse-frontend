@@ -53,6 +53,10 @@ export const styles = StyleSheet.create({
     marginBottom: SPACING.s8,
     color: COLORS.textMuted,
   },
+  /** Les points du pas dépassent au-dessus des boutons. */
+  labelAboveDots: {
+    marginBottom: SPACING.s14,
+  },
   hintLarge: {
     ...TYPOGRAPHY.caption,
     marginTop: SPACING.s8,

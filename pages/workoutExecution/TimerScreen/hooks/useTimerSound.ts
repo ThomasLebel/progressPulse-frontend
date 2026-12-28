@@ -1,20 +1,18 @@
 import { AudioPlayer } from "expo-audio";
-import { useState } from "react";
+import { useRef } from "react";
 import { useSelector } from "react-redux";
-
 import { RootState } from "../../../../reducers/store.types";
 import { playSoundByName } from "../../../../utils/sounds";
 
 /** Son de fin de timer choisi par l'utilisateur. */
 export function useTimerSound() {
   const soundName = useSelector((state: RootState) => state.user.value.sound);
-  const [currentSound, setCurrentSound] = useState<AudioPlayer | null>(null);
+  const player = useRef<AudioPlayer | null>(null);
 
   function stop() {
-    if (currentSound) {
-      currentSound.pause();
-      currentSound.remove();
-    }
+    player.current?.pause();
+    player.current?.remove();
+    player.current = null;
   }
 
   return {
@@ -22,7 +20,7 @@ export function useTimerSound() {
 
     play() {
       stop();
-      setCurrentSound(playSoundByName(soundName));
+      player.current = playSoundByName(soundName);
     },
   };
 }

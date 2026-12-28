@@ -1,23 +1,21 @@
-import Feather from "@expo/vector-icons/Feather";
-import { Animated, View } from "react-native";
-
+import { Animated, Text, View } from "react-native";
+import Icon from "../../../../../components/Icon";
 import { COLORS } from "../../../../../constants/theme";
+import { formatDecimal } from "../../../../../utils/format";
 import { StepWheelController } from "../../hooks/useStepWheel";
-import {
-  formatWeight,
-  getNumberInterpolation,
-  STEPS,
-} from "../../stepWheel.service";
-import { CROWN_SIZE, styles } from "./StepWheel.styles";
+import { getNumberInterpolation, STEPS } from "../../stepWheel.service";
+import { CROWN_SIZE, HINT_DISTANCE, styles } from "./StepWheel.styles";
 
 const INTERPOLATIONS = STEPS.map((_, index) => getNumberInterpolation(index));
 
 interface StepWheelProps {
   wheel: StepWheelController;
+  /** En kg pour la charge, sans unité pour la résistance. */
+  hasUnit: boolean;
 }
 
 /** Calque plein écran : assombrit l'écran et affiche les pas en couronne autour du bouton. */
-export default function StepWheel({ wheel }: StepWheelProps) {
+export default function StepWheel({ wheel, hasUnit }: StepWheelProps) {
   const { opened, position, appearance } = wheel;
 
   return (
@@ -35,7 +33,9 @@ export default function StepWheel({ wheel }: StepWheelProps) {
     >
       {opened && (
         <Animated.View style={[styles.content, { opacity: appearance }]}>
-          <View style={styles.scrim} />
+          <Text style={[styles.hint, { top: opened.y - HINT_DISTANCE }]}>
+            Glisse pour choisir le pas{hasUnit ? ", en kg" : ""}
+          </Text>
           <Animated.View
             style={[
               styles.crown,
@@ -53,14 +53,12 @@ export default function StepWheel({ wheel }: StepWheelProps) {
               },
             ]}
           >
-            <View style={styles.ring}>
-              <View style={styles.marker} />
-            </View>
+            <View style={styles.ring} />
             <View style={styles.button}>
-              <Feather
-                name={opened.sign > 0 ? "plus" : "minus"}
+              <Icon
+                name={opened.sign > 0 ? "plus" : "moins"}
                 size={22}
-                color={COLORS.background}
+                color={COLORS.onAccent}
               />
             </View>
 
@@ -102,7 +100,7 @@ export default function StepWheel({ wheel }: StepWheelProps) {
                     },
                   ]}
                 >
-                  {formatWeight(step)}
+                  {formatDecimal(step)}
                 </Animated.Text>
               );
             })}
