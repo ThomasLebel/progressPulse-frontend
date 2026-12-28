@@ -2,7 +2,7 @@ Progress Pulse est une app mobile de musculation, utilisée debout, entre deux s
 
 ## Les quatre règles
 
-1. **Tout au pouce.** Navigation, retour et validation sont en bas : TabBar sur les écrans principaux, ActionBar pendant une séance. Aucune flèche de retour ni croix en haut de l'écran.
+1. **Tout au pouce.** Navigation, retour et validation sont en bas : TabBar sur les écrans principaux, ActionBar pendant une séance. Aucune flèche de retour ni croix en haut de l'écran. Seule exception : les actions rares d'une séance (Renommer, Supprimer, Arrêter) sont en haut à droite, toujours visibles même si la liste est longue.
 2. **Une seule pastille verte par écran.** Le bouton principal est en verre (`surface-strong`), et seule la pastille de son icône est en `accent`. Aucun bouton n'a de fond vert. Les autres actions sont en verre sans pastille, ou en texte.
 3. **Le vert a un sens.** `accent` marque la pastille de l'action principale, l'onglet actif, ce qui est en cours ou terminé, et la meilleure valeur. Un titre ou un chiffre ordinaire reste en `text`. Seule exception : la phrase d'accueil sous « Hello Alex ».
 4. **Pas de nouvelle couleur de fond.** Cartes et barres sont du blanc translucide sur le dégradé. Une couleur pleine jure tout de suite.
@@ -24,6 +24,7 @@ Du plus discret au plus présent : `surface` pour les cartes, `surface-control` 
 `text` et `text-muted` se lisent sur tous ces fonds. Sur `accent`, écris toujours en `on-accent`, jamais en blanc.
 
 La couleur ne porte jamais l'information seule : un exercice terminé a une coche, un exercice en cours affiche « 1/3 ».
+`danger` est réservé aux erreurs et à la confirmation d'une action destructive. Il est toujours accompagné d'une icône et d'un texte.
 
 ## Typographie
 
@@ -44,7 +45,7 @@ Chiffres qui changent en direct : `font-variant-numeric: tabular-nums`. Rien sou
 - **Appui long** sur − ou + : la valeur défile, ou la molette du pas s'ouvre pour la charge. Un appui long a toujours un équivalent en simple toucher.
 - **En cours** : contour `accent-border`. **Terminé** : opacité 72 % et coche.
 - **Focus clavier** : contour de 2 px en `accent`, décalé de 2 px.
-- **Animations** : une popup monte, son voile apparaît, l'anneau se vide. Rien d'autre. Si le système demande de réduire les animations, affiche directement l'état final.
+- **Animations** : une popup monte, son voile apparaît, l'anneau se vide, et des confettis tombent une fois à la fin d'une séance puis s'effacent. Rien d'autre. Si le système demande de réduire les animations, affiche directement l'état final.
 
 ## Icônes
 

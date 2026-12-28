@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Cardio · saisie</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/progresspulse/tokens.css">
+<link rel="stylesheet" href="ds/progresspulse/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="pp-screen" style="position: relative; width: 390px; height: 844px; overflow: hidden"><div style="padding: 58px 22px 0"><div style="min-height: 44px; text-align: center"><h1 class="screen-title">Vélo</h1><div class="pp-caption" style="margin-top: 2px">Cardio · objectif 20 min, niveau 6</div></div><div style="display: flex; align-items: center; justify-content: center; gap: 16px; margin: 40px 0 20px"><button type="button" class="pp-round" aria-label="Retirer 1 minute" onClick="{{ moins15 }}">−60</button><div class="pp-ring"><svg aria-hidden="true" viewBox="0 0 196 196"><circle cx="98" cy="98" r="95"></circle><circle cx="98" cy="98" r="95" stroke-dasharray="{{ arc }}"></circle></svg><span style="position: relative">{{ temps }}</span></div><button type="button" class="pp-round" aria-label="Ajouter 1 minute" onClick="{{ plus15 }}">+60</button></div><div class="pp-timer-actions" style="margin-bottom: 40px"><button type="button" class="pp-btn pp-btn--soft" onClick="{{ basculer }}"><sc-if value="{{ arrete }}" hint-placeholder-val="{{ true }}"><svg class="pp-icon " aria-hidden="true" width="9.4" height="12" viewBox="0 0 1408 1792" fill="currentColor"><path d="M1384 927 56 1665Q33 1678 16 1668Q0 1658 0 1632V160Q0 134 16 124Q33 114 56 127L1384 865Q1407 878 1407 896Q1407 914 1384 927Z"></path></svg></sc-if><span>{{ libelle }}</span></button></div>
+<div class="pp-card" style="padding: 16px 16px 6px; text-align: center"><div class="label pp-muted" style="margin-bottom: 8px">Durée, min</div><div class="pp-stepper pp-stepper--lg" style="margin-bottom: 18px"><button type="button" class="pp-round pp-round--lg " aria-label="Diminuer la durée" onClick="{{ repsMoins.click }}" onPointerDown="{{ repsMoins.down }}" onPointerMove="{{ repsMoins.move }}" onPointerUp="{{ repsMoins.up }}" onPointerCancel="{{ repsMoins.cancel }}" onContextMenu="{{ repsMoins.menu }}" style="position: relative; touch-action: none"><svg class="pp-icon " aria-hidden="true" width="22.0" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg></button><input type="text" inputmode="numeric" value="{{ reps }}" onChange="{{ saisirReps }}" aria-label="Durée en minutes"><button type="button" class="pp-round pp-round--lg pp-round--plus" aria-label="Augmenter la durée" onClick="{{ repsPlus.click }}" onPointerDown="{{ repsPlus.down }}" onPointerMove="{{ repsPlus.move }}" onPointerUp="{{ repsPlus.up }}" onPointerCancel="{{ repsPlus.cancel }}" onContextMenu="{{ repsPlus.menu }}" style="position: relative; touch-action: none"><svg class="pp-icon " aria-hidden="true" width="22.0" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button></div><div class="label pp-muted" style="margin-bottom: 14px">Résistance</div><div class="pp-stepper pp-stepper--lg"><button type="button" class="pp-round pp-round--lg " aria-label="Diminuer la résistance" onClick="{{ chargeMoins.click }}" onPointerDown="{{ chargeMoins.down }}" onPointerMove="{{ chargeMoins.move }}" onPointerUp="{{ chargeMoins.up }}" onPointerCancel="{{ chargeMoins.cancel }}" onContextMenu="{{ chargeMoins.menu }}" style="position: relative; touch-action: none"><svg class="pp-icon " aria-hidden="true" width="22.0" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg></button><input type="text" inputmode="numeric" value="{{ charge }}" onChange="{{ saisirCharge }}" aria-label="Résistance, niveau"><button type="button" class="pp-round pp-round--lg pp-round--plus" aria-label="Augmenter la résistance" onClick="{{ chargePlus.click }}" onPointerDown="{{ chargePlus.down }}" onPointerMove="{{ chargePlus.move }}" onPointerUp="{{ chargePlus.up }}" onPointerCancel="{{ chargePlus.cancel }}" onContextMenu="{{ chargePlus.menu }}" style="position: relative; touch-action: none"><svg class="pp-icon " aria-hidden="true" width="22.0" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button></div><div class="pp-caption" style="padding: 8px 0 12px">niveau</div></div></div><div style="position: absolute; left: 22px; right: 22px; bottom: 26px"><div class="pp-bar pp-actionbar"><a href="NvExercice.dc.html" class="pp-btn pp-btn--plain pp-btn--bar"><svg class="pp-icon " aria-hidden="true" width="9.3" height="13" viewBox="0 0 1280 1792" fill="currentColor"><path d="M1171 301 640 832 1171 1363Q1190 1382 1190 1408Q1190 1434 1171 1453L1005 1619Q986 1638 960 1638Q934 1638 915 1619L173 877Q154 858 154 832Q154 806 173 787L915 45Q934 26 960 26Q986 26 1005 45L1171 211Q1190 230 1190 256Q1190 282 1171 301Z"></path></svg><span>Retour</span></a><a href="NvSeanceEnCours.dc.html" class="pp-btn pp-btn--primary pp-btn--bar"><span>Valider la saisie</span><i class="pp-btn__chip"><svg class="pp-icon " aria-hidden="true" width="14.0" height="14" viewBox="0 0 1792 1792" fill="currentColor"><path d="M1643 634 919 1358 783 1494Q755 1522 715 1522Q675 1522 647 1494L511 1358L149 996Q121 968 121 928Q121 888 149 860L285 724Q313 696 353 696Q393 696 421 724L715 1019L1371 362Q1399 334 1439 334Q1479 334 1507 362L1643 498Q1671 526 1671 566Q1671 606 1643 634Z"></path></svg></i></a></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { reps: '20', charge: '6', pas: 2, molette: null, reste: 1200, total: 1200, tourne: false };
+this.PAS = [0.5, 1, 1.25, 2.5, 5];
+this.geste = null;
+}
+componentWillUnmount() { clearInterval(this.tic); this.finGeste(); }
+fr(n) { return String(Math.round(n * 100) / 100).replace('.', ','); }
+ajouter(champ, delta) {
+this.setState((s) => ({ [champ]: this.fr(Math.max(0, (parseFloat(String(s[champ]).replace(',', '.')) || 0) + delta)) }));
+}
+finGeste() { if (this.geste) { clearTimeout(this.geste.t); clearInterval(this.geste.r); } this.geste = null; }
+// Appui court : une unité. Appui long : défilement.
+bouton(champ, sens) {
+const pas = () => sens;
+return {
+menu: (e) => e.preventDefault(),
+click: (e) => { if (e.detail === 0) this.ajouter(champ, pas()); },
+down: (e) => {
+if (e.button) return;
+this.finGeste();
+try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+const g = this.geste = { x: e.clientX, depart: this.state.pas, long: false, bouge: false };
+g.t = setTimeout(() => {
+g.long = true;
+this.ajouter(champ, sens); g.r = setInterval(() => this.ajouter(champ, sens), 130);
+}, 350);
+},
+move: (e) => {
+const g = this.geste;
+return;
+const i = Math.max(0, Math.min(this.PAS.length - 1, g.depart + Math.round((e.clientX - g.x) / 32)));
+if (i !== g.depart) g.bouge = true;
+if (i !== this.state.pas) this.setState({ pas: i });
+},
+up: () => {
+const g = this.geste;
+if (!g) return;
+if (!g.long) this.ajouter(champ, pas());
+else if (g.bouge) this.setState({ molette: null });
+this.finGeste();
+},
+cancel: () => { this.finGeste(); }
+};
+}
+basculer() {
+clearInterval(this.tic);
+if (this.state.tourne) { this.setState({ tourne: false }); return; }
+if (this.state.reste <= 0) this.setState((s) => ({ reste: s.total }));
+this.setState({ tourne: true });
+this.tic = setInterval(() => this.setState((s) => {
+if (s.reste <= 1) { clearInterval(this.tic); return { reste: 0, tourne: false }; }
+return { reste: s.reste - 1 };
+}), 1000);
+}
+decaler(d) {
+this.setState((s) => {
+const reste = Math.max(s.tourne ? 1 : 15, s.reste + d);
+const entame = s.tourne || s.reste < s.total;
+return { reste, total: entame ? Math.max(s.total, reste) : reste };
+});
+}
+renderVals() {
+const s = this.state;
+const tour = 2 * Math.PI * 95;
+const pts = [[0, 1.3], [11.4, -6.3], [25, -9], [38.6, -6.3], [50, 1.3]];
+const crans = this.PAS.map((v, i) => {
+const d = i - s.pas, a = d * 36 * Math.PI / 180, r = d ? 92 : 100;
+return { d, texte: this.fr(v), nom: 'Pas de ' + this.fr(v) + ' kg', x: (Math.sin(a) * r - 24).toFixed(1) + 'px', y: (-Math.cos(a) * r - 22).toFixed(1) + 'px',
+taille: d ? '17px' : '32px', couleur: d ? (Math.abs(d) > 1 ? '#8F8AB0' : '#D5D2E6') : '#A3FD01', choisir: () => this.setState({ pas: i, molette: null }) };
+}).filter((c) => Math.abs(c.d) <= 2);
+return {
+reps: s.reps, charge: s.charge,
+saisirReps: (e) => this.setState({ reps: e.target.value.replace(/[^0-9]/g, '') }),
+saisirCharge: (e) => this.setState({ charge: e.target.value.replace(/[^0-9.,]/g, '') }),
+repsMoins: this.bouton('reps', -1), repsPlus: this.bouton('reps', 1),
+chargeMoins: this.bouton('charge', -1), chargePlus: this.bouton('charge', 1),
+points: pts.map((p, i) => { const on = i === s.pas, t = on ? 6 : 4; return { x: (p[0] - 1 - t / 2) + 'px', y: (p[1] - 1 - t / 2) + 'px', t: t + 'px', c: on ? '#A3FD01' : 'rgba(255, 255, 255, 0.4)' }; }),
+pasTexte: 'par ' + this.fr(this.PAS[s.pas]) + ' kg',
+ouvrirPas: () => this.setState({ molette: 'plus' }), fermer: () => this.setState({ molette: null }),
+molette: !!s.molette, molX: s.molette === 'moins' ? '96px' : '294px', signe: s.molette === 'moins' ? '−' : '+', crans,
+temps: Math.floor(s.reste / 60) + ':' + String(s.reste % 60).padStart(2, '0'),
+arc: (tour * s.reste / s.total).toFixed(1) + ' ' + (tour + 1).toFixed(1),
+arrete: !s.tourne, libelle: s.tourne ? 'Pause' : (s.reste < s.total && s.reste > 0 ? 'Reprendre' : 'Démarrer'),
+basculer: () => this.basculer(), moins15: () => this.decaler(-60), plus15: () => this.decaler(60)
+};
+}
+}
+</script>
+</body>
+</html>

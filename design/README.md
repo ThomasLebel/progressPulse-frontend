@@ -2,10 +2,11 @@
 
 Maquette validée le 28 décembre 2026. Ce dossier sert de référence pour l'implémentation dans l'app React Native.
 
-- `captures/` : les 48 écrans en image (390 px de large). **À regarder en premier.** Les carrés roses remplacent les photos d'exercices et illustrations : garde celles de l'app.
+- `captures/` : les 54 écrans en image (390 px de large). **À regarder en premier.** Les carrés roses remplacent les photos d'exercices et illustrations : garde celles de l'app.
 - `ecrans/` : le code HTML de chaque écran, pour les mesures, les textes exacts et la logique des gestes. Ces fichiers se lisent, ils ne s'ouvrent pas seuls dans un navigateur.
 - `design-system/README.md` : les règles générales. `tokens.json` : couleurs, tailles, rayons. `composants/` : une fiche par composant, et `bundle.css` pour les valeurs exactes.
 - `design-system/icones/` : les SVG.
+- `CHANGEMENTS.md` : ce qui a changé depuis les versions précédentes de ce dossier.
 
 En cas de désaccord : la capture et l'écran priment pour l'apparence, le README du design system pour les règles.
 
@@ -34,6 +35,18 @@ En cas de désaccord : la capture et l'écran priment pour l'apparence, le READM
 - **Saisie au clavier** : la valeur entre − et + est un champ. Voir `composants/Stepper/README.md`.
 - **Série suivante** : disponible avant et pendant le chrono. Enregistre la saisie affichée et ouvre la série suivante. À la dernière série, le bouton devient « Terminer l'exercice » (pas de capture).
 - **Barre à trois actions** : Retour se détache dans un rond.
+
+## Réponses à l'audit
+
+- **Arrêter la séance** : bouton « Arrêter » en haut à droite (`SeanceEnCours`), avec confirmation (`SeanceArret`). L'en-tête reste fixe au défilement. « Terminer » reste l'action principale. Garde le comportement actuel de l'app ; si l'arrêt enregistre déjà quelque chose, adapte le texte de la popup.
+- **Cardio** : durée et résistance remplacent séries, répétitions, charge et repos (`CardioAjout`, `CardioSaisie`). Garde les unités et les limites actuelles de l'app. Le chrono décompte la durée visée.
+- **Renommer et Supprimer la séance** : en haut à droite avant de commencer (`Seance`), dans le même en-tête fixe.
+- **Erreurs** : `MainErreur` (erreur générale, juste au-dessus du bouton) et `InscriptionErreur` (erreur sur un champ). Tokens `danger`, `danger-soft`, `danger-border`. Garde les messages existants s'ils sont clairs, au tutoiement.
+- **Temps de repos libre** : déjà couvert. Le champ entre − et + se tape au clavier : « 130 » donne 1:30. Voir `composants/Stepper/README.md`.
+- **Logos** : garde les 22, dans une grille de six colonnes (`RecapLogos`). Les cases en pointillé sont les 16 logos de l'app non dessinés ici.
+- **10 dernières performances** : deux flèches passent d'une séance à l'autre (`Exercice`), de la plus récente à la dixième.
+- **Bulles des graphiques** : remplacées par la valeur du point choisi, en haut à droite du graphique (`StatsExercice`, `Poids`).
+- **Confettis** : gardés à la fin de séance (`Fin`). Ils tombent une fois puis s'effacent. Pas d'animation si le téléphone demande de réduire les mouvements.
 
 ## Ordre conseillé
 
@@ -123,3 +136,14 @@ Le nom du fichier est le même dans `ecrans/` et `captures/`.
 | Toutes les séances · filtre ouvert | `ToutesSeances` |
 | Suivi de séance | `Historique` |
 | Historique d’une séance | `HistoriqueSeance` |
+
+### 6. États et cas particuliers
+
+| Écran | Fichier |
+|---|---|
+| Séance · arrêter | `SeanceArret` |
+| Cardio · objectif | `CardioAjout` |
+| Cardio · saisie | `CardioSaisie` |
+| Connexion · erreur | `MainErreur` |
+| Inscription · erreurs | `InscriptionErreur` |
+| Nommer la séance · 22 logos | `RecapLogos` |

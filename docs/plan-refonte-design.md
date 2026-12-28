@@ -1,0 +1,246 @@
+# Plan : refonte du design
+
+Décidé avec Thomas le 28/12/2026. Mettre à jour les cases et le journal au fur et à mesure.
+
+## Objectif
+
+Remplacer tout l'ancien design par la maquette du dossier `design/`. À la fin, il ne reste aucun ancien style. L'API et le format des données envoyées ne changent pas.
+
+## À lire avant chaque phase
+
+1. Ce plan, surtout « Décisions » et la phase concernée.
+2. `design/README.md` et `design/design-system/README.md`.
+3. Les captures de la phase (`design/captures/`), puis leur HTML (`design/ecrans/`) pour les mesures et les textes.
+4. La fiche de chaque composant utilisé (`design/design-system/composants/`).
+
+En cas de désaccord : les décisions ci-dessous, puis la capture, puis les règles du design system.
+
+## Décisions
+
+| Sujet | Choix |
+|---|---|
+| Publication | Chaque phase est testée seule, mais rien n'est publié aux utilisateurs avant la fin de la phase 9 |
+| Ancien design | Aucun écran ne garde les deux looks. En cas d'écart visuel, la maquette gagne |
+| « Valider la saisie » | Enregistre la série tout de suite, verrouille les champs et lance le repos. À 0 : son, puis série suivante |
+| « Série suivante » | Disponible avant et pendant le repos. Enregistre la saisie affichée si elle ne l'est pas déjà. À la dernière série : « Terminer l'exercice » |
+| Arrêter la séance | Bouton « Arrêter » en haut à droite, avec confirmation (`SeanceArret`). Comme aujourd'hui, les données saisies sont perdues |
+| Renommer, Supprimer la séance | En haut à droite avant de commencer. La suppression garde sa confirmation, au format Sheet |
+| Onglets | 5, dont « Quitter », qui demande confirmation. « Se déconnecter » dans Réglages demande la même |
+| Cardio | Durée et résistance (`CardioAjout`, `CardioSaisie`) |
+| Logos | Les 22 logos actuels, avec leurs noms actuels dans `workout.image`. Grille de six colonnes (`RecapLogos`) |
+| Erreurs | Tokens `danger`, `danger-soft`, `danger-border` (`MainErreur`, `InscriptionErreur`) |
+| Exercice commencé | Ne peut plus être remplacé : « 1/3 » à la place des trois points |
+| Exercice terminé | Reste verrouillé, comme aujourd'hui, même si `design/README.md` dit que toucher la carte lance l'exercice |
+| Réglage du repos au minuteur | −15 et +15 seulement, plus de sélecteur. Le repos se tape au clavier dans les popups |
+| Pas de charge par défaut | 2,5 kg au lieu de 1,25. Un pas déjà choisi par l'utilisateur est gardé |
+| Confettis | Gardés à la fin de séance. Aucun si le téléphone réduit les animations |
+| Dernières performances | Les 10 dernières, avec deux flèches (`Exercice`) |
+| Graphiques | Valeur du point touché en haut à droite, plus de bulle |
+
+### À confirmer avec Thomas avant la phase 4
+
+- [ ] **Pause du minuteur.** L'état du minuteur est déjà gardé sur le téléphone. Il faut y ajouter l'heure de fin, le temps restant en pause et la durée totale. Rien ne change côté serveur ni pour les séances enregistrées.
+- [ ] **Fin du chrono cardio.** Le chrono mesure l'effort, pas un repos, donc « enregistrer puis lancer le repos » ne s'applique pas. Proposition : à 0, son seulement. « Valider la saisie » enregistre la durée et la résistance affichées, puis revient à la séance.
+- [ ] **Unités cardio.** L'app accepte des décimales (0,5 par défaut) car le champ sert aussi à l'inclinaison et à la vitesse. La maquette montre un « niveau » entier. Proposition : garder les décimales et le pas actuel, comme le demande `design/README.md`.
+
+## Dépendances
+
+React Native 0.88.2 et Expo 58.1.5.
+
+- Déjà installés et compatibles : `expo-blur`, `expo-linear-gradient`, `expo-font`, `react-native-svg`.
+- À ajouter en phase 1 : `@expo-google-fonts/hanken-grotesk`. Fichiers de police, sans code natif.
+- Flou Android : désactivé par défaut dans `expo-blur`. Utiliser `blurMethod="dimezisBlurViewSdk31Plus"` avec un `BlurTargetView`. Avant Android 12, fond translucide plus dense.
+- Gestes : `PanResponder` et `Animated`, déjà utilisés. Pas de `react-native-gesture-handler` ni de `react-native-reanimated`.
+- Toute autre dépendance se décide avec Thomas.
+
+## Règles
+
+- Aucune couleur, taille, police ni rayon en dur dans un écran : tout vient de `constants/theme.ts`.
+- Un composant existe une seule fois, dans `components/`. Suivre l'organisation existante : `Nom/Nom.tsx`, `Nom.styles.ts`, `index.ts`.
+- Garder les hooks, services et appels API existants. Changer la vue, pas la logique, sauf si la phase le demande.
+- Garder les libellés d'accessibilité, et en mettre un sur chaque bouton sans texte.
+- Zones sûres via `react-native-safe-area-context`, plus de marges fixes pour l'encoche.
+- Les carrés roses des captures sont des images de l'app : garder les images actuelles.
+- Un bug sans rapport avec la phase se note dans le journal, il ne se corrige pas au passage.
+
+## Vérifier une phase
+
+```bash
+npx tsc --noEmit
+npx expo export --platform android --output-dir /tmp/export
+```
+
+Les deux passent au départ de la refonte. ESLint ne démarre pas (`eslint.config.js` est à l'ancien format), et le projet n'a pas de tests.
+
+Ensuite, comparer chaque écran à sa capture en 390 px de large, puis suivre les tests de la phase. Ce qui dépend du téléphone (flou, clavier, notifications, son, gestes) se teste sur iOS et Android : si ce n'est pas possible dans la session, l'écrire dans le journal au lieu de cocher.
+
+## Branches et ordre
+
+Branche d'intégration : `claude/determined-keller-g4ep5j`. Chaque phase part de sa dernière version et y revient une fois validée. `main` ne reçoit la refonte qu'après la phase 9.
+
+```text
+1 → 2 → ┬ 3 → 4 ┐
+        ├ 5     │
+        ├ 6     ├→ 9
+        ├ 7     │
+        └ 8     ┘
+```
+
+Les phases 1 et 2 se font seules, l'une après l'autre. Ensuite, 3, 5, 6, 7 et 8 peuvent avancer en parallèle.
+
+Pour éviter les conflits pendant les phases parallèles :
+
+- Chaque phase ne touche que les dossiers listés dans « Fichiers ».
+- `App.tsx`, `constants/theme.ts`, `package.json` et `components/` sont figés après la phase 2. Si un composant manque ou doit changer, faire d'abord ce changement seul sur la branche d'intégration, puis mettre à jour les autres branches.
+- Les anciens composants encore utilisés ailleurs ne sont pas supprimés : c'est la phase 9.
+- Chaque phase coche ses cases et écrit sa ligne de journal dans ce fichier. En cas de conflit ici, garder les deux côtés.
+
+## Phases
+
+### Phase 1 : thème
+
+Fichiers : `constants/theme.ts`, `App.tsx`, `package.json`, `app.json`, `components/Icon/`.
+
+- [ ] Couleurs, textes, espacements, rayons et tailles de `design/design-system/tokens.json`
+- [ ] Anciennes clés de `COLORS` gardées pour les écrans pas encore refaits
+- [ ] Hanken Grotesk 400, 500, 600 et 700, chargée avant la fin de l'écran de démarrage. Une famille par graisse, sans `fontWeight` à côté
+- [ ] Nouveau dégradé de fond, avec le milieu à 55 %
+- [ ] Composant `Icon` : les 34 SVG de `design/design-system/icones/`, plus les 16 logos non dessinés, gardés depuis FontAwesome6
+
+Tests : l'app s'ouvre en ligne et hors ligne, et tous les anciens écrans restent utilisables.
+
+### Phase 2 : composants
+
+Fichiers : `components/`, `App.tsx` (barre d'onglets et zones sûres).
+
+Base :
+
+- [ ] Button (toutes les variantes, dont `danger`), IconButton, Checkbox
+- [ ] TabBar, ActionBar et en-tête de séance fixe, avec le flou
+- [ ] Sheet : monte du bas, se ferme en tirant ou en touchant le voile, passe au-dessus du clavier, ferme avec le bouton retour d'Android
+- [ ] Popup de confirmation sur Sheet, sur le modèle de `SeanceArret`
+- [ ] TextField avec erreur sur le champ, et alerte générale
+- [ ] Stepper, petit et grand : appui long, saisie au clavier, limites, lecture du repos (« 130 », « 1:30 », « 90 », « 2 »)
+
+Affichage :
+
+- [ ] Rows, OptionList, FilterChips, ChoiceCard, EmptyState, Metrics, ProgressBar, StepList, SetGrid
+- [ ] ExerciseRow : remplacera `ExerciseCard`, `ExerciseBtn` et `ReplacementRow`
+- [ ] ExercisePhoto, à partir de `ExerciseImage`
+- [ ] MuscleTile, SessionCard, CurrentSessionCard
+- [ ] LineChart avec point choisi, MonthBars, RankList, Rating, LogoPicker
+
+Partagés entre plusieurs phases :
+
+- [ ] Popup d'objectif d'un exercice, musculation et cardio : remplacera `ExerciseFormModal`, `ModalCustomSets` et `CustomSetsModal`. Garder `useExerciseForm`
+- [ ] Popup « nom et logo de la séance » : remplacera `ModalTitle` et `TitleModal`
+- [ ] Popup de choix de la période
+
+Tests : navigation entre les onglets, « Quitter » avec confirmation, chaque popup avec le clavier ouvert, petit et grand écran. La barre d'onglets ne cache aucun contenu des anciens écrans.
+
+### Phase 3 : séance
+
+Écrans : `Seance`, `SeanceRenommer`, `SeanceEnCours`, `SeanceMenu`, `SeanceArret`, `Exercice`, `ExerciceSuivant`, `Instructions`, `Remplacer`, `RemplacerForm`, `Fin`.
+
+Fichiers : `pages/workoutExecution/` sauf `TimerScreen/`.
+
+- [ ] Séance avant et pendant, avec l'en-tête et la barre du bas fixes
+- [ ] « 1/3 » et contour vert sur un exercice commencé, coche sur un exercice terminé
+- [ ] Exercice, avec les 10 dernières performances et les flèches
+- [ ] Remplacer un exercice, pour cette fois ou définitivement
+- [ ] Fin de séance avec confettis
+
+Tests : une séance complète avec musculation et cardio, ajout et remplacement d'un exercice, arrêt, app fermée puis rouverte au milieu, séance retrouvée dans l'historique.
+
+### Phase 4 : minuteur
+
+Après la phase 3, et après les trois confirmations ci-dessus.
+
+Écrans : `Minuteur`, `MinuteurActif`, `Molette`, `CardioSaisie`.
+
+Fichiers : `pages/workoutExecution/TimerScreen/`, `reducers/timer/`, `utils/notifications.ts`, et `useReplacedTimer.ts` si besoin.
+
+- [ ] Temps restant calculé depuis une heure de fin
+- [ ] Pause et reprise, notification annulée puis reprogrammée
+- [ ] ±15 s pendant le décompte : anneau et notification à jour
+- [ ] Enregistrement de la série dès « Valider la saisie »
+- [ ] « Série suivante » et « Terminer l'exercice »
+- [ ] Molette : ouverture par appui long ou en touchant « par 2,5 kg », glisser à droite augmente
+- [ ] Cardio, avec ±60 s
+
+Points de vigilance :
+
+- Le numéro de série vient du nombre de séries enregistrées. Comme la série est enregistrée avant le repos, l'écran doit rester sur « Série 2 / 3 enregistrée » et ne pas passer à 3.
+- Une série ne doit jamais être enregistrée deux fois : validation puis « Série suivante », retour arrière puis réouverture, ouverture par la notification, app fermée pendant le repos.
+- Le repos enregistré avec la série reste la durée réglée, pas le temps restant.
+- Un minuteur sauvegardé par l'ancienne version, sans les nouveaux champs, doit se charger sans erreur.
+
+Tests : pause, reprise et ±15 s, app en arrière-plan et fermée, notification touchée, dernière série, chaque cas de double enregistrement ci-dessus.
+
+### Phase 5 : accueil, poids et réglages
+
+Écrans : `Accueil`, `AccueilVide`, `Poids`, `PoidsAjout`, `PoidsObjectif`, `Reglages`, `ReglagesEmail`, `ReglagesMdp`, `ReglagesNom`, `Son`.
+
+Fichiers : `pages/tabs/`, `pages/settings/`.
+
+- [ ] Accueil avec la carte « Séance en cours »
+- [ ] Suivi de poids, courbe et popups
+- [ ] Réglages et popups
+- [ ] Son du minuteur : aujourd'hui, il n'est enregistré que par le bouton retour de l'écran. Il doit l'être aussi avec le geste retour
+
+Tests : compte sans séance, reprise d'une séance, poids sans objectif, objectif de prise de poids, erreurs de mot de passe, déconnexion.
+
+### Phase 6 : création de séance
+
+Écrans : `TypeSeance`, `Niveau`, `ChoixSeance`, `Muscles`, `ChoixExercices`, `AjoutExercice`, `CardioAjout`, `Recap`, `RecapModifier`, `RecapNom`, `RecapLogos`, `RecapVide`.
+
+Fichiers : `pages/workoutCreation/`.
+
+- [ ] Type, niveau et séances prédéfinies
+- [ ] Muscles et choix des exercices
+- [ ] Récapitulatif, modification, nom et logo
+
+Tests : séance personnalisée, séance prédéfinie, cardio, ajout à une séance existante et pendant une séance, nom déjà pris, échec réseau sans perte de la saisie.
+
+### Phase 7 : progression et historique
+
+Écrans : `Progression`, `StatsExercice`, `ParMuscle`, `TousExercices`, `ToutesSeances`, `Historique`, `HistoriqueSeance`.
+
+Fichiers : `pages/stats/`.
+
+- [ ] Ma progression, avec le lien « Suivi de séance ». L'écran `history` existe, mais aucun bouton n'y mène aujourd'hui
+- [ ] Statistiques d'un exercice
+- [ ] Par muscle, tous les exercices, toutes les séances
+- [ ] Historique et détail d'une séance
+
+Tests : chaque période, compte vide, une seule séance, exercice cardio (sans volume), exercice supprimé de la base.
+
+### Phase 8 : connexion et préparation
+
+Écrans : `Main`, `MainErreur`, `Inscription`, `InscriptionErreur`, `MdpEmail`, `MdpCode`, `MdpNouveau`, `MdpOk`, `Preparation`, `PreparationEchec`.
+
+Fichiers : `pages/auth/`, `pages/setup/`.
+
+- [ ] Connexion et inscription, avec erreurs
+- [ ] Mot de passe oublié, 4 états
+- [ ] Préparation des exercices. Garder « Continuer quand même » quand le téléchargement est long
+
+Tests : identifiants faux, champs vides, sans réseau, code invalide, première ouverture de l'app.
+
+### Phase 9 : nettoyage et publication
+
+- [ ] Supprimer `Underline`, les anciennes modales, les anciens composants et les anciennes clés de `COLORS`
+- [ ] Supprimer les images et dépendances devenues inutiles. Déjà repérées, importées nulle part : `react-native-wheel-time-picker` et `react-native-dotenv`
+- [ ] Vérifier avant de retirer : `react-native-linear-gradient` (dépendance optionnelle de `react-native-gifted-charts`)
+- [ ] Remplacer les imports `react-native-vector-icons`, qui ne figure pas dans `package.json`
+- [ ] Chercher les couleurs et tailles en dur restantes
+- [ ] Parcours complet sur iOS et Android
+- [ ] Décider avec Thomas : nouvelle version de l'app ou mise à jour à distance. Une version installée sans le module de flou ou de SVG ne peut pas recevoir la refonte à distance
+
+La fusion dans `main` et la publication se font seulement à la demande de Thomas.
+
+## Journal
+
+| Date | Phase | Fait, limites et problèmes trouvés |
+|---|---|---|
+| 28/12/2026 | 0 | Audit, maquette version 3 et plan |

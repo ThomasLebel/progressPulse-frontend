@@ -204,3 +204,25 @@
 /* Minuteur : lancer ou passer */
 .pp-timer-actions{display:flex;justify-content:center;gap:10px}
 .pp-screen .pp-timer-actions>:first-child{min-width:122px}
+/* Erreurs et actions destructives */
+.pp-screen .pp-field.is-error input{border-color:var(--danger)}
+.pp-field .pp-field__error{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;color:var(--danger)}
+.pp-alert{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--danger-soft);border:1px solid var(--danger-border);border-radius:var(--radius-field);font-size:14px;font-weight:500}
+.pp-alert .pp-icon{color:var(--danger)}
+.pp-screen .pp-btn--danger .pp-btn__chip{background:var(--danger)}
+/* Logos à compléter */
+.pp-logo-vide{height:var(--size-field);border:1px dashed var(--border-dashed);border-radius:var(--radius-field)}
+/* Dernières performances : passer d'une séance à l'autre */
+.pp-pager{display:flex;align-items:center;margin-right:-12px}
+.pp-pager>span{min-width:52px;text-align:center;font-weight:500}
+.pp-screen .pp-pager button{display:flex;align-items:center;justify-content:center;width:var(--size-touch);height:var(--size-touch)}
+.pp-screen .pp-pager button[aria-disabled=true]{opacity:.3}
+/* LineChart : point choisi */
+.pp-line .guide{stroke:var(--border-strong);stroke-dasharray:3 4}
+.pp-line .pick{fill:var(--accent);stroke:var(--bg-mid);stroke-width:3}
+.pp-readout{display:inline-flex;align-items:baseline;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+/* Confettis de fin de séance */
+.pp-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pp-confetti i{position:absolute;display:block;animation:pp-confetti 1.4s cubic-bezier(.2,.7,.3,1) backwards}
+@keyframes pp-confetti{from{transform:translateY(-280px) rotate(-300deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pp-confetti i{animation:none}}
