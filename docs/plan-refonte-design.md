@@ -145,10 +145,10 @@ Tests : navigation entre les onglets, « Quitter » avec confirmation, chaque po
 Fichiers : `pages/workoutExecution/` sauf `TimerScreen/`.
 
 - [ ] Séance avant et pendant, avec l'en-tête et la barre du bas fixes
-- [ ] « 1/3 » et contour vert sur un exercice commencé, coche sur un exercice terminé
-- [ ] Exercice, avec les 10 dernières performances et les flèches
-- [ ] Remplacer un exercice, pour cette fois ou définitivement
-- [ ] Fin de séance avec confettis
+- [x] « 1/3 » et contour vert sur un exercice commencé, coche sur un exercice terminé
+- [x] Exercice, avec les 10 dernières performances et les flèches
+- [x] Remplacer un exercice, pour cette fois ou définitivement
+- [x] Fin de séance avec confettis
 
 Tests : une séance complète avec musculation et cardio, ajout et remplacement d'un exercice, arrêt, app fermée puis rouverte au milieu, séance retrouvée dans l'historique.
 
@@ -183,7 +183,7 @@ Tests : pause, reprise et ±15 s, app en arrière-plan et fermée, notification 
 
 Fichiers : `pages/tabs/`, `pages/settings/`.
 
-- [ ] Accueil avec la carte « Séance en cours »
+- [x] Accueil avec la carte « Séance en cours »
 - [ ] Suivi de poids, courbe et popups
 - [ ] Réglages et popups
 - [ ] Son du minuteur : aujourd'hui, il n'est enregistré que par le bouton retour de l'écran. Il doit l'être aussi avec le geste retour
@@ -196,9 +196,9 @@ Tests : compte sans séance, reprise d'une séance, poids sans objectif, objecti
 
 Fichiers : `pages/workoutCreation/`.
 
-- [ ] Type, niveau et séances prédéfinies
-- [ ] Muscles et choix des exercices
-- [ ] Récapitulatif, modification, nom et logo
+- [x] Type, niveau et séances prédéfinies
+- [x] Muscles et choix des exercices
+- [x] Récapitulatif, modification, nom et logo
 
 Tests : séance personnalisée, séance prédéfinie, cardio, ajout à une séance existante et pendant une séance, nom déjà pris, échec réseau sans perte de la saisie.
 
@@ -208,10 +208,10 @@ Tests : séance personnalisée, séance prédéfinie, cardio, ajout à une séan
 
 Fichiers : `pages/stats/`.
 
-- [ ] Ma progression, avec le lien « Suivi de séance ». L'écran `history` existe, mais aucun bouton n'y mène aujourd'hui
-- [ ] Statistiques d'un exercice
-- [ ] Par muscle, tous les exercices, toutes les séances
-- [ ] Historique et détail d'une séance
+- [x] Ma progression, avec le lien « Suivi de séance ». L'écran `history` existe, mais aucun bouton n'y mène aujourd'hui
+- [x] Statistiques d'un exercice
+- [x] Par muscle, tous les exercices, toutes les séances
+- [x] Historique et détail d'une séance
 
 Tests : chaque période, compte vide, une seule séance, exercice cardio (sans volume), exercice supprimé de la base.
 
@@ -257,3 +257,23 @@ La fusion dans `main` et la publication se font seulement à la demande de Thoma
 | 28/12/2026 | 2 | Ouvrir `ExerciseGoalSheet` avec `getDefaultGoalValues` ou `getValuesFromGoal`. La résistance du cardio y avance de 0,5 et accepte les décimales : proposition à valider avec les confirmations de la phase 4 |
 | 28/12/2026 | 2 | `Stepper` a une prop `renderButton`, prévue pour la molette de la phase 4. `PERIOD_OPTIONS` reprend les clés de `PERIODS` du service des statistiques : à réunir en phase 7 |
 | 28/12/2026 | 2 | Tokens ajoutés : `barFallback` et `bgPhotoClear`. Un écran avec `ExercisePhoto` doit commencer à `bgPhoto`, sinon la jointure se voit |
+| 28/12/2026 | 3 | Les 11 écrans sont faits. Séance complète, ajout, remplacement, arrêt, app rechargée au milieu et échecs réseau essayés dans un navigateur. **À tester sur iOS et Android** : flou, zones sûres, barre d'état sur la photo, clavier, vibration, notifications |
+| 28/12/2026 | 3 | Un échec réseau affiche un message. Avant, le chargement restait bloqué, et une fin de séance refusée par le serveur vidait la séance |
+| 28/12/2026 | 3 | `ActionBar`, `SessionHeader` et `Metrics` s'adaptent sous 360 px de large |
+| 28/12/2026 | 3 | Non corrigé, à voir en phase 4 : arrêter ou terminer une séance pendant un repos n'arrête ni le minuteur ni sa notification |
+| 28/12/2026 | 5 | Accueil, poids, réglages et son faits. **À tester sur iOS et Android** : geste et bouton retour sur l'écran du son, son audible, sélecteur de date, clavier dans les popups |
+| 28/12/2026 | 5 | `Stepper` : `hint` en grande taille et `isLabelHidden`. `SessionCard` : même hauteur côte à côte |
+| 28/12/2026 | 5 | Objectif de poids : le départ proposé est le poids actuel et non l'ancien départ, car le serveur l'enregistre comme pesée du jour. À confirmer avec Thomas |
+| 28/12/2026 | 5 | Déconnexion : `currentWorkout` toujours gardé. Même compte : la séance revient. Autre compte : pas de carte, mais une question en commençant une séance. À décider |
+| 28/12/2026 | 5 | Bug noté : `validateEmail` (Réglages) bloque plusieurs secondes sur un long texte sans « @ » et refuse des adresses valides (« + », domaines de plus de 3 lettres). La vérification de `pages/auth/auth.service.ts` peut la remplacer |
+| 28/12/2026 | 6 | Les 12 écrans sont faits. Séance personnalisée, cardio, prédéfinie, ajout à une séance existante et pendant une séance essayés, avec nom déjà pris et réseau coupé. **À tester sur iOS et Android** : zones sûres, flou, popups avec le clavier, bouton et geste retour |
+| 28/12/2026 | 6 | Écarts avec la maquette, à confirmer : une séance prédéfinie passe par le récapitulatif, et toucher un exercice déjà choisi le retire |
+| 28/12/2026 | 6 | `ChoiceCard` a une prop `actionLabel`, et l'erreur de `ExerciseGoalSheet` une marge. Bug noté : sans réseau, la liste des séances prédéfinies charge sans fin |
+| 28/12/2026 | 7 | Les 7 écrans sont faits. Chiffres identiques à l'ancien code sur 400 historiques tirés au hasard. Compte vide, une séance, cardio et exercice supprimé essayés. **À tester sur iOS et Android** : flou, zones sûres, glisser sur la courbe, « Abdominaux » coupé dans `MuscleTile` sur le web |
+| 28/12/2026 | 7 | `PERIODS` supprimé : `PERIOD_OPTIONS` est la seule source. Non corrigé : sur 3 et 6 mois, le total peut dépasser la somme des barres, et « par semaine » compte 4 semaines par mois en ignorant les mois sans séance |
+| 28/12/2026 | 8 | Les 10 écrans sont faits. **À tester sur iOS et Android** : clavier, flou, bouton retour, vrai téléchargement des images |
+| 28/12/2026 | 8 | Sans réseau, ou après 20 s sans réponse, un message remplace le chargement sans fin. Le compte n'est enregistré qu'une fois les séances et l'historique reçus. Un changement de mot de passe refusé n'affiche plus « modifié » |
+| 28/12/2026 | 8 | Non corrigé : après une déconnexion, l'écran de connexion garde sans doute l'email et le mot de passe saisis |
+| 28/12/2026 | 3, 5 à 8 | Phases réunies. `tsc` et exports passent, tests de chaque phase relancés sur l'ensemble, plus un parcours de la connexion à l'historique. Serveur simulé, rien n'a tourné sur un téléphone. Les cases non cochées sont codées, en attente d'un test sur iOS et Android |
+| 28/12/2026 | 3, 5 à 8 | Ajout de `utils/serverError.ts` : les refus du serveur, écrits en anglais, s'affichent en français. À compléter si le serveur ajoute un message |
+| 28/12/2026 | 9 | À réunir ou supprimer : `CreationLayout` et `StatsLayout`, les deux `formatExerciseCount`, `HystoryWorkout`, `ExerciseBtn`, `ExerciseCard`, `BtnMuscleGroup`, `BtnWorkoutSession`. À vérifier : `react-native-progress`, couleurs en dur de `Loader` |
