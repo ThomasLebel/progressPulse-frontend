@@ -53,6 +53,11 @@ export const styles = StyleSheet.create({
     marginBottom: SPACING.s8,
     color: COLORS.textMuted,
   },
+  hintLarge: {
+    ...TYPOGRAPHY.caption,
+    marginTop: SPACING.s8,
+    color: COLORS.textMuted,
+  },
   controlLarge: {
     gap: 20,
   },
