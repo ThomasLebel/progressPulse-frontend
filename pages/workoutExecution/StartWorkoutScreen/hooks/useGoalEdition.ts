@@ -27,6 +27,7 @@ export function useGoalEdition(workoutID: string) {
         exerciseID: goal.exercise,
         customSets: goal.customSets,
         rest: goal.rest,
+        weightStep: goal.weightStep,
       });
       if (isSaved) form.close();
     },

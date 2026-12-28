@@ -27,6 +27,7 @@ export const workoutCreationSlice = createSlice({
         if (exercise.exercise === action.payload.exerciseID) {
           exercise.customSets = action.payload.newSets;
           exercise.rest = action.payload.rest;
+          exercise.weightStep = action.payload.weightStep;
         }
       }
     },

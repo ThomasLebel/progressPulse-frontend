@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { updateWorkoutSets } from "../workouts";
+import { applyGoal, updateWorkoutSets } from "../workouts";
 import {
   AddExerciseSetPayload,
   AddRessentiPayload,
@@ -33,6 +33,7 @@ export const currentWorkoutSlice = createSlice({
       state.value.workout = action.payload.workoutID;
       state.value.date = new Date().toISOString();
       delete state.value.exercises;
+      delete state.value.updatedGoals;
     },
 
     setSessionExercises: (state, action: PayloadAction<SessionExercise[]>) => {
@@ -82,9 +83,8 @@ export const currentWorkoutSlice = createSlice({
     builder.addCase(updateWorkoutSets, ({ value }, { payload }) => {
       if (value.workout !== payload.workoutID) return;
       const exercise = value.exercises?.find((e) => e.exercise._id === payload.exerciseID);
-      if (!exercise) return;
-      exercise.customSets = payload.customSets;
-      exercise.rest = payload.rest;
+      if (exercise) applyGoal(exercise, payload);
+      value.updatedGoals = [...(value.updatedGoals ?? []), payload.exerciseID];
     });
   },
 });

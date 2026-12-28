@@ -6,6 +6,7 @@ export interface WorkoutExerciseCreation {
   muscleGroup: string;
   rest: number;
   customSets: CustomSet[];
+  weightStep?: number;
 }
 
 export interface WorkoutCreationState {
@@ -17,4 +18,5 @@ export interface UpdateCustomSetsPayload {
   exerciseID: string;
   newSets: CustomSet[];
   rest: number;
+  weightStep?: number;
 }

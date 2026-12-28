@@ -50,6 +50,7 @@ interface Exercise {
   image?: string;        // ancienne clé, jamais modifiée ni remplie par le back-office
   imageUrl?: string;     // URL https Cloudinary complète, avec sa version (/v123/)
   movement?: string;     // identifiant de groupe, ex. "developpe-couche"
+  weightStep?: number;   // ajouté le 28/12/2026 : pas de charge en kg, absent = 2,5 kg
 }
 ```
 

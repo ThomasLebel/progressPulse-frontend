@@ -10,6 +10,7 @@ export interface WorkoutPayload {
     exercise: string;
     rest: number;
     customSets: CustomSet[];
+    weightStep?: number;
   }[];
   image: string;
 }
@@ -40,6 +41,7 @@ export function buildWorkoutPayload(
     exercise: exercise.exercise,
     rest: exercise.rest,
     customSets: exercise.customSets,
+    weightStep: exercise.weightStep,
   }));
   return {
     userToken,

@@ -19,7 +19,7 @@ export type RootStackParamList = {
   workoutSummary: { backTo: string; name?: string; categorie?: Record<string, unknown> };
   muscleGroup: undefined;
   exercicesChoices: { name: string };
-  /** `finishedExerciseID` : exercice qui vient d'être terminé, pour féliciter si l'objectif est dépassé. */
+  /** `finishedExerciseID` : exercice qui vient d'être terminé, pour proposer la suite de son objectif. */
   startWorkout: { workoutID: string; finishedExerciseID?: string };
   exercice: { exerciseID: string; workoutID: string };
   addExercise: { workoutID: string };

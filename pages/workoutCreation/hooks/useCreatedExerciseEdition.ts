@@ -12,10 +12,10 @@ export function useCreatedExerciseEdition() {
   return {
     form,
 
-    open({ exercise, exerciseName, muscleGroup, rest, customSets }: WorkoutExerciseCreation) {
+    open({ exercise, exerciseName, muscleGroup, rest, customSets, weightStep }: WorkoutExerciseCreation) {
       form.open(
         { _id: exercise, name: exerciseName, muscleGroupe: muscleGroup },
-        getValuesFromGoal({ rest, customSets }, muscleGroup === "Cardio"),
+        getValuesFromGoal({ rest, customSets, weightStep }, muscleGroup === "Cardio"),
       );
     },
 
@@ -27,6 +27,7 @@ export function useCreatedExerciseEdition() {
           exerciseID: updated.exercise,
           newSets: updated.customSets,
           rest: updated.rest,
+          weightStep: updated.weightStep,
         }),
       );
       form.close();

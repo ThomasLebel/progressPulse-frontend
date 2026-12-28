@@ -1,12 +1,30 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Workout } from '../../shared/types';
+import { Workout, WorkoutExercise } from '../../shared/types';
 import {
+  SetMissedCountsPayload,
   UpdateWorkoutSetsPayload,
   RemoveExercisePayload,
   UpdateWorkoutNamePayload,
   UpdateWorkoutImagePayload,
   UpdateExercisesPayload,
 } from './workouts.types';
+
+/** Applique le nouvel objectif. Comme sur le serveur, il remet les échecs à zéro. */
+export function applyGoal(
+  exercise: WorkoutExercise,
+  { customSets, rest, weightStep }: UpdateWorkoutSetsPayload
+) {
+  const isSameGoal =
+    exercise.customSets.length === customSets.length &&
+    exercise.customSets.every(
+      ({ reps, weight }, i) =>
+        reps === customSets[i].reps && weight === customSets[i].weight
+    );
+  if (!isSameGoal) exercise.missedCount = 0;
+  exercise.customSets = customSets;
+  exercise.rest = rest;
+  if (weightStep) exercise.weightStep = weightStep;
+}
 
 const initialState: { value: Workout[] } = {
   value: [],
@@ -59,11 +77,21 @@ export const workoutsSlice = createSlice({
         if (workout._id === action.payload.workoutID) {
           for (const exercise of workout.exercises) {
             if (exercise.exercise._id === action.payload.exerciseID) {
-              exercise.customSets = action.payload.customSets;
-              exercise.rest = action.payload.rest;
+              applyGoal(exercise, action.payload);
             }
           }
         }
+      }
+    },
+
+    setMissedCounts: (
+      state,
+      { payload }: PayloadAction<SetMissedCountsPayload>
+    ) => {
+      const workout = state.value.find(({ _id }) => _id === payload.workoutID);
+      for (const exercise of workout?.exercises ?? []) {
+        exercise.missedCount =
+          payload.missedCounts[exercise.exercise._id] ?? exercise.missedCount;
       }
     },
 
@@ -100,6 +128,7 @@ export const {
   addWorkout,
   removeWorkout,
   updateWorkoutSets,
+  setMissedCounts,
   removeExercise,
   updateWorkoutName,
   updateWorkoutImage,

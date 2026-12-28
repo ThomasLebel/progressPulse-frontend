@@ -15,6 +15,10 @@ function toOptionalString(value: unknown): string | undefined {
   return typeof value === "string" && value !== "" ? value : undefined;
 }
 
+function toWeightStep(value: unknown): number | undefined {
+  return typeof value === "number" && value > 0 ? value : undefined;
+}
+
 function toExercise(item: unknown): Exercise | null {
   if (!isRecord(item)) return null;
   const { _id, name, muscleGroupe } = item;
@@ -33,6 +37,7 @@ function toExercise(item: unknown): Exercise | null {
     image: toOptionalString(item.image),
     imageUrl: toOptionalString(item.imageUrl),
     movement: toOptionalString(item.movement),
+    weightStep: toWeightStep(item.weightStep),
   };
 }
 

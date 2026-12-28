@@ -9,6 +9,10 @@ export interface WorkoutExercise {
   exercise: Exercise;
   rest: number;
   customSets: CustomSet[];
+  /** Pas de charge choisi par l'utilisateur, en kg. Absent : celui de l'exercice. */
+  weightStep?: number;
+  /** Séances de suite loin de l'objectif actuel. */
+  missedCount?: number;
 }
 
 export interface Workout {

@@ -1,6 +1,5 @@
 import { WorkoutExerciseCreation } from "../../reducers/workoutCreation/workoutCreation.types";
 import {
-  CustomSet,
   Exercise,
   PerformanceSet,
   WorkoutExercise,
@@ -14,12 +13,9 @@ export interface ExerciseFormValues {
   nbReps: string;
   restMinutes: string;
   restSeconds: string;
-  /** Objectif propre à chaque série, à la place de `nbReps` et `charge`. Musculation seulement. */
-  variedSets?: CustomSet[];
+  /** Absent tant que l'utilisateur garde le pas de l'exercice. */
+  weightStep?: string;
 }
-
-/** Champs saisis comme du texte. */
-export type ExerciseFormField = Exclude<keyof ExerciseFormValues, "variedSets">;
 
 export const DEFAULT_FORM_VALUES: ExerciseFormValues = {
   charge: "",
@@ -68,22 +64,20 @@ export function buildExercise(
     exerciseName: exercise.name,
     muscleGroup: exercise.muscleGroupe,
     rest: isCardio ? rest * 60 : rest,
-    customSets:
-      !isCardio && values.variedSets
-        ? values.variedSets
-        : Array.from(
-            { length: isCardio ? 1 : parseInt(values.nbSets) },
-            () => ({ ...set }),
-          ),
+    customSets: Array.from(
+      { length: isCardio ? 1 : parseInt(values.nbSets) },
+      () => ({ ...set }),
+    ),
+    ...(!isCardio && values.weightStep && { weightStep: toNumber(values.weightStep) }),
   };
 }
 
 /** Exercice saisi, au format d'une séance. */
 export function toWorkoutExercise(
   exercise: Exercise,
-  { rest, customSets }: WorkoutExerciseCreation,
+  { rest, customSets, weightStep }: WorkoutExerciseCreation,
 ): WorkoutExercise {
-  return { exercise, rest, customSets };
+  return { exercise, rest, customSets, weightStep };
 }
 
 /** Séries de la dernière séance où l'exercice a été fait, tous programmes confondus. */

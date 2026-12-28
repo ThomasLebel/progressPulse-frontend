@@ -25,6 +25,8 @@ export interface CurrentWorkoutState {
   performances: CurrentPerformance[];
   /** Exercices de la séance, dès qu'elle diffère du programme. Absent : ceux du programme. */
   exercises?: SessionExercise[];
+  /** Exercices terminés dont l'objectif a changé depuis : ne plus les comparer au nouveau. */
+  updatedGoals?: string[];
 }
 
 export interface AddWorkoutInformationPayload {

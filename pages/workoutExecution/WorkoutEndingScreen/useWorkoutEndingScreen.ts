@@ -6,10 +6,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootStackParamList } from "../../../models/navigation";
 import { resetCurrentWorkout } from "../../../reducers/currentWorkout";
 import { RootState } from "../../../reducers/store.types";
+import { setMissedCounts } from "../../../reducers/workouts";
 import { addWorkout } from "../../../reducers/workoutsHistory";
+import { useSession } from "../../../services/currentSession";
 import { cancelTimerNotifications } from "../../../utils/notifications";
 import { postWorkoutHistory } from "./workoutEndingScreen.api";
-import { buildWorkoutPayload } from "./workoutEndingScreen.service";
+import { buildWorkoutPayload, getMissedCounts } from "./workoutEndingScreen.service";
 
 type WorkoutEndingNavProp = NativeStackNavigationProp<RootStackParamList, "workoutEnding">;
 type WorkoutEndingRouteProp = RouteProp<RootStackParamList, "workoutEnding">;
@@ -21,9 +23,7 @@ export function useWorkoutEndingScreen(
   const { workoutID } = route.params;
   const dispatch = useDispatch();
   const currentWorkout = useSelector((state: RootState) => state.currentWorkout.value);
-  const workoutName = useSelector(
-    (state: RootState) => state.workouts.value.find((w) => w._id === workoutID)?.name,
-  );
+  const { workout, exercises } = useSession(workoutID);
 
   const [note, setNote] = useState(0);
   const [ressenti, setRessenti] = useState("");
@@ -35,7 +35,7 @@ export function useWorkoutEndingScreen(
   }, []);
 
   return {
-    workoutName,
+    workoutName: workout?.name,
     note,
     setNote,
     ressenti,
@@ -48,9 +48,13 @@ export function useWorkoutEndingScreen(
       setHasFailed(false);
       setIsSaving(true);
       try {
-        const data = await postWorkoutHistory(buildWorkoutPayload(currentWorkout, note, ressenti));
+        const missedCounts = getMissedCounts(exercises, currentWorkout);
+        const data = await postWorkoutHistory(
+          buildWorkoutPayload(currentWorkout, note, ressenti, missedCounts),
+        );
         if (!data.workoutAdded) throw new Error("Séance non enregistrée");
         dispatch(addWorkout(data.workoutAdded));
+        dispatch(setMissedCounts({ workoutID, missedCounts }));
         dispatch(resetCurrentWorkout());
         cancelTimerNotifications();
         navigation.navigate("TabNavigator", { screen: "Home" }, { pop: true });

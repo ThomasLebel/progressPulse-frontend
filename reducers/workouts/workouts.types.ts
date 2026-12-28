@@ -9,6 +9,14 @@ export interface UpdateWorkoutSetsPayload {
   exerciseID: string;
   customSets: CustomSet[];
   rest: number;
+  /** Absent : le pas enregistré ne change pas. */
+  weightStep?: number;
+}
+
+export interface SetMissedCountsPayload {
+  workoutID: string;
+  /** Séances de suite loin de l'objectif, par exercice. */
+  missedCounts: Record<string, number>;
 }
 
 export interface RemoveExercisePayload {

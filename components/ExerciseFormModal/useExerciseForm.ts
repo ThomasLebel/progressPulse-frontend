@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { WorkoutExerciseCreation } from "../../reducers/workoutCreation/workoutCreation.types";
-import { CustomSet, Exercise } from "../../shared/types";
+import { Exercise } from "../../shared/types";
 import {
   areFormValuesValid,
   buildExercise,
   DEFAULT_FORM_VALUES,
-  ExerciseFormField,
   ExerciseFormValues,
 } from "./exerciseForm.service";
 
@@ -43,13 +42,8 @@ export function useExerciseForm() {
       setIsOpen(false);
     },
 
-    change(field: ExerciseFormField, value: string) {
+    change(field: keyof ExerciseFormValues, value: string) {
       setValues((previous) => ({ ...previous, [field]: value }));
-    },
-
-    /** Objectif propre à chaque série, ou `undefined` pour le même partout. */
-    changeVariedSets(variedSets: CustomSet[] | undefined) {
-      setValues((previous) => ({ ...previous, variedSets }));
     },
 
     togglePermanent() {

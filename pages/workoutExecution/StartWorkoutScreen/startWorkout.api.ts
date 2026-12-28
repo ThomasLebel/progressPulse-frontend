@@ -22,6 +22,7 @@ export interface UpdateExerciseSetsPayload {
   exerciseID: string;
   customSets: CustomSet[];
   rest: number;
+  weightStep?: number;
 }
 
 export async function apiDeleteExercise(
