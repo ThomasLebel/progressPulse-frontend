@@ -2,8 +2,14 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { DefaultTheme, NavigationContainer, Theme, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { HankenGrotesk_400Regular } from "@expo-google-fonts/hanken-grotesk/400Regular";
+import { HankenGrotesk_500Medium } from "@expo-google-fonts/hanken-grotesk/500Medium";
+import { HankenGrotesk_600SemiBold } from "@expo-google-fonts/hanken-grotesk/600SemiBold";
+import { HankenGrotesk_700Bold } from "@expo-google-fonts/hanken-grotesk/700Bold";
+import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
 import { LinearGradient } from "expo-linear-gradient";
+import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { Alert, StyleSheet, TouchableOpacity, View } from "react-native";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
@@ -24,7 +30,12 @@ import workoutsHistory, {
 } from "./reducers/workoutsHistory";
 
 import { FontAwesome6 } from "@expo/vector-icons";
-import { BACKGROUND_GRADIENT, COLORS } from "./constants/theme";
+import {
+  BACKGROUND_GRADIENT,
+  BACKGROUND_GRADIENT_LOCATIONS,
+  COLORS,
+  FONTS,
+} from "./constants/theme";
 import AllExercisesScreen from "./pages/stats/AllExercisesScreen";
 import AllWorkoutsScreen from "./pages/stats/AllWorkoutsScreen";
 import ExercicesChoiceScreen from "./pages/workoutCreation/ExercicesChoiceScreen";
@@ -57,6 +68,9 @@ import { getSessionExercises } from "./services/currentSession";
 import { navigationRef } from "./utils/navigationRef";
 import { requestNotificationPermissions } from "./utils/notifications";
 import { configureAudioMode } from "./utils/sounds";
+
+// L'écran de démarrage reste affiché jusqu'au premier rendu de l'app, polices comprises.
+SplashScreen.preventAutoHideAsync();
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -258,6 +272,13 @@ const TabNavigator = () => {
 };
 
 export default function App() {
+  const [areFontsLoaded, fontError] = useFonts({
+    [FONTS.regular]: HankenGrotesk_400Regular,
+    [FONTS.medium]: HankenGrotesk_500Medium,
+    [FONTS.semiBold]: HankenGrotesk_600SemiBold,
+    [FONTS.bold]: HankenGrotesk_700Bold,
+  });
+
   useEffect(() => {
     requestNotificationPermissions();
     configureAudioMode();
@@ -286,12 +307,16 @@ export default function App() {
     return () => subscription.remove();
   }, []);
 
+  // En cas d'échec, l'app s'ouvre quand même, avec la police du système.
+  if (!areFontsLoaded && !fontError) return null;
+
   return (
     <Provider store={store}>
       <PersistGate persistor={persistor}>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1 }} onLayout={() => SplashScreen.hide()}>
           <LinearGradient
             colors={BACKGROUND_GRADIENT}
+            locations={BACKGROUND_GRADIENT_LOCATIONS}
             style={StyleSheet.absoluteFill}
           />
           <ExerciseSetupGate>

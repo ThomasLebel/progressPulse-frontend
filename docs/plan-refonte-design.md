@@ -101,11 +101,11 @@ Pour éviter les conflits pendant les phases parallèles :
 
 Fichiers : `constants/theme.ts`, `App.tsx`, `package.json`, `app.json`, `components/Icon/`.
 
-- [ ] Couleurs, textes, espacements, rayons et tailles de `design/design-system/tokens.json`
-- [ ] Anciennes clés de `COLORS` gardées pour les écrans pas encore refaits
+- [x] Couleurs, textes, espacements, rayons et tailles de `design/design-system/tokens.json`
+- [x] Anciennes clés de `COLORS` gardées pour les écrans pas encore refaits
 - [ ] Hanken Grotesk 400, 500, 600 et 700, chargée avant la fin de l'écran de démarrage. Une famille par graisse, sans `fontWeight` à côté
-- [ ] Nouveau dégradé de fond, avec le milieu à 55 %
-- [ ] Composant `Icon` : les 34 SVG de `design/design-system/icones/`, plus les 16 logos non dessinés, gardés depuis FontAwesome6
+- [x] Nouveau dégradé de fond, avec le milieu à 55 %
+- [x] Composant `Icon` : les 34 SVG de `design/design-system/icones/`, plus les 16 logos non dessinés, gardés depuis FontAwesome6
 
 Tests : l'app s'ouvre en ligne et hors ligne, et tous les anciens écrans restent utilisables.
 
@@ -244,3 +244,7 @@ La fusion dans `main` et la publication se font seulement à la demande de Thoma
 | Date | Phase | Fait, limites et problèmes trouvés |
 |---|---|---|
 | 28/12/2026 | 0 | Audit, maquette version 3 et plan |
+| 28/12/2026 | 1 | Thème, police, dégradé et `Icon` faits. `tsc` et export Android passent. 24 écrans comparés avant et après dans un navigateur, serveur injoignable : seul le dégradé change. Connexion ouverte aussi, avec et sans la police. **À tester sur iOS et Android avant de cocher la police** : passage de l'écran de démarrage à l'app, ouverture en ligne et hors ligne |
+| 28/12/2026 | 1 | Le token `accent-border` s'appelle `COLORS.accentBorderActive` : l'ancien `accentBorder` (12 %) sert encore dans les anciens écrans. À renommer en phase 9 |
+| 28/12/2026 | 1 | `Icon` : `size` suit l'échelle de FontAwesome. Pour une icône de 534 de haut, `size={17}` donne les 17,7 px de la maquette. Le logo d'une séance se lit avec `getWorkoutLogoIcon(workout.image)` |
+| 28/12/2026 | 1 | `app.json` inchangé : la police est chargée au lancement, sans code natif. `ExerciseSetupScreen` a son propre dégradé, encore avec le milieu à 50 % : ajouter `BACKGROUND_GRADIENT_LOCATIONS` en phase 8 |
