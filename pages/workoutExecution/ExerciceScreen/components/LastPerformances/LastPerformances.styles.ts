@@ -34,4 +34,14 @@ export const styles = StyleSheet.create({
   buttonDisabled: {
     opacity: 0.3,
   },
+  // Va d'un bord à l'autre de l'écran : la carte n'est pas coupée pendant le glissement.
+  pages: {
+    marginHorizontal: -SPACING.s22,
+  },
+  pagesContent: {
+    alignItems: "flex-start",
+  },
+  page: {
+    paddingHorizontal: SPACING.s22,
+  },
 });

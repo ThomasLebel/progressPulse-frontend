@@ -260,7 +260,12 @@ export default function App() {
                     name="startWorkout"
                     component={StartWorkoutScreen}
                   />
-                  <Stack.Screen name="exercice" component={ExerciceScreen} />
+                  <Stack.Screen
+                    name="exercice"
+                    component={ExerciceScreen}
+                    // Sinon, glisser entre les dernières performances peut faire revenir en arrière.
+                    options={{ gestureEnabled: false }}
+                  />
                   <Stack.Screen name="addExercise" component={AddExerciseScreen} />
                   <Stack.Screen
                     name="replaceExercise"

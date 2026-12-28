@@ -44,7 +44,7 @@ En cas de désaccord : la capture et l'écran priment pour l'apparence, le READM
 - **Erreurs** : `MainErreur` (erreur générale, juste au-dessus du bouton) et `InscriptionErreur` (erreur sur un champ). Tokens `danger`, `danger-soft`, `danger-border`. Garde les messages existants s'ils sont clairs, au tutoiement.
 - **Temps de repos libre** : déjà couvert. Le champ entre − et + se tape au clavier : « 130 » donne 1:30. Voir `composants/Stepper/README.md`.
 - **Logos** : garde les 22, dans une grille de six colonnes (`RecapLogos`). Les cases en pointillé sont les 16 logos de l'app non dessinés ici.
-- **10 dernières performances** : deux flèches passent d'une séance à l'autre (`Exercice`), de la plus récente à la dixième.
+- **10 dernières performances** : glisser ou toucher les deux flèches passe d'une séance à l'autre (`Exercice`), de la plus récente à la dixième.
 - **Bulles des graphiques** : remplacées par la valeur du point choisi, en haut à droite du graphique (`StatsExercice`, `Poids`).
 - **Confettis** : gardés à la fin de séance (`Fin`). Ils tombent une fois puis s'effacent. Pas d'animation si le téléphone demande de réduire les mouvements.
 

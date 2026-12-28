@@ -38,7 +38,7 @@ En cas de désaccord : les décisions ci-dessous, puis la capture, puis les règ
 | Réglage du repos au minuteur | −15 et +15 seulement, plus de sélecteur. Le repos se tape au clavier dans les popups |
 | Pas de charge par défaut | 2,5 kg au lieu de 1,25. Un pas déjà choisi par l'utilisateur est gardé |
 | Confettis | Gardés à la fin de séance. Aucun si le téléphone réduit les animations |
-| Dernières performances | Les 10 dernières, avec deux flèches (`Exercice`) |
+| Dernières performances | Les 10 dernières, en glissant ou avec deux flèches (`Exercice`) |
 | Graphiques | Valeur du point touché en haut à droite, plus de bulle |
 
 ### Confirmé par Thomas pour la phase 4
