@@ -1,63 +1,41 @@
-import { WorkoutExercise, CustomSet } from '../../../shared/types';
+import { ExerciseRowState } from "../../../components/ExerciseRow";
+import { CurrentPerformance } from "../../../reducers/currentWorkout/currentWorkout.types";
+import { WorkoutExercise } from "../../../shared/types";
 
-export interface WorkoutExerciseWithRest extends WorkoutExercise {
-  restMinutes: number;
-  restSeconds: number;
+export interface ExerciseGroup {
+  group: string;
+  exercises: WorkoutExercise[];
 }
 
-export function groupExercisesByMuscleGroup(
-  exercises: WorkoutExercise[]
-): Record<string, WorkoutExercise[]> {
-  return exercises.reduce<Record<string, WorkoutExercise[]>>((groups, exercise) => {
+/** Exercices par groupe musculaire, dans l'ordre de la séance. */
+export function groupExercisesByMuscleGroup(exercises: WorkoutExercise[]): ExerciseGroup[] {
+  const groups = new Map<string, WorkoutExercise[]>();
+  for (const exercise of exercises) {
     const { muscleGroupe } = exercise.exercise;
-    if (!groups[muscleGroupe]) {
-      groups[muscleGroupe] = [];
-    }
-    groups[muscleGroupe].push(exercise);
-    return groups;
-  }, {});
+    groups.set(muscleGroupe, [...(groups.get(muscleGroupe) ?? []), exercise]);
+  }
+  return [...groups].map(([group, exercises]) => ({ group, exercises }));
 }
 
-export function computeRestDisplay(
-  rest: number,
-  muscleGroup: string
-): { minutes: number; seconds: number } {
-  if (muscleGroup !== 'Cardio') {
-    return {
-      minutes: Math.floor(rest / 60),
-      seconds: rest % 60,
-    };
-  }
-  return {
-    minutes: Math.floor(rest / 3600),
-    seconds: Math.floor((rest % 3600) / 60),
-  };
+export type ExerciseProgress = Extract<
+  ExerciseRowState,
+  { type: "started" } | { type: "completed" }
+>;
+
+/** `undefined` tant qu'aucune série n'est faite : l'exercice peut encore être remplacé. */
+export function getExerciseProgress(
+  { exercise, customSets }: WorkoutExercise,
+  performances: CurrentPerformance[],
+): ExerciseProgress | undefined {
+  const doneSets = performances.find((p) => p.exercise === exercise._id)?.sets.length ?? 0;
+  const totalSets = customSets.length;
+  if (doneSets === 0) return undefined;
+  return doneSets >= totalSets
+    ? { type: "completed" }
+    : { type: "started", doneSets, totalSets };
 }
 
-export function buildCustomSets(
-  nbSets: string,
-  charge: string,
-  nbReps: string
-): CustomSet[] {
-  const sets: CustomSet[] = [];
-  for (let i = 0; i < parseInt(nbSets); i++) {
-    sets.push({
-      weight: parseFloat(String(charge).replace(',', '.')),
-      reps: parseInt(nbReps),
-    });
-  }
-  return sets;
-}
-
-export function convertRestToSeconds(
-  restMinutes: string,
-  restSeconds: string,
-  muscleGroup: string
-): number {
-  const mins = parseInt(String(restMinutes).replace(',', '.'));
-  const secs = parseInt(String(restSeconds).replace(',', '.'));
-  if (muscleGroup !== 'Cardio') {
-    return mins * 60 + secs;
-  }
-  return mins * 3600 + secs * 60;
+/** « 1 exercice sur 5 » */
+export function formatCompletedCount(completed: number, total: number): string {
+  return `${completed} ${completed > 1 ? "exercices" : "exercice"} sur ${total}`;
 }

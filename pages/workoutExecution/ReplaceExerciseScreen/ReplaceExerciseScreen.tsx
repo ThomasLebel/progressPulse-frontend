@@ -1,32 +1,21 @@
-import { FontAwesome6 } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  SectionList,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import Button from "../../../components/LegacyButton";
-import ExerciseFormModal, {
-  EMPTY_FORM_VALUES,
-  toWorkoutExercise,
-  useExerciseForm,
-} from "../../../components/ExerciseFormModal";
-import Loader from "../../../components/Loader";
-import Underline from "../../../components/Underline";
-import { COLORS } from "../../../constants/theme";
+import { SectionList, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import ActionBar from "../../../components/ActionBar";
+import BottomBarLayout, { useBottomBarSpace } from "../../../components/BottomBarLayout";
+import { toWorkoutExercise, useExerciseForm } from "../../../components/ExerciseFormModal";
+import ExerciseGoalSheet, { getDefaultGoalValues } from "../../../components/ExerciseGoalSheet";
+import ExerciseRow from "../../../components/ExerciseRow";
+import FilterChips from "../../../components/FilterChips";
+import SearchField from "../../../components/SearchField";
+import { SPACING } from "../../../constants/theme";
 import { RootStackParamList } from "../../../models/navigation";
 import { useSession, useSessionExercise } from "../../../services/currentSession";
-import {
-  replaceExerciseInProgram,
-  useProgramSave,
-} from "../../../services/workoutProgram";
+import { replaceExerciseInProgram, useProgramSave } from "../../../services/workoutProgram";
 import { Exercise } from "../../../shared/types";
 import muscleGroupIcons from "../../../utils/muscleGroupIcons";
-import ReplacementRow from "./components/ReplacementRow";
+import ReplacementEmpty from "./components/ReplacementEmpty";
 import { useLastPerformance } from "./hooks/useLastPerformance";
 import { useReplacedTimer } from "./hooks/useReplacedTimer";
 import { useReplacementSearch } from "./hooks/useReplacementSearch";
@@ -35,14 +24,17 @@ import { getReplaceableProgramID } from "./replaceExercise.service";
 
 type Props = NativeStackScreenProps<RootStackParamList, "replaceExercise">;
 
+const ALL_MUSCLES = "";
 const MUSCLE_FILTERS = [
-  { label: "Tous", value: null },
+  { label: "Tous", value: ALL_MUSCLES },
   ...muscleGroupIcons.map(({ name }) => ({ label: name, value: name })),
 ];
 
 export default function ReplaceExerciseScreen({ navigation, route }: Props) {
   const { workoutID, exerciseID } = route.params;
 
+  const { top } = useSafeAreaInsets();
+  const bottomSpace = useBottomBarSpace();
   const session = useSession(workoutID);
   const replaced = useSessionExercise(workoutID, exerciseID)!;
   const search = useReplacementSearch(replaced.exercise);
@@ -61,11 +53,11 @@ export default function ReplaceExerciseScreen({ navigation, route }: Props) {
   const openForm = (exercise: Exercise) => {
     const values = lastPerformance.getFormValues(exercise);
     setIsPrefilled(!!values);
-    form.open(exercise, values ?? EMPTY_FORM_VALUES);
+    form.open(exercise, values ?? getDefaultGoalValues(exercise.muscleGroupe === "Cardio"));
   };
 
   const closeForm = () => {
-    // Pendant l'envoi, la modale reste ouverte pour garder la saisie en cas d'échec.
+    // Pendant l'envoi, la popup reste ouverte pour garder la saisie en cas d'échec.
     if (programSave.isSaving) return;
     programSave.clearError();
     form.close();
@@ -97,135 +89,94 @@ export default function ReplaceExerciseScreen({ navigation, route }: Props) {
     navigation.navigate("startWorkout", { workoutID }, { pop: true });
   };
 
+  const isInSession = ({ _id }: Exercise) => session.exercises.some((e) => e.exercise._id === _id);
+
   return (
-    <View style={styles.container}>
-      <ExerciseFormModal
-        form={form}
-        info={
-          isPrefilled
-            ? "Prérempli avec ta dernière performance. Tu peux tout modifier."
-            : undefined
+    <>
+      <BottomBarLayout
+        header={
+          <View style={[styles.header, { paddingTop: top + SPACING.s8 }]}>
+            <View style={styles.titles}>
+              <Text style={styles.title} accessibilityRole="header">
+                Remplacer
+              </Text>
+              <Text style={styles.subtitle} numberOfLines={1}>
+                {replaced.exercise.name}
+              </Text>
+            </View>
+            <SearchField
+              placeholder="Rechercher un exercice"
+              value={search.query}
+              onChangeText={search.setQuery}
+            />
+            <FilterChips
+              options={MUSCLE_FILTERS}
+              selected={search.muscleGroup ?? ALL_MUSCLES}
+              onSelect={(value) => search.setMuscleGroup(value || null)}
+            />
+          </View>
         }
+        renderBar={(blurTarget) => (
+          <ActionBar blurTarget={blurTarget} onBack={() => navigation.goBack()} />
+        )}
+      >
+        <SectionList
+          sections={search.sections}
+          keyExtractor={(exercise) => exercise._id}
+          contentContainerStyle={[styles.listContent, { paddingBottom: bottomSpace }]}
+          stickySectionHeadersEnabled={false}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          renderSectionHeader={({ section }) => (
+            <Text style={styles.sectionTitle} accessibilityRole="header">
+              {section.title}
+            </Text>
+          )}
+          renderItem={({ item }) => (
+            <View style={styles.row}>
+              {isInSession(item) ? (
+                <ExerciseRow
+                  exerciseID={item._id}
+                  name={item.name}
+                  detail="Déjà dans la séance"
+                  state={{ type: "unavailable" }}
+                />
+              ) : (
+                <ExerciseRow
+                  exerciseID={item._id}
+                  name={item.name}
+                  detail={item.muscleGroupe}
+                  state={{ type: "available", icon: "chevronDroite" }}
+                  onPress={() => openForm(item)}
+                />
+              )}
+            </View>
+          )}
+          renderSectionFooter={() => <View style={styles.sectionEnd} />}
+          ListEmptyComponent={
+            <ReplacementEmpty
+              isLoading={search.isLoading}
+              isCatalogEmpty={search.isCatalogEmpty}
+              onRetry={search.reload}
+            />
+          }
+        />
+      </BottomBarLayout>
+
+      <ExerciseGoalSheet
+        form={{ ...form, togglePermanent }}
+        text={isPrefilled ? "Prérempli avec ta dernière performance." : undefined}
         submitLabel="Remplacer"
         isSaving={programSave.isSaving}
         saveError={
           programSave.hasFailed
-            ? "Le programme n'a pas pu être modifié. Vérifie ta connexion puis réessaie, ou décoche la case pour continuer"
+            ? "Le programme n’a pas pu être modifié. Vérifie ta connexion puis réessaie, ou décoche la case pour continuer."
             : undefined
         }
-        permanentLabel={
-          programID ? "Remplacer définitivement dans le programme" : undefined
-        }
+        permanentLabel={programID ? "Remplacer définitivement dans le programme" : undefined}
         onClose={closeForm}
         onSubmit={submit}
-        onTogglePermanent={togglePermanent}
       />
-
-      <View style={styles.header}>
-        <Pressable
-          style={styles.backBtn}
-          onPress={() => navigation.goBack()}
-          accessibilityLabel="Retour à la séance"
-        >
-          <FontAwesome6 name="chevron-left" size={18} color={COLORS.primary} />
-        </Pressable>
-        <View style={styles.headerText}>
-          <Text style={styles.title}>Remplacer</Text>
-          <Text style={styles.subtitle} numberOfLines={1}>
-            {replaced.exercise.name}
-          </Text>
-        </View>
-      </View>
-
-      <TextInput
-        style={styles.search}
-        placeholder="Rechercher un exercice"
-        placeholderTextColor={COLORS.textSecondary}
-        value={search.query}
-        onChangeText={search.setQuery}
-        autoCorrect={false}
-        returnKeyType="search"
-        accessibilityLabel="Rechercher un exercice"
-      />
-
-      <ScrollView
-        horizontal
-        style={styles.filters}
-        contentContainerStyle={styles.filtersContent}
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {MUSCLE_FILTERS.map(({ label, value }) => {
-          const isSelected = search.muscleGroup === value;
-          return (
-            <Pressable
-              key={label}
-              style={[styles.filter, isSelected && styles.filterSelected]}
-              onPress={() => search.setMuscleGroup(value)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
-            >
-              <Text
-                style={[
-                  styles.filterText,
-                  isSelected && styles.filterTextSelected,
-                ]}
-              >
-                {label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-
-      <SectionList
-        sections={search.sections}
-        keyExtractor={(exercise) => exercise._id}
-        style={styles.list}
-        contentContainerStyle={styles.listContent}
-        stickySectionHeadersEnabled={false}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        renderSectionHeader={({ section }) => (
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{section.title}</Text>
-            <Underline width={40} />
-          </View>
-        )}
-        renderItem={({ item }) => (
-          <ReplacementRow
-            exercise={item}
-            isInSession={session.exercises.some(
-              (e) => e.exercise._id === item._id,
-            )}
-            onPress={() => openForm(item)}
-          />
-        )}
-        ListEmptyComponent={
-          <View style={styles.empty}>
-            {search.isLoading ? (
-              <Loader />
-            ) : search.isCatalogEmpty ? (
-              <>
-                <Text style={styles.emptyText}>
-                  Les exercices ne sont pas encore sur ton téléphone.
-                  Connecte-toi à internet puis réessaie.
-                </Text>
-                <Button
-                  textButton="Réessayer"
-                  textColor={COLORS.background}
-                  width={200}
-                  background={COLORS.primary}
-                  onPress={search.reload}
-                  accessibilityLabel="Réessayer de récupérer les exercices"
-                />
-              </>
-            ) : (
-              <Text style={styles.emptyText}>Aucun exercice trouvé</Text>
-            )}
-          </View>
-        }
-      />
-    </View>
+    </>
   );
 }

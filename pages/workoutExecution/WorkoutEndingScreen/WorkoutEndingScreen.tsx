@@ -1,114 +1,90 @@
-import {
-  Keyboard,
-  Pressable,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  View,
-} from "react-native";
-import ConfettiCannon from "react-native-confetti-cannon";
-import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import Button from "../../../components/LegacyButton";
-import Loader from "../../../components/Loader";
-import Underline from "../../../components/Underline";
-import { COLORS } from "../../../constants/theme";
+import { useRef } from "react";
+import { ScrollView, ScrollViewInstance, Text, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import ActionBar from "../../../components/ActionBar";
+import AlertMessage from "../../../components/AlertMessage";
+import BottomBarLayout, { useBottomBarSpace } from "../../../components/BottomBarLayout";
+import Card from "../../../components/Card";
+import IconBadge from "../../../components/IconBadge";
+import Rating from "../../../components/Rating";
+import TextField from "../../../components/TextField";
 import { RootStackParamList } from "../../../models/navigation";
+import Confetti from "./components/Confetti";
 import { useWorkoutEndingScreen } from "./useWorkoutEndingScreen";
 import { styles } from "./WorkoutEndingScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "workoutEnding">;
 
+/** Entre l'encoche et le trophée. */
+const TOP_SPACE = 40;
+
 export default function WorkoutEndingScreen({ navigation, route }: Props) {
-  const {
-    personnalNote,
-    setPersonnalNote,
-    ressenti,
-    setRessenti,
-    isLoading,
-    starsData,
-    handlePress,
-    handleBack,
-  } = useWorkoutEndingScreen(navigation, route);
+  const ending = useWorkoutEndingScreen(navigation, route);
+  const scrollView = useRef<ScrollViewInstance>(null);
+  const { top } = useSafeAreaInsets();
+  const isNarrow = useWindowDimensions().width < 360;
+  const bottomSpace = useBottomBarSpace();
 
   return (
-    <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
-      <View style={styles.container}>
-        <View style={styles.topContainer}>
-          <Pressable
-            style={styles.backButton}
-            onPress={handleBack}
-            accessibilityLabel="Redirection vers la liste des exercices"
-          >
-            <FontAwesome
-              name={"chevron-left"}
-              size={20}
-              color={COLORS.primary}
-            />
-          </Pressable>
-          <Text style={styles.title}>Séance terminée !</Text>
-          <Underline width={80} />
+    <BottomBarLayout
+      renderBar={(blurTarget) => (
+        <ActionBar
+          blurTarget={blurTarget}
+          onBack={ending.goBack}
+          action={{
+            label: ending.isSaving
+              ? "Enregistrement…"
+              : isNarrow
+                ? "Enregistrer"
+                : "Enregistrer ma séance",
+            icon: "valider",
+            isDisabled: ending.isSaving,
+            onPress: ending.save,
+          }}
+        />
+      )}
+    >
+      <Confetti />
+      <ScrollView
+        ref={scrollView}
+        // Sur un petit écran, l'erreur apparaîtrait sous la barre.
+        onContentSizeChange={() => {
+          if (ending.hasFailed) scrollView.current?.scrollToEnd();
+        }}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: top + TOP_SPACE, paddingBottom: bottomSpace },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <IconBadge icon="trophy" iconSize={28} size={72} />
+          <Text style={styles.title} accessibilityRole="header">
+            Séance terminée !
+          </Text>
+          <Text style={styles.workoutName}>{ending.workoutName}</Text>
         </View>
-        <View style={styles.note}>
-          <Text style={styles.text}>Comment s'est passé ta séance ? </Text>
-          <View style={styles.star}>
-            {starsData.map((star, index) => (
-              <TouchableOpacity
-                activeOpacity={1}
-                onPress={() => setPersonnalNote(index + 1)}
-                key={index}
-                accessibilityLabel="Etoiles pour la note"
-                accessibilityHint="Les étoiles correspondent à la note que vous voulez donner a la séance"
-              >
-                <FontAwesome
-                  name={star.name}
-                  color={star.color}
-                  size={50}
-                  style={{ marginRight: 25 }}
-                />
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-        <View style={styles.bottomContainer}>
-          <TextInput
-            editable
-            placeholder="Saisie ton ressenti sur la séance"
-            multiline
-            numberOfLines={10}
-            maxLength={200}
-            style={styles.input}
-            onChangeText={(value) => setRessenti(value)}
-            value={ressenti}
-            accessibilityLabel="Saisie ton ressenti sur la séance"
-          />
-          <Button
-            textButton="Enregistrer ma séance"
-            textColor="black"
-            width="70%"
-            height={50}
-            background={COLORS.primary}
-            onPress={handlePress}
-            accessibilityLabel={"Enregistrer ma séance"}
-            accessibilityHint={
-              "Vous allez être redirigé vers la page d'acceuil, vous pouvez retrouver votre séance dans l'historique"
-            }
-          />
-        </View>
-        {isLoading && (
-          <View style={styles.backgroundLoading}>
-            <Loader />
+        <Card style={styles.card}>
+          <Text style={styles.question}>Comment s’est passée ta séance ?</Text>
+          <Rating value={ending.note || null} onChange={ending.setNote} />
+        </Card>
+        <TextField
+          label="Ton ressenti"
+          placeholder="Ce qui a bien marché, ce qui a coincé…"
+          multiline
+          maxLength={200}
+          value={ending.ressenti}
+          onChangeText={ending.setRessenti}
+        />
+        {ending.hasFailed && (
+          <View style={styles.error}>
+            <AlertMessage message="Ta séance n’a pas pu être enregistrée. Vérifie ta connexion puis réessaie." />
           </View>
         )}
-        <ConfettiCannon
-          count={50}
-          origin={{ x: 0, y: 0 }}
-          autoStart={true}
-          fadeOut={true}
-          fallSpeed={2000}
-        />
-      </View>
-    </TouchableWithoutFeedback>
+      </ScrollView>
+    </BottomBarLayout>
   );
 }

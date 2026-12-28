@@ -1,73 +1,38 @@
 import { StyleSheet } from "react-native";
+import { COLORS, SPACING, TYPOGRAPHY } from "../../../constants/theme";
 
 export const styles = StyleSheet.create({
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(255, 255, 255, 0.07)",
+  content: {
+    paddingHorizontal: SPACING.s22,
+  },
+  header: {
     alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 15,
-    marginTop: 20,
+    gap: SPACING.s12,
+    marginBottom: 30,
   },
-  container: {
-    flex: 1,
-  },
-
-  topContainer: {
-    marginTop: 50,
-    marginLeft: 30,
-    marginBottom: 20,
-  },
-
   title: {
-    fontSize: 24,
-    color: "white",
-    fontWeight: "600",
+    ...TYPOGRAPHY.pageTitle,
+    textAlign: "center",
+    color: COLORS.text,
   },
-
-  note: {
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 20,
+  workoutName: {
+    ...TYPOGRAPHY.label,
+    textAlign: "center",
+    color: COLORS.textMuted,
+  },
+  card: {
+    gap: SPACING.s8,
     marginBottom: 20,
+    paddingTop: 18,
+    paddingBottom: SPACING.s12,
+    paddingHorizontal: SPACING.s16,
   },
-
-  text: {
-    color: "#FFFFFF",
-    fontSize: 18,
+  question: {
+    ...TYPOGRAPHY.groupTitle,
+    textAlign: "center",
+    color: COLORS.text,
   },
-
-  star: {
-    flexDirection: "row",
-    marginTop: 30,
-    marginLeft: 10,
-  },
-
-  input: {
-    width: "70%",
-    height: 400,
-    backgroundColor: "#ffffff",
-    borderRadius: 20,
-    padding: 20,
-    margin: 10,
-    textAlignVertical: "top",
-  },
-
-  bottomContainer: {
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  backgroundLoading: {
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: "rgba(0, 0, 0, 0.7)",
-    justifyContent: "center",
-    alignItems: "center",
+  error: {
+    marginTop: SPACING.s14,
   },
 });
