@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../reducers/store.types";
 import { updateEmail, updateUsername } from "../../../reducers/user";
+import { getServerErrorMessage } from "../../../utils/serverError";
 import {
   AccountChange,
   AccountErrors,
@@ -72,7 +73,7 @@ export function useAccountForm() {
     if (!data) {
       setSaveError("Pas de réseau. Vérifie ta connexion et réessaie.");
     } else if (!data.result) {
-      setSaveError(data.error || "Une erreur est survenue. Réessaie.");
+      setSaveError(getServerErrorMessage(data.error));
     } else {
       close();
     }

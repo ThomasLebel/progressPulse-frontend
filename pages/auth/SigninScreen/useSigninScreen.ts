@@ -13,6 +13,7 @@ import {
   NETWORK_ERROR,
   withTimeout,
 } from "../auth.service";
+import { getServerErrorMessage } from "../../../utils/serverError";
 import { signinUser, fetchUserWorkouts, fetchUserHistory } from "./signin.api";
 
 type SigninNavigation = NativeStackNavigationProp<RootStackParamList, "Signin">;
@@ -40,9 +41,9 @@ export function useSigninScreen(navigation: SigninNavigation) {
   };
 
   const signin = async () => {
-    const { result, userInfos } = await withTimeout(signinUser(values.email, values.password));
+    const { result, userInfos, error } = await withTimeout(signinUser(values.email, values.password));
     if (!result || !userInfos) {
-      setSigninError("Email ou mot de passe incorrect.");
+      setSigninError(getServerErrorMessage(error));
       return;
     }
 

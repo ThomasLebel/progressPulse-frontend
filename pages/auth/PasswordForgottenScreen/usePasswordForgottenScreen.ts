@@ -6,9 +6,9 @@ import {
   getEmailError,
   hasErrors,
   NETWORK_ERROR,
-  UNKNOWN_ERROR,
   withTimeout,
 } from "../auth.service";
+import { getServerErrorMessage } from "../../../utils/serverError";
 import {
   sendForgotPasswordEmail,
   verifyResetToken,
@@ -57,7 +57,7 @@ export function usePasswordForgottenScreen(navigation: PasswordForgottenNavigati
     submit({ email: getEmailError(values.email) }, async () => {
       const data = await withTimeout(sendForgotPasswordEmail(values.email));
       if (data.result) goToStep("code");
-      else setRequestError(data.error || UNKNOWN_ERROR);
+      else setRequestError(getServerErrorMessage(data.error));
     });
 
   const handleCode = () =>
@@ -78,7 +78,7 @@ export function usePasswordForgottenScreen(navigation: PasswordForgottenNavigati
     return submit(errors, async () => {
       const data = await withTimeout(changeForgottenPassword(email, code, password));
       if (data.result) goToStep("done");
-      else setRequestError(UNKNOWN_ERROR);
+      else setRequestError("Ton code n’est plus valide. Demande-en un nouveau.");
     });
   };
 

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { addWeight, updateTarget } from "../../../reducers/user";
 import { RootState } from "../../../reducers/store.types";
+import { getServerErrorMessage } from "../../../utils/serverError";
 import {
   computeProgressPercent,
   computeProgressValue,
@@ -15,7 +16,6 @@ import {
 import { apiAddWeight, apiWeightTarget } from "./weightScreen.api";
 
 const NETWORK_ERROR = "Pas de réseau. Vérifie ta connexion et réessaie.";
-const UNKNOWN_ERROR = "Une erreur est survenue. Réessaie.";
 
 type WeightSheet = "weight" | "target";
 
@@ -81,7 +81,7 @@ export function useWeightScreen() {
     if (!data) {
       setError(NETWORK_ERROR);
     } else if (!data.result) {
-      setError(data.error || UNKNOWN_ERROR);
+      setError(getServerErrorMessage(data.error));
     } else {
       onSuccess(data);
       closeSheet();

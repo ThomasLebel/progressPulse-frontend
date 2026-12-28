@@ -4,7 +4,6 @@ const EMAIL_REGEX =
 const REQUEST_TIMEOUT_MS = 20_000;
 
 export const NETWORK_ERROR = "Pas de réseau. Vérifie ta connexion et réessaie.";
-export const UNKNOWN_ERROR = "Une erreur est survenue. Réessaie.";
 
 /** Message par champ. Un champ valide est absent ou `undefined`. */
 export type FieldErrors<Name extends string> = Partial<Record<Name, string>>;

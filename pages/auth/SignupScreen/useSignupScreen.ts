@@ -8,9 +8,9 @@ import {
   getEmailError,
   hasErrors,
   NETWORK_ERROR,
-  UNKNOWN_ERROR,
   withTimeout,
 } from "../auth.service";
+import { getServerErrorMessage } from "../../../utils/serverError";
 import { signupUser } from "./signup.api";
 
 type SignupNavigation = NativeStackNavigationProp<RootStackParamList, "Signup">;
@@ -34,7 +34,7 @@ export function useSignupScreen(navigation: SignupNavigation) {
     const { username, email, password } = values;
     const data = await withTimeout(signupUser(username, email, password));
     if (!data.result || !data.userInfos) {
-      setSignupError(data.error || UNKNOWN_ERROR);
+      setSignupError(getServerErrorMessage(data.error));
       return;
     }
     dispatch(login(data.userInfos));
