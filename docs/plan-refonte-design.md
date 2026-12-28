@@ -50,7 +50,7 @@ React Native 0.88.2 et Expo 58.1.5.
 - Déjà installés et compatibles : `expo-blur`, `expo-linear-gradient`, `expo-font`, `react-native-svg`.
 - À ajouter en phase 1 : `@expo-google-fonts/hanken-grotesk`. Fichiers de police, sans code natif.
 - Flou Android : désactivé par défaut dans `expo-blur`. Utiliser `blurMethod="dimezisBlurViewSdk31Plus"` avec un `BlurTargetView`. Avant Android 12, fond translucide plus dense.
-- Gestes : `PanResponder` et `Animated`, déjà utilisés. Pas de `react-native-gesture-handler` ni de `react-native-reanimated`.
+- Gestes : `PanResponder` et `Animated`, fournis par React Native. Pas de `react-native-gesture-handler` ni de `react-native-reanimated`.
 - Toute autre dépendance se décide avec Thomas.
 
 ## Règles
@@ -165,7 +165,7 @@ Fichiers : `pages/workoutExecution/TimerScreen/`, `reducers/timer/`, `utils/noti
 - [ ] ±15 s pendant le décompte : anneau et notification à jour
 - [ ] Enregistrement de la série dès « Valider la saisie »
 - [ ] « Série suivante » et « Terminer l'exercice »
-- [ ] Molette : ouverture par appui long ou en touchant « par 2,5 kg », glisser à droite augmente
+- [ ] Molette (`StepDial`) : ouverture par appui long ou en touchant « par 2,5 kg », glisser à droite augmente
 - [ ] Cardio, avec ±60 s
 
 Points de vigilance :
