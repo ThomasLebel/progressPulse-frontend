@@ -285,3 +285,4 @@ La fusion dans `main` et la publication se font seulement à la demande de Thoma
 | 28/12/2026 | 4 | Arrêter, remplacer ou terminer une séance arrête le minuteur et sa notification : problème noté en phase 3 corrigé |
 | 28/12/2026 | 4 | Non corrigé : si le repos finit pendant qu'on est sur un autre écran de l'app, rien ne sonne. Pendant le repos, l'écran de l'exercice affiche déjà « Valider la série 3 », qui rouvre le repos de la série 2 |
 | 28/12/2026 | 9 | Dépendances devenues inutiles : `react-native-countdown-circle-timer` et `react-native-timer-picker` |
+| 28/12/2026 | 4 | Superposition des onglets sur le web, notée en phase 2 : corrigée dans `App.tsx`. Rien ne change sur téléphone |

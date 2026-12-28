@@ -11,8 +11,9 @@ import * as Notifications from "expo-notifications";
 import { LinearGradient } from "expo-linear-gradient";
 import * as SplashScreen from "expo-splash-screen";
 import { createRef, useEffect, useState } from "react";
-import { HostInstance, StyleSheet, View } from "react-native";
+import { HostInstance, Platform, StyleSheet, View } from "react-native";
 import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context";
+import { enableScreens } from "react-native-screens";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
@@ -70,6 +71,9 @@ import { configureAudioMode } from "./utils/sounds";
 
 // L'écran de démarrage reste affiché jusqu'au premier rendu de l'app, polices comprises.
 SplashScreen.preventAutoHideAsync();
+
+// Désactivé par défaut sur le web : les onglets déjà visités s'y superposaient.
+if (Platform.OS === "web") enableScreens();
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
