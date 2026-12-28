@@ -59,7 +59,7 @@ export default function ActionBar({ blurTarget, onBack, action, onAdd }: ActionB
         </TouchableOpacity>
       </GlassBar>
       <GlassBar blurTarget={blurTarget} style={[styles.bar, styles.wide]}>
-        {isNarrow ? (
+        {isNarrow && action ? (
           <TouchableOpacity
             activeOpacity={0.7}
             style={styles.addNarrow}

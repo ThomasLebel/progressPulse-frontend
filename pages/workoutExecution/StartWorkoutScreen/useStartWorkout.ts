@@ -37,14 +37,21 @@ export function useStartWorkout(navigation: Navigation, workoutID: string) {
     dispatch(addWorkoutInformation({ userToken: token as string, workoutID }));
   };
 
+  const getSubtitle = () => {
+    if (isInProgress) return formatCompletedCount(completedCount, exercises.length);
+    const count = formatExerciseCount(exercises.length);
+    return exercises.length === 0
+      ? count
+      : `${count} · ${calculateWorkoutDuration(exercises)} min`;
+  };
+
   return {
     workout,
     isInProgress,
     getProgress,
     exercisesByGroup: groupExercisesByMuscleGroup(exercises),
-    subtitle: isInProgress
-      ? formatCompletedCount(completedCount, exercises.length)
-      : `${formatExerciseCount(exercises.length)} · ${calculateWorkoutDuration(exercises)} min`,
+    isEmpty: exercises.length === 0,
+    subtitle: getSubtitle(),
     otherSessionName,
 
     confirmation,

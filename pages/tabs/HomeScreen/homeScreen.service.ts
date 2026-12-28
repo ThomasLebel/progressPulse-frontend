@@ -20,7 +20,7 @@ export function calculateWorkoutDuration(exercises: WorkoutExercise[]): number {
  * Formate le nombre d'exercices avec accord singulier/pluriel.
  */
 export function formatExerciseCount(count: number): string {
-  return count === 1 ? `${count} exercice` : `${count} exercices`;
+  return `${count} ${count > 1 ? "exercices" : "exercice"}`;
 }
 
 /** Un exercice est terminé quand toutes ses séries sont enregistrées. */

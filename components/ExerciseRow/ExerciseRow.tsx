@@ -11,8 +11,8 @@ export type ExerciseRowState =
   | { type: "todo"; onOpenMenu: () => void }
   | { type: "started"; doneSets: number; totalSets: number }
   | { type: "completed" }
-  // Avant de commencer
-  | { type: "editable"; onDelete: () => void; hasEditIcon?: boolean }
+  // Récapitulatif, ou séance avant de commencer
+  | { type: "editable"; onDelete: () => void }
   // Dans une liste de choix
   | { type: "available"; icon: "plus" | "chevronDroite" }
   | { type: "chosen"; onDelete: () => void }
@@ -82,7 +82,7 @@ function hasAction(state: ExerciseRowState): boolean {
     state.type === "todo" ||
     state.type === "started" ||
     state.type === "chosen" ||
-    (state.type === "editable" && !!state.hasEditIcon)
+    state.type === "editable"
   );
 }
 
@@ -110,7 +110,6 @@ function renderIndicator(state: ExerciseRowState): ReactNode {
         </View>
       );
     case "editable":
-      return state.hasEditIcon ? <EditIcon /> : null;
     case "chosen":
       return <EditIcon />;
     case "completed":

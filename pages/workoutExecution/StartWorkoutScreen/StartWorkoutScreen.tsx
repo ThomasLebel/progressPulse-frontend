@@ -61,6 +61,15 @@ export default function StartWorkoutScreen({ navigation, route }: Props) {
     session.replaceExercise(menu.exercise._id);
   }
 
+  function getMainAction() {
+    if (session.isInProgress) {
+      return { label: "Terminer", icon: "valider" as const, onPress: session.goToEnding };
+    }
+    // Rien à faire dans une séance vide : il ne reste que « Ajouter ».
+    if (session.isEmpty) return undefined;
+    return { label: "Commencer", icon: "chevronDroite" as const, onPress: session.start };
+  }
+
   async function deleteWorkout() {
     await deletion.deleteWorkout();
     session.closeConfirmation();
@@ -110,11 +119,7 @@ export default function StartWorkoutScreen({ navigation, route }: Props) {
             blurTarget={blurTarget}
             onBack={session.goHome}
             onAdd={session.addExercise}
-            action={
-              session.isInProgress
-                ? { label: "Terminer", icon: "valider", onPress: session.goToEnding }
-                : { label: "Commencer", icon: "chevronDroite", onPress: session.start }
-            }
+            action={getMainAction()}
           />
         )}
       >
@@ -142,11 +147,15 @@ export default function StartWorkoutScreen({ navigation, route }: Props) {
               })}
             </View>
           ))}
-          {session.exercisesByGroup.length === 0 && (
+          {session.isEmpty && (
             <EmptyState
               icon="haltere"
-              title="Aucun exercice"
-              text="Touche « Ajouter » pour composer ta séance."
+              title="Aucun exercice pour l’instant"
+              text={
+                session.isInProgress
+                  ? "Touche « Ajouter » pour composer ta séance."
+                  : "Ajoute au moins un exercice pour commencer ta séance."
+              }
             />
           )}
         </ScrollView>

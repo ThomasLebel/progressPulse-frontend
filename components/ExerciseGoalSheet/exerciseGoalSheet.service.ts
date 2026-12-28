@@ -52,13 +52,13 @@ export function getDefaultGoalValues(isCardio: boolean): ExerciseFormValues {
     : { charge: "0", nbSets: "3", nbReps: "10", restMinutes: "1", restSeconds: "30" };
 }
 
-/** Objectif déjà fixé, pour le modifier. */
+/** Objectif déjà fixé, pour le modifier. La première série sert d'objectif, comme dans la liste. */
 export function getValuesFromGoal(
   { customSets, rest }: { customSets: CustomSet[]; rest: number },
   isCardio: boolean,
 ): ExerciseFormValues {
   return getValuesFromSets(
-    customSets.map((set) => ({ ...set, rest })),
+    customSets.map(() => ({ ...customSets[0], rest })),
     isCardio,
   );
 }

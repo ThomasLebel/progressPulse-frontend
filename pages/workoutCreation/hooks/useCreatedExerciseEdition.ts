@@ -13,11 +13,9 @@ export function useCreatedExerciseEdition() {
     form,
 
     open({ exercise, exerciseName, muscleGroup, rest, customSets }: WorkoutExerciseCreation) {
-      // La première série sert d'objectif, comme dans la liste.
-      const goal = { rest, customSets: customSets.map(() => customSets[0]) };
       form.open(
         { _id: exercise, name: exerciseName, muscleGroupe: muscleGroup },
-        getValuesFromGoal(goal, muscleGroup === "Cardio"),
+        getValuesFromGoal({ rest, customSets }, muscleGroup === "Cardio"),
       );
     },
 

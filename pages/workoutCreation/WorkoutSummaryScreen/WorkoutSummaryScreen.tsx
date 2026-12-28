@@ -53,7 +53,6 @@ export default function WorkoutSummaryScreen({ navigation, route }: Props) {
                   detail={formatExerciseGoal(exercise, group === "Cardio")}
                   state={{
                     type: "editable",
-                    hasEditIcon: true,
                     onDelete: () => summary.edition.remove(exercise.exercise),
                   }}
                   onPress={() => summary.edition.open(exercise)}
