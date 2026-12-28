@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Poids · ajouter une pesée</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/progresspulse/tokens.css">
+<link rel="stylesheet" href="ds/progresspulse/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="pp-screen" style="position: relative; width: 390px; height: 844px; overflow: hidden"><div aria-hidden="true"><div style="padding: 62px 22px 0"><h1 class="page-title">Suivi de poids</h1><section class="pp-card" style="margin-top: 18px"><dl class="pp-metrics" style="margin: 0"><div><dt>Départ</dt><dd>82 kg</dd></div><div><dt>Actuel</dt><dd>77,4 kg</dd></div><div><dt>Objectif</dt><dd>74 kg</dd></div></dl><div style="padding: 4px 16px 16px"><div class="pp-between" style="margin-bottom: 8px"><span class="pp-caption">Pour le 1 mars 2027</span><b style="font-size: 14px">57 %</b></div><div class="pp-progress"><i style="width: 57%"></i></div></div></section><div style="display: flex; gap: 10px; margin-top: 12px"><a href="NvPoidsObjectif.dc.html" class="pp-btn pp-btn--secondary pp-btn--sheet" style="flex: 1"><span>Objectif</span></a><a href="NvPoidsAjout.dc.html" class="pp-btn pp-btn--primary pp-btn--sheet" style="flex: 2"><span>Ajouter mon poids</span><i class="pp-btn__chip"><svg class="pp-icon " aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></i></a></div><h2 class="section-title" style="margin: 24px 0 10px">Évolution</h2><div class="pp-card" style="padding: 16px"><svg class="pp-line" role="img" aria-label="Courbe du poids, de 82 à 77,4 kg" viewBox="0 0 312 172"><line class="axis" x1="0" x2="312" y1="150" y2="150"></line><path class="curve" d="M8.0 26.0 L57.3 42.4 L106.7 58.9 L156.0 71.7 L205.3 88.1 L254.7 99.0 L304.0 110.0"></path><circle class="dot" cx="8.0" cy="26.0" r="3.5"></circle><circle class="dot" cx="57.3" cy="42.4" r="3.5"></circle><circle class="dot" cx="106.7" cy="58.9" r="3.5"></circle><circle class="dot" cx="156.0" cy="71.7" r="3.5"></circle><circle class="dot" cx="205.3" cy="88.1" r="3.5"></circle><circle class="dot" cx="254.7" cy="99.0" r="3.5"></circle><circle class="dot" cx="304.0" cy="110.0" r="3.5"></circle><text class="strong" x="8.0" y="15.0" text-anchor="start">82 kg</text><text class="strong" x="304.0" y="138.0" text-anchor="end">77,4 kg</text><text x="0" y="168">14 sept.</text><text x="312" y="168" text-anchor="end">20 déc.</text></svg></div><h2 class="section-title" style="margin: 24px 0 10px">Historique</h2><div class="pp-card pp-rows"><div><b>77,4 kg</b><span class="pp-muted">20 déc. 2026</span></div><div><b>78 kg</b><span class="pp-muted">6 déc. 2026</span></div><div><b>78,6 kg</b><span class="pp-muted">16 nov. 2026</span></div><div><b>79,5 kg</b><span class="pp-muted">26 oct. 2026</span></div><div><b>80,2 kg</b><span class="pp-muted">12 oct. 2026</span></div><div><b>81,1 kg</b><span class="pp-muted">28 sept. 2026</span></div><div><b>82 kg</b><span class="pp-muted">14 sept. 2026</span></div></div></div><div style="position: absolute; left: 40px; right: 40px; bottom: 26px"><nav class="pp-bar pp-tabbar" aria-label="Navigation"><a href="NvPoids.dc.html" aria-current="page"><svg class="pp-icon " aria-hidden="true" width="17.0" height="17.7" viewBox="0 0 512 534" fill="currentColor"><path d="M128 187Q128 152 145 123Q162 94 192 76Q222 59 256 59Q290 59 320 76Q350 94 367 123Q384 152 384 187Q384 222 367 251Q350 280 320 298Q290 315 256 315Q222 315 192 298Q162 280 145 251Q128 222 128 187ZM392 75Q367 45 332 28Q297 11 256 11Q215 11 180 28Q145 45 120 75H64Q37 76 19 94Q1 112 0 139V459Q1 486 19 504Q37 522 64 523H448Q475 522 493 504Q511 486 512 459V139Q511 112 493 94Q475 76 448 75H392ZM296 235Q296 219 285 208L319 129Q323 115 310 108Q296 104 289 117L256 195Q239 196 228 207Q216 218 216 235Q216 252 228 263Q239 275 256 275Q273 275 284 263Q296 252 296 235Z"></path></svg><span>Poids</span></a><a href="NvProgression.dc.html"><svg class="pp-icon " aria-hidden="true" width="17.0" height="17.7" viewBox="0 0 512 534" fill="currentColor"><path d="M64 75Q64 61 55 52Q46 43 32 43Q18 43 9 52Q0 61 0 75V411Q1 445 23 468Q46 490 80 491H480Q494 491 503 482Q512 473 512 459Q512 445 503 436Q494 427 480 427H80Q65 426 64 411V75ZM471 162Q480 152 480 139Q480 126 471 116Q461 107 448 107Q435 107 425 116L320 222L263 164Q253 155 240 155Q227 155 217 164L105 276Q96 286 96 299Q96 312 105 322Q115 331 128 331Q141 331 151 322L240 232L297 290Q307 299 320 299Q333 299 343 290L471 162Z"></path></svg><span>Stats</span></a><a href="NvAccueil.dc.html"><svg class="pp-icon " aria-hidden="true" width="19.1" height="17.7" viewBox="0 0 576 534" fill="currentColor"><path d="M576 267Q575 280 566 289Q557 298 544 299H512L513 459Q512 463 512 467V483Q512 500 500 511Q489 523 472 523H456Q454 523 453 523Q451 523 449 523H416H392Q375 523 364 511Q352 500 352 483V459V395Q352 381 343 372Q334 363 320 363H256Q242 363 233 372Q224 381 224 395V459V483Q224 500 212 511Q201 523 184 523H160H128Q127 523 126 523Q125 523 124 523Q122 523 120 523H104Q87 523 76 511Q64 500 64 483V371Q64 370 64 368V299H32Q18 298 9 289Q0 280 0 266Q0 253 10 242L266 19Q277 10 288 11Q300 11 309 18L565 243Q577 253 576 267Z"></path></svg><span>Accueil</span></a><a href="NvReglages.dc.html"><svg class="pp-icon " aria-hidden="true" width="17.0" height="17.7" viewBox="0 0 512 534" fill="currentColor"><path d="M496 178Q500 192 490 202L446 242Q448 254 448 267Q448 280 446 292L490 332Q500 342 496 356Q489 374 480 391L475 399Q465 415 453 430Q443 441 429 437L373 419Q353 435 329 444L317 502Q313 516 298 519Q278 523 256 523Q234 523 213 519Q199 516 195 502L183 444Q159 435 139 419L83 437Q69 441 59 430Q46 415 37 399L32 391Q23 374 16 357Q12 342 22 332L66 293Q64 280 64 267Q64 254 66 242L22 202Q12 192 16 178Q23 160 32 143L37 135Q46 119 59 104Q69 93 83 97L139 115Q159 99 183 89L195 32Q199 18 214 15Q234 11 256 11Q278 11 299 15Q313 18 317 32L329 89Q353 99 373 115L429 97Q443 93 453 104Q466 119 476 135L480 143Q489 160 496 178ZM256 347Q301 346 325 307Q347 267 325 227Q301 188 256 187Q211 188 187 227Q165 267 187 307Q211 346 256 347Z"></path></svg><span>Réglages</span></a><a href="NvMain.dc.html"><svg class="pp-icon " aria-hidden="true" width="15.2" height="17.7" viewBox="0 0 1536 1792" fill="currentColor"><path d="M1536 896Q1536 1052 1475 1194Q1414 1336 1311 1439Q1208 1542 1066 1603Q924 1664 768 1664Q612 1664 470 1603Q328 1542 225 1439Q122 1336 61 1194Q0 1052 0 896Q0 714 80 553Q161 392 307 283Q350 251 402 258Q455 265 486 308Q518 350 510 402Q503 455 461 487Q363 561 310 668Q256 775 256 896Q256 1000 296 1094Q337 1189 406 1258Q475 1327 570 1368Q664 1408 768 1408Q872 1408 966 1368Q1061 1327 1130 1258Q1199 1189 1240 1094Q1280 1000 1280 896Q1280 775 1226 668Q1173 561 1075 487Q1033 455 1026 402Q1018 350 1050 308Q1081 265 1134 258Q1187 251 1229 283Q1375 392 1456 553Q1536 714 1536 896ZM896 128V768Q896 820 858 858Q820 896 768 896Q716 896 678 858Q640 820 640 768V128Q640 76 678 38Q716 0 768 0Q820 0 858 38Q896 76 896 128Z"></path></svg><span>Quitter</span></a></nav></div></div><a href="NvPoids.dc.html" aria-label="Fermer" style="position: absolute; inset: 0; background: var(--scrim)"></a><section class="pp-sheet" role="dialog" aria-modal="true" aria-labelledby="titre" style="position: absolute; left: 0; right: 0; bottom: 0"><h2 id="titre">Ajoute ton poids</h2><p class="label pp-muted" style="margin-top: 4px; line-height: 1.4">Il s’affichera sur la courbe, à la date du jour.</p><div style="margin-top: 22px"><div class="pp-stepper pp-stepper--lg"><button type="button" class="pp-round pp-round--lg " aria-label="Diminuer : Poids" onClick="{{ poidsMoins.click }}" onPointerDown="{{ poidsMoins.down }}" onPointerUp="{{ poidsMoins.fin }}" onPointerLeave="{{ poidsMoins.fin }}" onPointerCancel="{{ poidsMoins.fin }}" onContextMenu="{{ poidsMoins.menu }}"><svg class="pp-icon " aria-hidden="true" width="22.0" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg></button><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Poids en kilos" value="{{ poids }}" onFocus="{{ poidsSaisie.focus }}" onChange="{{ poidsSaisie.change }}" onBlur="{{ poidsSaisie.blur }}" onKeyDown="{{ poidsSaisie.touche }}"><button type="button" class="pp-round pp-round--lg pp-round--plus" aria-label="Augmenter : Poids" onClick="{{ poidsPlus.click }}" onPointerDown="{{ poidsPlus.down }}" onPointerUp="{{ poidsPlus.fin }}" onPointerLeave="{{ poidsPlus.fin }}" onPointerCancel="{{ poidsPlus.fin }}" onContextMenu="{{ poidsPlus.menu }}"><svg class="pp-icon " aria-hidden="true" width="22.0" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button></div></div><div class="pp-caption" style="text-align: center; margin-top: 8px">en kg</div><div class="pp-sheet__actions"><a href="NvPoids.dc.html" class="pp-btn pp-btn--secondary pp-btn--sheet"><span>Annuler</span></a><a href="NvPoids.dc.html" class="pp-btn pp-btn--primary pp-btn--sheet"><span>Ajouter</span><i class="pp-btn__chip"><svg class="pp-icon " aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></i></a></div></section></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { poids: 77.4, coche: false };
+this.REGLES = { poids: [0.1, 30, 250] };
+}
+componentWillUnmount() { this.fin(); }
+fin() { clearTimeout(this.t); clearInterval(this.r); }
+bouger(k, sens) {
+const [pas] = this.REGLES[k];
+this.setState((s) => ({ [k]: this.borner(k, this.valeur(k, s) + sens * pas), brouillon: null }));
+}
+borner(k, n) {
+const [, min, max] = this.REGLES[k];
+return Math.round(Math.min(max, Math.max(min, n)) * 100) / 100;
+}
+// Valeur en cours : le texte tapé s'il est lisible, sinon la dernière valeur valide.
+valeur(k, s) {
+const b = s.brouillon;
+if (!b || b.k !== k) return s[k];
+const n = this.lire(k, b.texte);
+return n === null ? s[k] : this.borner(k, n);
+}
+// Repos : « 1:30 » ou « 130 » = 1 min 30, « 90 » = 90 s, « 2 » = 2 min.
+lire(k, texte) {
+const t = texte.trim().replace(',', '.');
+if (k === 'repos') {
+const m = t.match(/^(\d{1,2}):(\d{1,2})$/);
+if (m) return Number(m[1]) * 60 + Number(m[2]);
+if (!/^\d{1,4}$/.test(t)) return null;
+if (t.length === 1) return Number(t) * 60;
+return t.length === 2 ? Number(t) : Number(t.slice(0, -2)) * 60 + Number(t.slice(-2));
+}
+return /\d/.test(t) && !isNaN(Number(t)) ? Number(t) : null;
+}
+saisie(k) {
+const decimal = this.REGLES[k][0] % 1 !== 0;
+const permis = k === 'repos' ? /[^0-9:]/g : decimal ? /[^0-9.,]/g : /[^0-9]/g;
+return {
+focus: (e) => { const champ = e.target; setTimeout(() => champ.select(), 0); },
+change: (e) => { const texte = e.target.value.replace(permis, '').slice(0, 6); this.setState({ brouillon: { k, texte } }); },
+blur: () => this.setState((s) => (s.brouillon && s.brouillon.k === k ? { [k]: this.valeur(k, s), brouillon: null } : {})),
+touche: (e) => { if (e.key === 'Enter') e.target.blur(); }
+};
+}
+bouton(k, sens) {
+return {
+menu: (e) => e.preventDefault(),
+click: (e) => { if (e.detail === 0) this.bouger(k, sens); },
+down: (e) => {
+if (e.button) return;
+this.fin();
+this.bouger(k, sens);
+this.t = setTimeout(() => { this.r = setInterval(() => this.bouger(k, sens), 120); }, 400);
+},
+fin: () => this.fin()
+};
+}
+renderVals() {
+const v = { coche: this.state.coche, cocher: () => this.setState((s) => ({ coche: !s.coche })) };
+for (const k of Object.keys(this.REGLES)) {
+v[k + 'Moins'] = this.bouton(k, -1);
+v[k + 'Plus'] = this.bouton(k, 1);
+v[k + 'Saisie'] = this.saisie(k);
+const n = this.state[k];
+v[k] = k === 'repos' ? Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') : String(n).replace('.', ',');
+if (this.state.brouillon && this.state.brouillon.k === k) v[k] = this.state.brouillon.texte;
+}
+return v;
+}
+}
+</script>
+</body>
+</html>

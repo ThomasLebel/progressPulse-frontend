@@ -1,0 +1,21 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><style>
+body{margin:0;background:var(--bg-top)}
+.c{position:relative;width:960px;height:288px;overflow:hidden;font-family:var(--font-sans);color:var(--text)}
+.c svg{position:absolute;left:0;top:0}
+.a{fill:var(--accent)}.m{fill:var(--bg-mid)}.d{fill:var(--accent-dim)}.u{fill:var(--text-muted)}.g{fill:var(--bg-top)}
+.t{position:absolute;left:32px;bottom:32px;width:440px}
+.t h1{margin:0 0 12px;font-size:64px;line-height:.95;font-weight:700;letter-spacing:-1.5px}
+.t p{margin:0;font-size:14px;color:var(--text-muted)}
+</style></head><body><div class="c">
+<!-- blocs : bg-mid 480x288, accent 60 de haut (size-bar), accent-dim, text-muted
+composition : une série de barres de progression qui débordent à droite, comme une séance qui avance
+motif : pilules et disques (radius-pill), « Boutons, boutons ronds, barre du bas »
+pas : hauteur size-bar 60, écart space-12, disques size-touch 44 -->
+<svg aria-hidden="true" width="960" height="288" viewBox="0 0 960 288"><rect class="m" x="480" width="480" height="288"/>
+<rect class="a" x="512" y="6" width="500" height="60" rx="30"/><circle class="g" cx="542" cy="36" r="22"/>
+<rect class="d" x="512" y="78" width="300" height="60" rx="30"/><circle class="g" cx="542" cy="108" r="22"/><circle class="u" cx="854" cy="108" r="30"/><circle class="u" cx="926" cy="108" r="30"/>
+<rect class="a" x="512" y="150" width="372" height="60" rx="30"/><circle class="g" cx="542" cy="180" r="22"/><circle class="u" cx="926" cy="180" r="30"/>
+<rect class="d" x="512" y="222" width="156" height="60" rx="30"/><circle class="g" cx="542" cy="252" r="22"/><circle class="u" cx="710" cy="252" r="30"/><circle class="u" cx="782" cy="252" r="30"/><circle class="u" cx="854" cy="252" r="30"/><circle class="u" cx="926" cy="252" r="30"/></svg>
+<div class="t"><h1>Progress Pulse</h1><p>Tout au pouce, une seule action verte par écran.</p></div></div></body></html>

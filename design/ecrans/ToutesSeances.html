@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Toutes les séances · filtre ouvert</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/progresspulse/tokens.css">
+<link rel="stylesheet" href="ds/progresspulse/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="pp-screen" style="position: relative; width: 390px; height: 844px; overflow: hidden"><div aria-hidden="true"><div style="padding: 62px 22px 0"><div class="pp-between" style="margin-bottom: 14px"><h1 class="page-title">Toutes les séances</h1><a href="NvToutesSeances.dc.html" class="label pp-muted" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 500"><span>3 mois</span><span style="color: var(--accent)"><svg class="pp-icon " aria-hidden="true" width="9.0" height="9" viewBox="0 0 1792 1792" fill="currentColor"><path d="M1683 808 941 1549Q922 1568 896 1568Q870 1568 851 1549L109 808Q90 789 90 762Q90 736 109 717L275 552Q294 533 320 533Q346 533 365 552L896 1083L1427 552Q1446 533 1472 533Q1498 533 1517 552L1683 717Q1702 736 1702 762Q1702 789 1683 808Z"></path></svg></span></a></div><div class="pp-card"><a href="NvHistoriqueSeance.dc.html" class="pp-rank pp-rank--best"><span class="pp-rank__n">1</span><b>Pecs &amp; triceps</b><span class="pp-rank__v">×12</span><span class="pp-caption">5 exercices</span><span class="pp-progress"><i style="width:100%"></i></span></a><a href="NvHistoriqueSeance.dc.html" class="pp-rank"><span class="pp-rank__n">2</span><b>Dos &amp; biceps</b><span class="pp-rank__v">×11</span><span class="pp-caption">6 exercices</span><span class="pp-progress"><i style="width:92%"></i></span></a><a href="NvHistoriqueSeance.dc.html" class="pp-rank"><span class="pp-rank__n">3</span><b>Jambes</b><span class="pp-rank__v">×10</span><span class="pp-caption">5 exercices</span><span class="pp-progress"><i style="width:83%"></i></span></a></div></div><div style="position: absolute; left: 22px; right: 22px; bottom: 26px"><div class="pp-bar pp-backbar"><a href="NvProgression.dc.html" class="pp-btn pp-btn--plain pp-btn--bar"><svg class="pp-icon " aria-hidden="true" width="9.3" height="13" viewBox="0 0 1280 1792" fill="currentColor"><path d="M1171 301 640 832 1171 1363Q1190 1382 1190 1408Q1190 1434 1171 1453L1005 1619Q986 1638 960 1638Q934 1638 915 1619L173 877Q154 858 154 832Q154 806 173 787L915 45Q934 26 960 26Q986 26 1005 45L1171 211Q1190 230 1190 256Q1190 282 1171 301Z"></path></svg><span>Retour</span></a></div></div></div><a href="NvProgression.dc.html" aria-label="Fermer" style="position: absolute; inset: 0; background: var(--scrim)"></a><section class="pp-sheet" role="dialog" aria-modal="true" aria-labelledby="titre" style="position: absolute; left: 0; right: 0; bottom: 0"><h2 id="titre">Période</h2><div style="margin-top: 16px"><div class="pp-card pp-options" role="radiogroup"><button type="button" role="radio" aria-checked="{{ r0.on }}" onClick="{{ r0.choisir }}"><span class="pp-options__text">Ce mois-ci</span><sc-if value="{{ r0.on }}" hint-placeholder-val="{{ false }}"><span class="pp-options__mark"><svg class="pp-icon " aria-hidden="true" width="14.0" height="14" viewBox="0 0 1792 1792" fill="currentColor"><path d="M1643 634 919 1358 783 1494Q755 1522 715 1522Q675 1522 647 1494L511 1358L149 996Q121 968 121 928Q121 888 149 860L285 724Q313 696 353 696Q393 696 421 724L715 1019L1371 362Q1399 334 1439 334Q1479 334 1507 362L1643 498Q1671 526 1671 566Q1671 606 1643 634Z"></path></svg></span></sc-if></button><button type="button" role="radio" aria-checked="{{ r1.on }}" onClick="{{ r1.choisir }}"><span class="pp-options__text">3 derniers mois</span><sc-if value="{{ r1.on }}" hint-placeholder-val="{{ true }}"><span class="pp-options__mark"><svg class="pp-icon " aria-hidden="true" width="14.0" height="14" viewBox="0 0 1792 1792" fill="currentColor"><path d="M1643 634 919 1358 783 1494Q755 1522 715 1522Q675 1522 647 1494L511 1358L149 996Q121 968 121 928Q121 888 149 860L285 724Q313 696 353 696Q393 696 421 724L715 1019L1371 362Q1399 334 1439 334Q1479 334 1507 362L1643 498Q1671 526 1671 566Q1671 606 1643 634Z"></path></svg></span></sc-if></button><button type="button" role="radio" aria-checked="{{ r2.on }}" onClick="{{ r2.choisir }}"><span class="pp-options__text">6 derniers mois</span><sc-if value="{{ r2.on }}" hint-placeholder-val="{{ false }}"><span class="pp-options__mark"><svg class="pp-icon " aria-hidden="true" width="14.0" height="14" viewBox="0 0 1792 1792" fill="currentColor"><path d="M1643 634 919 1358 783 1494Q755 1522 715 1522Q675 1522 647 1494L511 1358L149 996Q121 968 121 928Q121 888 149 860L285 724Q313 696 353 696Q393 696 421 724L715 1019L1371 362Q1399 334 1439 334Q1479 334 1507 362L1643 498Q1671 526 1671 566Q1671 606 1643 634Z"></path></svg></span></sc-if></button><button type="button" role="radio" aria-checked="{{ r3.on }}" onClick="{{ r3.choisir }}"><span class="pp-options__text">Depuis toujours</span><sc-if value="{{ r3.on }}" hint-placeholder-val="{{ false }}"><span class="pp-options__mark"><svg class="pp-icon " aria-hidden="true" width="14.0" height="14" viewBox="0 0 1792 1792" fill="currentColor"><path d="M1643 634 919 1358 783 1494Q755 1522 715 1522Q675 1522 647 1494L511 1358L149 996Q121 968 121 928Q121 888 149 860L285 724Q313 696 353 696Q393 696 421 724L715 1019L1371 362Q1399 334 1439 334Q1479 334 1507 362L1643 498Q1671 526 1671 566Q1671 606 1643 634Z"></path></svg></span></sc-if></button></div></div></section></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { choix: 1 };
+}
+renderVals() {
+const v = {};
+for (let i = 0; i < 4; i++) v['r' + i] = { on: this.state.choix === i, choisir: () => this.setState({ choix: i }) };
+return v;
+}
+}
+</script>
+</body>
+</html>

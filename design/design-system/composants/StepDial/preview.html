@@ -1,0 +1,6 @@
+<!-- @dsCard group="Séance" height=226 -->
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><style>body{margin:0;padding:22px;background:var(--bg-top)}.pp-screen{background:none;max-width:346px}</style></head><body>
+<div class="pp-screen"><div class="pp-dial"><button type="button" aria-pressed="false" aria-label="Pas de 1 kg" style="left:18.5px;top:79.6px">1</button><button type="button" aria-pressed="false" aria-label="Pas de 1,25 kg" style="left:51.9px;top:33.6px">1,25</button><button type="button" aria-pressed="true" aria-label="Pas de 2,5 kg" style="left:106px;top:8px">2,5</button><button type="button" aria-pressed="false" aria-label="Pas de 5 kg" style="left:160.1px;top:33.6px">5</button><span class="pp-dial__halo"></span><span class="pp-dial__core"><svg class="pp-icon " aria-hidden="true" width="24.0" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span></div></div>
+<script>document.querySelectorAll('.pp-dial button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.pp-dial button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})})});</script>
+</body></html>
