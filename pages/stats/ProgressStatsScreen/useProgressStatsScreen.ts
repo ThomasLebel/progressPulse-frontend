@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { StatsPeriod } from '../../../components/PeriodPicker';
 import { addAllWorkoutsHistory } from '../../../reducers/workoutsHistory';
 import { setStatsPeriod } from '../../../reducers/user';
 import { RootStackParamList } from '../../../models/navigation';
@@ -14,7 +15,6 @@ import {
   getMostFrequentExercises,
   getMostFrequentWorkouts,
   getTotalWorkouts,
-  PERIODS,
 } from './progressStatsScreen.service';
 
 export function useProgressStatsScreen(navigation: NativeStackNavigationProp<RootStackParamList>) {
@@ -22,7 +22,6 @@ export function useProgressStatsScreen(navigation: NativeStackNavigationProp<Roo
   const user = useSelector((state: RootState) => state.user.value);
   const history = useSelector((state: RootState) => state.workoutsHistory.value);
   const [isLoading, setIsLoading] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const selectedPeriod = user.statsPeriod ?? 'month';
 
@@ -51,6 +50,10 @@ export function useProgressStatsScreen(navigation: NativeStackNavigationProp<Roo
     navigation.navigate('exerciseStats', { exerciseName });
   };
 
+  const handleNavigateToWorkout = (workoutName: string) => {
+    navigation.navigate('historyWorkout', { workoutName });
+  };
+
   const handleNavigateToAllExercises = () => {
     navigation.navigate('allExercises', {});
   };
@@ -63,6 +66,10 @@ export function useProgressStatsScreen(navigation: NativeStackNavigationProp<Roo
     navigation.navigate('exercisesByMuscle');
   };
 
+  const handleNavigateToHistory = () => {
+    navigation.navigate('history');
+  };
+
   return {
     isLoading,
     totalWorkouts,
@@ -72,13 +79,12 @@ export function useProgressStatsScreen(navigation: NativeStackNavigationProp<Roo
     topExercises,
     topWorkouts,
     handleNavigateToExercise,
+    handleNavigateToWorkout,
     handleNavigateToAllExercises,
     handleNavigateToAllWorkouts,
     handleNavigateToExercisesByMuscle,
+    handleNavigateToHistory,
     selectedPeriod,
-    setSelectedPeriod: (period: string) => dispatch(setStatsPeriod(period)),
-    dropdownOpen,
-    setDropdownOpen,
-    PERIODS,
+    setSelectedPeriod: (period: StatsPeriod) => dispatch(setStatsPeriod(period)),
   };
 }

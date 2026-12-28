@@ -2,18 +2,6 @@ import moment from "moment";
 import "moment/locale/fr";
 import { WorkoutHistory } from "../../../shared/types";
 
-export interface Period {
-  key: string;
-  label: string;
-}
-
-export const PERIODS: Period[] = [
-  { key: "month", label: "Ce mois-ci" },
-  { key: "3months", label: "3 derniers mois" },
-  { key: "6months", label: "6 derniers mois" },
-  { key: "all", label: "Depuis toujours" },
-];
-
 export interface BarChartItem {
   label: string;
   value: number;
@@ -27,6 +15,8 @@ export interface FrequentExercise {
 
 export interface FrequentWorkout {
   name: string;
+  /** Nombre d'exercices de la séance la plus récente. */
+  exerciseCount: number;
   count: number;
 }
 
@@ -44,18 +34,13 @@ export function filterHistoryByPeriod(
 }
 
 export function getChartTitle(period: string): string {
-  if (period === "month") return "Ce mois-ci (par semaine)";
-  if (period === "3months") return "3 derniers mois";
-  if (period === "6months") return "6 derniers mois";
-  return "Depuis toujours";
+  if (period === "month") return "Séances par semaine";
+  if (period === "all") return "Séances par année";
+  return "Séances par mois";
 }
 
 export function getTotalWorkouts(history: WorkoutHistory[]): number {
   return history.length;
-}
-
-function shortMonth(m: moment.Moment): string {
-  return m.locale("fr").format("MMM").replace(".", "").substring(0, 3);
 }
 
 export function getBarChartData(
@@ -81,7 +66,10 @@ export function getBarChartData(
     const buckets: Record<string, { label: string; count: number }> = {};
     for (let i = monthCount - 1; i >= 0; i--) {
       const m = moment().subtract(i, "months");
-      buckets[m.format("YYYY-MM")] = { label: shortMonth(m), count: 0 };
+      buckets[m.format("YYYY-MM")] = {
+        label: m.locale("fr").format("MMM"),
+        count: 0,
+      };
     }
     history.forEach((workout) => {
       const key = moment(workout.date).format("YYYY-MM");
@@ -130,17 +118,33 @@ export function getAverageWorkoutsPerWeek(history: WorkoutHistory[]): number {
 export function getMostFrequentWorkouts(
   history: WorkoutHistory[],
 ): FrequentWorkout[] {
-  const countMap: Record<string, number> = {};
+  const countMap: Record<string, { count: number; latest: WorkoutHistory }> = {};
 
   history.forEach((workout) => {
     const name = workout.workoutName;
     if (!name) return;
-    countMap[name] = (countMap[name] || 0) + 1;
+    const entry = countMap[name];
+    if (!entry) {
+      countMap[name] = { count: 1, latest: workout };
+      return;
+    }
+    entry.count++;
+    if (moment(workout.date).isAfter(entry.latest.date)) entry.latest = workout;
   });
 
   return Object.entries(countMap)
-    .map(([name, count]) => ({ name, count }))
+    .map(([name, { count, latest }]) => ({
+      name,
+      exerciseCount: latest.performances?.length ?? 0,
+      count,
+    }))
     .sort((a, b) => b.count - a.count);
+}
+
+/** « 5 exercices », ou rien si la séance n'en a gardé aucun. */
+export function formatExerciseCount(count: number): string {
+  if (count === 0) return "";
+  return `${count} exercice${count > 1 ? "s" : ""}`;
 }
 
 export function getMostFrequentExercises(

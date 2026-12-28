@@ -1,6 +1,7 @@
 import moment from "moment";
 import "moment/locale/fr";
-import { WorkoutHistory, PerformanceSet } from "../../../shared/types";
+import { formatExerciseGoal } from "../../../components/ExerciseRow";
+import { PerformanceSet, WorkoutHistory } from "../../../shared/types";
 
 moment.locale("fr");
 
@@ -31,20 +32,21 @@ export function formatDate(dateStr: string): string {
   return moment(dateStr).format("D MMMM YYYY");
 }
 
-/**
- * Retourne un tableau d'indices de longueur égale à la note, pour générer les étoiles dans la vue.
- */
-export function buildStarArray(note: number): number[] {
-  return Array.from({ length: note }, (_, i) => i);
+/** « 20 min · niveau 6 », comme dans l'objectif de l'exercice. */
+export function formatCardioSet(set: PerformanceSet): string {
+  return formatExerciseGoal({ customSets: [set], rest: set.rest }, true);
 }
 
 /**
- * Formate le libellé de durée d'une série cardio (heures et minutes) avec sa résistance.
+ * Exercices d'une séance passée. Un exercice supprimé de la base arrive sans nom ni groupe
+ * musculaire (identifiant seul ou null) : il est seulement compté.
  */
-export function formatCardioLabel(set: PerformanceSet): string {
-  const setHours = Math.floor(set.rest / 3600);
-  const setMinutes = Math.floor(set.rest % 3600) / 60;
-  return setHours > 0
-    ? `Durée : ${setHours}h ${setMinutes}min - Résistance : ${set.weight}`
-    : `Durée : ${setMinutes}min - Résistance : ${set.weight}`;
+export function splitPerformances(workout: WorkoutHistory) {
+  const all = workout.performances ?? [];
+  const performances = all.flatMap(({ exercise, sets }) =>
+    exercise && typeof exercise !== "string"
+      ? [{ name: exercise.name, isCardio: exercise.muscleGroupe === "Cardio", sets: sets ?? [] }]
+      : [],
+  );
+  return { performances, hiddenCount: all.length - performances.length };
 }

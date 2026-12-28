@@ -1,94 +1,60 @@
 import moment from "moment";
 import "moment/locale/fr";
+import { formatExerciseGoal } from "../../../components/ExerciseRow";
 import {
   Exercise,
+  Performance,
   PerformanceSet,
   WorkoutHistory,
 } from "../../../shared/types";
-import {
-  BestPerformance,
-  ChartDataPoint,
-  LastPerformance,
-  VolumeChartData,
-} from "./ExerciseStatsScreen.types";
+import { formatKilos } from "../../../utils/format";
+import { SessionPerformance, VolumeChart } from "./ExerciseStatsScreen.types";
+
+const MAX_CHART_POINTS = 20;
+
+/** Un exercice supprimé de la base est un simple identifiant, ou null : il n'a plus de nom. */
+function findPerformance(
+  workout: WorkoutHistory | undefined,
+  exerciseName: string,
+): Performance | undefined {
+  return workout?.performances?.find(
+    ({ exercise }) => typeof exercise !== "string" && exercise?.name === exerciseName,
+  );
+}
 
 export function getSessionsForExercise(
   history: WorkoutHistory[],
   exerciseName: string,
 ): WorkoutHistory[] {
   return history
-    .filter((workout) =>
-      workout.performances?.some((perf) => {
-        if (typeof perf.exercise === "string") return false;
-        return (perf.exercise as Exercise).name === exerciseName;
-      }),
-    )
+    .filter((workout) => findPerformance(workout, exerciseName))
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 }
 
+export function getMuscleGroup(
+  sessions: WorkoutHistory[],
+  exerciseName: string,
+): string {
+  const exercise = findPerformance(sessions[0], exerciseName)?.exercise as Exercise | undefined;
+  return exercise?.muscleGroupe ?? "";
+}
+
 export function calculateSessionVolume(sets: PerformanceSet[]): number {
-  return sets.reduce((acc, set) => {
-    const reps = set.reps ?? 0;
-    const weight = set.weight ?? 0;
-    return acc + reps * weight;
-  }, 0);
+  return sets.reduce((acc, set) => acc + (set.reps ?? 0) * (set.weight ?? 0), 0);
+}
+
+function getSessionVolume(workout: WorkoutHistory, exerciseName: string): number {
+  return calculateSessionVolume(findPerformance(workout, exerciseName)?.sets ?? []);
 }
 
 export function getTotalVolume(
   sessions: WorkoutHistory[],
   exerciseName: string,
 ): number {
-  return sessions.reduce((total, workout) => {
-    const perf = workout.performances?.find((p) => {
-      if (typeof p.exercise === "string") return false;
-      return (p.exercise as Exercise).name === exerciseName;
-    });
-    if (!perf) return total;
-    return total + calculateSessionVolume(perf.sets ?? []);
-  }, 0);
-}
-
-export function getVolumeProgressionChart(
-  sessions: WorkoutHistory[],
-  exerciseName: string,
-): VolumeChartData {
-  if (sessions.length === 0) {
-    return { labels: [], data: [] };
-  }
-
-  const points = sessions
-    .map((workout) => {
-      const perf = workout.performances?.find((p) => {
-        if (typeof p.exercise === "string") return false;
-        return (p.exercise as Exercise).name === exerciseName;
-      });
-      const volume = perf ? calculateSessionVolume(perf.sets ?? []) : 0;
-      const label = moment(workout.date).locale("fr").format("DD/MM");
-      return { label, value: volume };
-    })
-    .filter((p) => p.value > 0);
-
-  if (points.length === 0) {
-    return { labels: [], data: [] };
-  }
-
-  const MAX_POINTS = 15;
-  const trimmed =
-    points.length > MAX_POINTS
-      ? points.slice(points.length - MAX_POINTS)
-      : points;
-
-  const MAX_LABELS = 6;
-  const step =
-    trimmed.length > MAX_LABELS ? Math.ceil(trimmed.length / MAX_LABELS) : 1;
-  const labels = trimmed.map((p, i) =>
-    i % step === 0 || i === trimmed.length - 1 ? p.label : "",
+  return sessions.reduce(
+    (total, workout) => total + getSessionVolume(workout, exerciseName),
+    0,
   );
-
-  return {
-    labels,
-    data: trimmed.map((p) => p.value),
-  };
 }
 
 export function getAverageVolumePerSession(
@@ -96,141 +62,100 @@ export function getAverageVolumePerSession(
   exerciseName: string,
 ): number {
   if (sessions.length === 0) return 0;
-  const total = getTotalVolume(sessions, exerciseName);
-  return Math.round(total / sessions.length);
+  return Math.round(getTotalVolume(sessions, exerciseName) / sessions.length);
 }
 
+function toSessionPerformance(
+  workout: WorkoutHistory,
+  exerciseName: string,
+): SessionPerformance {
+  const sets = findPerformance(workout, exerciseName)?.sets ?? [];
+  return {
+    date: moment(workout.date).locale("fr").format("D MMM YYYY"),
+    sets,
+    volume: calculateSessionVolume(sets),
+  };
+}
+
+/** `sessions` va de la plus ancienne à la plus récente. */
+export function getLastPerformance(
+  sessions: WorkoutHistory[],
+  exerciseName: string,
+): SessionPerformance | null {
+  if (sessions.length === 0) return null;
+  return toSessionPerformance(sessions[sessions.length - 1], exerciseName);
+}
+
+/** Plus gros volume. À égalité, la première des deux. */
 export function getBestPerformance(
   sessions: WorkoutHistory[],
   exerciseName: string,
-): BestPerformance | null {
-  let best: BestPerformance | null = null;
-  let bestVolume = -1;
-
-  sessions.forEach((workout) => {
-    const perf = workout.performances?.find((p) => {
-      if (typeof p.exercise === "string") return false;
-      return (p.exercise as Exercise).name === exerciseName;
-    });
-    if (!perf) return;
-
-    const volume = calculateSessionVolume(perf.sets ?? []);
-    if (volume > bestVolume) {
-      bestVolume = volume;
-      best = {
-        date: moment(workout.date).locale("fr").format("D MMM YYYY"),
-        sets: perf.sets ?? [],
-        volume,
-      };
-    }
-  });
-
-  return best;
+): SessionPerformance | null {
+  return sessions
+    .map((workout) => toSessionPerformance(workout, exerciseName))
+    .reduce<SessionPerformance | null>(
+      (best, current) => (best && best.volume >= current.volume ? best : current),
+      null,
+    );
 }
 
+/** Écart de volume, en %, entre la première et la dernière séance. */
 export function getVolumeProgression(
   sessions: WorkoutHistory[],
   exerciseName: string,
 ): number | null {
   if (sessions.length < 2) return null;
 
-  const firstPerf = sessions[0].performances?.find((p) => {
-    if (typeof p.exercise === "string") return false;
-    return (p.exercise as Exercise).name === exerciseName;
-  });
-  const lastPerf = sessions[sessions.length - 1].performances?.find((p) => {
-    if (typeof p.exercise === "string") return false;
-    return (p.exercise as Exercise).name === exerciseName;
-  });
-
-  const firstVolume = firstPerf
-    ? calculateSessionVolume(firstPerf.sets ?? [])
-    : 0;
-  const lastVolume = lastPerf ? calculateSessionVolume(lastPerf.sets ?? []) : 0;
-
+  const firstVolume = getSessionVolume(sessions[0], exerciseName);
+  const lastVolume = getSessionVolume(sessions[sessions.length - 1], exerciseName);
   if (firstVolume === 0) return null;
 
-  const percent = Math.round(((lastVolume - firstVolume) / firstVolume) * 100);
-  return percent;
+  return Math.round(((lastVolume - firstVolume) / firstVolume) * 100);
 }
 
-export function getChartDataPoints(
+/** Volume des vingt dernières séances. Celles sans charge ne sont pas dessinées. */
+export function getVolumeChart(
   sessions: WorkoutHistory[],
   exerciseName: string,
-  period = "3months",
-): ChartDataPoint[] {
-  const isCurrentMonth = period === "month";
-  const points = sessions
-    .map((workout) => {
-      const perf = workout.performances?.find((p) => {
-        if (typeof p.exercise === "string") return false;
-        return (p.exercise as Exercise).name === exerciseName;
-      });
-      const sets = perf?.sets ?? [];
-      const volume = calculateSessionVolume(sets);
-      const label = isCurrentMonth
-        ? moment(workout.date).locale("fr").format("D")
-        : moment(workout.date)
-            .locale("fr")
-            .format("MMM")
-            .replace(".", "")
-            .substring(0, 3);
-      const date = moment(workout.date).locale("fr").format("D MMM YYYY");
-      return { label, value: volume, date, sets };
-    })
-    .filter((p) => p.value > 0);
+): VolumeChart {
+  const loaded = sessions
+    .map((workout) => ({
+      date: moment(workout.date).locale("fr"),
+      value: getSessionVolume(workout, exerciseName),
+    }))
+    .filter(({ value }) => value > 0)
+    .slice(-MAX_CHART_POINTS);
 
-  if (points.length === 0) return [];
+  if (loaded.length === 0) return { points: [], startLabel: "", endLabel: "" };
 
-  const MAX_POINTS = 20;
-  const trimmed =
-    points.length > MAX_POINTS
-      ? points.slice(points.length - MAX_POINTS)
-      : points;
+  const start = loaded[0].date;
+  const end = loaded[loaded.length - 1].date;
+  const isSameYear = start.isSame(end, "year");
+  const axisFormat = start.isSame(end, "month") ? "D MMM" : isSameYear ? "MMM" : "MMM YYYY";
 
-  const MAX_LABELS = 6;
-  const step =
-    trimmed.length > MAX_LABELS ? Math.ceil(trimmed.length / MAX_LABELS) : 1;
-
-  return trimmed.map((p, i) => ({
-    value: p.value,
-    label: i % step === 0 || i === trimmed.length - 1 ? p.label : "",
-    date: p.date,
-    sets: (p.sets ?? []).map((s) => ({ ...s })),
-  }));
+  return {
+    points: loaded.map(({ date, value }) => ({
+      value,
+      date: date.format(date.isSame(moment(), "year") ? "D MMM" : "D MMM YYYY"),
+    })),
+    startLabel: start.format(axisFormat),
+    endLabel: end.format(axisFormat),
+  };
 }
 
-export function getYAxisOffset(chartPoints: ChartDataPoint[]): number {
-  const values = chartPoints.map((p) => p.value);
-
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-
-  const range = max - min;
-
-  // Si toutes les valeurs sont identiques (range = 0)
-  const safeRange = range === 0 ? min * 0.05 : range;
-
-  const padding = safeRange * 0.1; // 10% du range
-
-  const yAxisOffset = min - padding;
-
-  return yAxisOffset;
+/** « 2 560 kg ». L'espace fin des milliers est trop étroit dans la police de l'app. */
+export function formatVolume(volume: number): string {
+  return `${volume.toLocaleString("fr-FR").replace(/\s/g, "\u00A0")}\u00A0kg`;
 }
 
-export function getLastPerformances(
-  sessions: WorkoutHistory[],
-  exerciseName: string,
-): LastPerformance[] {
-  const recent = [...sessions].reverse().slice(0, 10);
-  return recent.map((workout) => {
-    const perf = workout.performances?.find((p) => {
-      if (typeof p.exercise === "string") return false;
-      return (p.exercise as Exercise).name === exerciseName;
-    });
-    return {
-      date: moment(workout.date).locale("fr").format("D MMM YYYY"),
-      sets: perf?.sets ?? [],
-    };
-  });
+/** « +19 % » ou « −5 % » */
+export function formatProgression(percent: number): string {
+  return `${percent < 0 ? "−" : "+"}${Math.abs(percent)}\u00A0%`;
+}
+
+/** « 10 × 72,5 kg », ou « 20 min · niveau 6 » pour le cardio. */
+export function formatSet(set: PerformanceSet, isCardio: boolean): string {
+  return isCardio
+    ? formatExerciseGoal({ customSets: [set], rest: set.rest }, true)
+    : `${set.reps} × ${formatKilos(set.weight)}`;
 }

@@ -1,24 +1,16 @@
+import { ChartPoint } from '../../../components/LineChart';
 import { PerformanceSet } from '../../../shared/types';
 
-export interface ChartDataPoint {
-  value: number;
-  label: string;
-  date: string;
-  sets: PerformanceSet[];
-}
-
-export interface BestPerformance {
+export interface SessionPerformance {
+  /** « 18 déc. 2026 » */
   date: string;
   sets: PerformanceSet[];
   volume: number;
 }
 
-export interface LastPerformance {
-  date: string;
-  sets: PerformanceSet[];
-}
-
-export interface VolumeChartData {
-  labels: string[];
-  data: number[];
+export interface VolumeChart {
+  points: ChartPoint[];
+  /** Repères sous l'axe. */
+  startLabel: string;
+  endLabel: string;
 }
