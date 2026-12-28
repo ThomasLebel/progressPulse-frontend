@@ -1,25 +1,71 @@
-/**
- * Découpe le texte de description en phrases individuelles.
- */
-export function splitDescriptionIntoSentences(description: string): string[] {
-  return description.split(/(?<=[.!?])\s+/);
+import { SessionExercise } from "../../../reducers/currentWorkout/currentWorkout.types";
+import { PerformanceSet, WorkoutHistory } from "../../../shared/types";
+import { formatDecimal, formatDuration, formatKilos } from "../../../utils/format";
+
+const MAX_PERFORMANCES = 10;
+
+export interface ExercisePerformance {
+  date: string;
+  sets: PerformanceSet[];
 }
 
-/**
- * Formate une date ISO (YYYY-MM-DD…) en chaîne dd/mm/yyyy.
- */
-export function formatHistoryDate(dateString: string): string {
-  const year = dateString.slice(0, 4);
-  const month = dateString.slice(5, 7);
-  const day = dateString.slice(8, 10);
-  return `${day}/${month}/${year}`;
+/** Découpe la description en étapes, une par phrase. */
+export function getInstructionSteps(description = ""): string[] {
+  return description
+    .split(/(?<=[.!?])\s+/)
+    .map((step) => step.trim())
+    .filter(Boolean);
 }
 
-/**
- * Convertit un nombre de secondes en heures et minutes.
- */
-export function formatCardioDuration(seconds: number): { hours: number; minutes: number } {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  return { hours, minutes };
+/** Les 10 dernières fois où l'exercice a été fait dans cette séance, la plus récente d'abord. */
+export function getLastPerformances(
+  history: WorkoutHistory[],
+  workoutID: string,
+  exerciseID: string,
+): ExercisePerformance[] {
+  return history
+    .filter((workout) => workout.workoutID === workoutID)
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .flatMap(({ date, performances }) =>
+      performances
+        .filter(({ exercise, sets }) => {
+          // `exercise` est null si l'exercice a été supprimé de la base.
+          const id = typeof exercise === "string" ? exercise : exercise?._id;
+          return id === exerciseID && sets.length > 0;
+        })
+        .map(({ sets }) => ({ date, sets })),
+    )
+    .slice(0, MAX_PERFORMANCES);
+}
+
+/** « 18 déc. » */
+export function formatShortDate(date: string): string {
+  return new Date(date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+}
+
+/** « 10 × 26 kg », ou « 20 min · niveau 6 » pour le cardio. */
+export function formatSet({ reps, weight, rest }: PerformanceSet, isCardio: boolean): string {
+  if (isCardio) return `${formatDuration(rest)} · niveau ${formatDecimal(weight)}`;
+  return weight > 0 ? `${reps} × ${formatKilos(weight)}` : `${reps} répétitions`;
+}
+
+/** Série en cours et objectif, pour le bandeau de chiffres. */
+export function getGoalMetrics(
+  { customSets, rest }: SessionExercise,
+  currentSet: number,
+  isCardio: boolean,
+) {
+  const { reps, weight } = customSets[0];
+  const set = { label: "Série", value: `${currentSet} / ${customSets.length}` };
+  return isCardio
+    ? [
+        set,
+        { label: "Durée", value: formatDuration(rest) },
+        { label: "Résistance", value: formatDecimal(weight) },
+      ]
+    : [
+        set,
+        { label: "Répétitions", value: String(reps) },
+        { label: "Charge", value: formatKilos(weight) },
+      ];
 }

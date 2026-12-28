@@ -24,6 +24,13 @@ export const styles = StyleSheet.create({
   round: {
     width: SIZES.bar,
   },
+  /** Petit écran : sans texte, pour garder celui de l'action principale. */
+  addNarrow: {
+    width: SIZES.touch,
+    height: SIZES.touch,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   roundButton: {
     flex: 1,
     alignSelf: "stretch",
