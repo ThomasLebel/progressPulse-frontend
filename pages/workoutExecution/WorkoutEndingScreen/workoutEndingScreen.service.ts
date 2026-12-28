@@ -4,7 +4,8 @@ import {
 } from "../../../reducers/currentWorkout/currentWorkout.types";
 import { areSetsDone, countMisses } from "../../../services/progression";
 
-export interface WorkoutEndingPayload extends Omit<CurrentWorkoutState, "exercises" | "updatedGoals"> {
+export interface WorkoutEndingPayload
+  extends Omit<CurrentWorkoutState, "exercises" | "updatedGoals" | "weightSteps"> {
   note: number;
   ressenti: string;
   missedCounts: Record<string, number>;
@@ -38,6 +39,11 @@ export function buildWorkoutPayload(
   missedCounts: Record<string, number>,
 ): WorkoutEndingPayload {
   // Utiles au téléphone seulement : l'historique garde les séries réellement faites.
-  const { exercises: _exercises, updatedGoals: _updatedGoals, ...workout } = currentWorkout;
+  const {
+    exercises: _exercises,
+    updatedGoals: _updatedGoals,
+    weightSteps: _weightSteps,
+    ...workout
+  } = currentWorkout;
   return { ...workout, note, ressenti, missedCounts };
 }

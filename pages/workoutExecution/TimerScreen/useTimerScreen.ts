@@ -25,9 +25,10 @@ export function useTimerScreen({ navigation, route }: Props) {
   const timer = useRestTimer({ workoutID, exerciseID, isCardio, goalTime });
   const performance = usePerformanceInputs(exercise);
   const sound = useTimerSound();
-  const weightStep = useWeightStep(isCardio);
+  const weightStep = useWeightStep(exercise.selected, isCardio);
   const wheel = useStepWheel({
     step: weightStep.value,
+    steps: weightStep.choices,
     onTap: (sign) => performance.moveWeight(sign, weightStep.value),
     onSelect: weightStep.change,
   });

@@ -10,11 +10,12 @@ import { StepSign } from "../../../../components/Stepper";
 import {
   findTouchedIndex,
   getDraggedPosition,
-  STEPS,
 } from "../stepWheel.service";
 
 interface StepWheelParams {
   step: number;
+  /** Pas proposés, dont `step`. */
+  steps: number[];
   /** Appui court sur − ou +. */
   onTap: (sign: StepSign) => void;
   /** Pas choisi sur la molette. */
@@ -35,7 +36,7 @@ const DRAG_THRESHOLD = 8;
 const TAP_TOLERANCE = 40;
 
 /** Molette ouverte par un appui long sur − ou + pour choisir le pas. */
-export function useStepWheel({ step, onTap, onSelect }: StepWheelParams) {
+export function useStepWheel({ step, steps, onTap, onSelect }: StepWheelParams) {
   const [opened, setOpened] = useState<OpenedWheel | null>(null);
   const [aimedIndex, setAimedIndex] = useState(0);
   const layerRef = useRef<HostInstance>(null);
@@ -75,7 +76,7 @@ export function useStepWheel({ step, onTap, onSelect }: StepWheelParams) {
     layerRef.current?.measureInWindow((layerX, layerY) => {
       buttonRefs[sign].current?.measureInWindow((x, y, width, height) => {
         if (!gesture.isOpening) return;
-        const index = Math.max(0, STEPS.indexOf(step));
+        const index = Math.max(0, steps.indexOf(step));
         gesture.position = index;
         startDrag(gesture.lastX);
         position.setValue(index);
@@ -117,7 +118,11 @@ export function useStepWheel({ step, onTap, onSelect }: StepWheelParams) {
     if (!gesture.hasMoved && Math.abs(dragX) < DRAG_THRESHOLD) return;
     gesture.hasMoved = true;
 
-    gesture.position = getDraggedPosition(gesture.startPosition, dragX);
+    gesture.position = getDraggedPosition(
+      gesture.startPosition,
+      dragX,
+      steps.length - 1,
+    );
     position.setValue(gesture.position);
 
     const index = Math.round(gesture.position);
@@ -133,11 +138,12 @@ export function useStepWheel({ step, onTap, onSelect }: StepWheelParams) {
   }
 
   function select(index: number) {
-    onSelect(STEPS[index]);
+    onSelect(steps[index]);
     close();
   }
 
   return {
+    steps,
     opened,
     aimedIndex,
     layerRef,
@@ -198,6 +204,7 @@ export function useStepWheel({ step, onTap, onSelect }: StepWheelParams) {
           pageX - layerX - opened.x,
           pageY - layerY - opened.y,
           gesture.position,
+          steps,
         );
         if (index === null) close();
         else select(index);

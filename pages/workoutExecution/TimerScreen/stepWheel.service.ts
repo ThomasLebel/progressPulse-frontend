@@ -1,7 +1,9 @@
-/** Pas proposés par la molette, du plus petit au plus grand. */
-export const STEPS = [0.5, 1, 1.25, 2.5, 5];
+const COMMON_STEPS = [0.5, 1, 1.25, 2.5, 5];
 
-export const LAST_STEP_INDEX = STEPS.length - 1;
+/** Pas proposés par la molette, du plus petit au plus grand, dont celui de l'exercice. */
+export function getSteps(...exerciseSteps: number[]): number[] {
+  return [...new Set([...COMMON_STEPS, ...exerciseSteps])].sort((a, b) => a - b);
+}
 
 /** Distance (px) que le doigt doit parcourir pour tourner la molette d'un cran. */
 const PIXELS_PER_STEP = 32;
@@ -27,9 +29,10 @@ export function toRadians(degrees: number): number {
 export function getDraggedPosition(
   startPosition: number,
   dragX: number,
+  lastIndex: number,
 ): number {
   const position = startPosition + dragX / PIXELS_PER_STEP;
-  return Math.max(0, Math.min(LAST_STEP_INDEX, position));
+  return Math.max(0, Math.min(lastIndex, position));
 }
 
 /**
@@ -50,9 +53,9 @@ function getNumberLayout(distance: number) {
 }
 
 /** Plages d'interpolation d'un nombre pour toutes les positions de la molette. */
-export function getNumberInterpolation(index: number) {
+export function getNumberInterpolation(index: number, lastIndex: number) {
   const inputRange: number[] = [];
-  for (let p = 0; p <= LAST_STEP_INDEX; p += SAMPLE_GAP) inputRange.push(p);
+  for (let p = 0; p <= lastIndex; p += SAMPLE_GAP) inputRange.push(p);
   const layouts = inputRange.map((p) => getNumberLayout(index - p));
 
   return {
@@ -72,11 +75,12 @@ export function findTouchedIndex(
   x: number,
   y: number,
   position: number,
+  steps: number[],
 ): number | null {
   let closest: number | null = null;
   let closestDistance = 28;
 
-  STEPS.forEach((_, index) => {
+  steps.forEach((_, index) => {
     const layout = getNumberLayout(index - position);
     const distance = Math.hypot(layout.x - x, layout.y - y);
     if (layout.opacity > 0.1 && distance < closestDistance) {

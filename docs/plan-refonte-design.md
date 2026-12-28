@@ -36,7 +36,7 @@ En cas de désaccord : les décisions ci-dessous, puis la capture, puis les règ
 | Séance vide | « Commencer » masqué, « Ajouter » reste disponible |
 | Exercice terminé | Reste verrouillé, comme aujourd'hui, même si `design/README.md` dit que toucher la carte lance l'exercice |
 | Réglage du repos au minuteur | −15 et +15 seulement, plus de sélecteur. Le repos se tape au clavier dans les popups |
-| Pas de charge par défaut | 2,5 kg au lieu de 1,25. Un pas déjà choisi par l'utilisateur est gardé |
+| Pas de charge par défaut | Celui de l'exercice, sinon 2,5 kg. Au minuteur, un pas choisi sur la molette vaut pour cet exercice, jusqu'à la fin de la séance |
 | Confettis | Gardés à la fin de séance. Aucun si le téléphone réduit les animations |
 | Dernières performances | Les 10 dernières, en glissant ou avec deux flèches (`Exercice`) |
 | Graphiques | Valeur du point touché en haut à droite, plus de bulle |
@@ -300,3 +300,4 @@ La fusion dans `main` et la publication se font seulement à la demande de Thoma
 | 28/12/2026 | 3, 4 | Pas de charge : `weightStep` de l'exercice (back-office), remplacé par celui réglé dans `ExerciseGoalSheet`, sinon 2,5 kg. `missedCount` est calculé en fin de séance et remis à zéro quand l'objectif change. Un exercice pas fini ne compte pas. **Mettre le backend en ligne avant l'app** (branche `claude/serene-fermi-8q8ej1`), puis lancer `npm run set:weight-steps` |
 | 28/12/2026 | 3, 4 | `tsc` et exports passent. Essayés dans un navigateur à 390 et 320 px, serveur simulé : réussite, palier sauté, baisse, refus, cardio, pas personnel, fin de séance. **À tester sur iOS et Android** : ouverture de la popup après la transition, clavier |
 | 28/12/2026 | 3, 4 | Les séances prédéfinies peuvent avoir des séries différentes : affichées « 3 × 8 à 12 · 20 à 30 kg », avec les valeurs de la bonne série au minuteur. Limite : si le téléphone ferme l'app pendant le repos de la dernière série, la popup peut ne pas s'afficher, mais l'échec est compté |
+| 28/12/2026 | 4 | Minuteur : les boutons − et + partent du pas de l'exercice (celui de l'objectif, sinon du back-office, sinon 2,5 kg). Un pas choisi sur la molette vaut pour cet exercice, jusqu'à la fin de la séance ou jusqu'au réglage du pas dans l'objectif. L'ancien pas commun à tous les exercices n'est plus lu. Le pas de l'exercice est ajouté à la molette s'il n'y est pas (2 kg, 10 kg). Cardio inchangé. `tsc` et export Android passent, logique testée par script. **À tester sur iOS et Android** : molette avec 6 ou 7 pas |

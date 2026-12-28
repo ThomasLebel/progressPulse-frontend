@@ -1,6 +1,6 @@
 import { StyleSheet, ViewStyle } from "react-native";
 import { COLORS, RADIUS, SIZES } from "../../../../../constants/theme";
-import { LAST_STEP_INDEX, toRadians } from "../../stepWheel.service";
+import { toRadians } from "../../stepWheel.service";
 
 const DOTS_RADIUS = 34;
 const DOTS_ANGLE = 23.4;
@@ -11,8 +11,8 @@ const ACTIVE_DOT_SIZE = 6;
 const CENTER = SIZES.stepper / 2 - 1;
 
 /** Place un point du pas en arc au-dessus du bouton. */
-export function getDotPosition(index: number): ViewStyle {
-  const angle = toRadians((index - LAST_STEP_INDEX / 2) * DOTS_ANGLE);
+export function getDotPosition(index: number, count: number): ViewStyle {
+  const angle = toRadians((index - (count - 1) / 2) * DOTS_ANGLE);
   return {
     transform: [
       { translateX: DOTS_RADIUS * Math.sin(angle) },

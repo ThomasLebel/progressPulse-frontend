@@ -26,6 +26,7 @@ export function useCurrentExercise(workoutID: string, exerciseID: string) {
   const initial = lastSet && (isResting || !hasVariedSets(customSets)) ? lastSet : goal;
 
   return {
+    selected,
     name: selected.exercise.name,
     isCardio: selected.exercise.muscleGroupe === "Cardio",
     goalTime: selected.rest,

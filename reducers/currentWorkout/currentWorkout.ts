@@ -6,6 +6,7 @@ import {
   AddWorkoutInformationPayload,
   CurrentWorkoutState,
   SessionExercise,
+  SetSessionWeightStepPayload,
 } from "./currentWorkout.types";
 
 const emptyState: CurrentWorkoutState = {
@@ -34,10 +35,15 @@ export const currentWorkoutSlice = createSlice({
       state.value.date = new Date().toISOString();
       delete state.value.exercises;
       delete state.value.updatedGoals;
+      delete state.value.weightSteps;
     },
 
     setSessionExercises: (state, action: PayloadAction<SessionExercise[]>) => {
       state.value.exercises = action.payload;
+    },
+
+    setSessionWeightStep: ({ value }, { payload }: PayloadAction<SetSessionWeightStepPayload>) => {
+      value.weightSteps = { ...value.weightSteps, [payload.exerciseID]: payload.step };
     },
 
     addExerciseSet: (state, action: PayloadAction<AddExerciseSetPayload>) => {
@@ -84,6 +90,8 @@ export const currentWorkoutSlice = createSlice({
       if (value.workout !== payload.workoutID) return;
       const exercise = value.exercises?.find((e) => e.exercise._id === payload.exerciseID);
       if (exercise) applyGoal(exercise, payload);
+      // Un pas réglé dans l'objectif remplace celui choisi au minuteur.
+      if (payload.weightStep) delete value.weightSteps?.[payload.exerciseID];
       value.updatedGoals = [...(value.updatedGoals ?? []), payload.exerciseID];
     });
   },
@@ -92,6 +100,7 @@ export const currentWorkoutSlice = createSlice({
 export const {
   addWorkoutInformation,
   setSessionExercises,
+  setSessionWeightStep,
   addExerciseSet,
   addRessenti,
   resetCurrentWorkout,

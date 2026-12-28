@@ -3,10 +3,8 @@ import Icon from "../../../../../components/Icon";
 import { COLORS } from "../../../../../constants/theme";
 import { formatDecimal } from "../../../../../utils/format";
 import { StepWheelController } from "../../hooks/useStepWheel";
-import { getNumberInterpolation, STEPS } from "../../stepWheel.service";
+import { getNumberInterpolation } from "../../stepWheel.service";
 import { CROWN_SIZE, HINT_DISTANCE, styles } from "./StepWheel.styles";
-
-const INTERPOLATIONS = STEPS.map((_, index) => getNumberInterpolation(index));
 
 interface StepWheelProps {
   wheel: StepWheelController;
@@ -16,7 +14,7 @@ interface StepWheelProps {
 
 /** Calque plein écran : assombrit l'écran et affiche les pas en couronne autour du bouton. */
 export default function StepWheel({ wheel, hasUnit }: StepWheelProps) {
-  const { opened, position, appearance } = wheel;
+  const { steps, opened, position, appearance } = wheel;
 
   return (
     <View
@@ -62,9 +60,9 @@ export default function StepWheel({ wheel, hasUnit }: StepWheelProps) {
               />
             </View>
 
-            {STEPS.map((step, index) => {
+            {steps.map((step, index) => {
               const { inputRange, x, y, scale, opacity } =
-                INTERPOLATIONS[index];
+                getNumberInterpolation(index, steps.length - 1);
               return (
                 <Animated.Text
                   key={step}

@@ -5,7 +5,6 @@ import { StepSign } from "../../../../../components/Stepper";
 import { COLORS } from "../../../../../constants/theme";
 import { formatDecimal } from "../../../../../utils/format";
 import { StepWheelController } from "../../hooks/useStepWheel";
-import { STEPS } from "../../stepWheel.service";
 import { getDotPosition, styles } from "./StepButton.styles";
 
 interface StepButtonProps {
@@ -50,7 +49,7 @@ export default function StepButton({
       accessibilityState={{ disabled: isDisabled }}
       accessibilityActions={[
         { name: "activate" },
-        ...STEPS.map((s) => ({ name: String(s), label: `Pas de ${formatDecimal(s)}${unit}` })),
+        ...wheel.steps.map((s) => ({ name: String(s), label: `Pas de ${formatDecimal(s)}${unit}` })),
       ]}
       onAccessibilityAction={handleAccessibilityAction}
       onStartShouldSetResponder={() => !isDisabled}
@@ -69,8 +68,8 @@ export default function StepButton({
         wheel.close();
       }}
     >
-      {STEPS.map((s, index) => (
-        <View key={s} style={[styles.dot, getDotPosition(index), s === step && styles.dotActive]} />
+      {wheel.steps.map((s, index) => (
+        <View key={s} style={[styles.dot, getDotPosition(index, wheel.steps.length), s === step && styles.dotActive]} />
       ))}
       <Icon
         name={sign > 0 ? "plus" : "moins"}

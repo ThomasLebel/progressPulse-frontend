@@ -27,6 +27,13 @@ export interface CurrentWorkoutState {
   exercises?: SessionExercise[];
   /** Exercices terminés dont l'objectif a changé depuis : ne plus les comparer au nouveau. */
   updatedGoals?: string[];
+  /** Pas de charge choisis au minuteur, par exercice. Absent : celui de l'exercice. */
+  weightSteps?: Record<string, number>;
+}
+
+export interface SetSessionWeightStepPayload {
+  exerciseID: string;
+  step: number;
 }
 
 export interface AddWorkoutInformationPayload {
