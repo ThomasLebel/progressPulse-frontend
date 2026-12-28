@@ -1,11 +1,9 @@
-import { Pressable, ScrollView, Text, View } from "react-native";
-import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import BtnWorkoutSession from "../../../components/BtnWorkoutSession";
+import { View } from "react-native";
+import ChoiceCard from "../../../components/ChoiceCard";
 import Loader from "../../../components/Loader";
-import Underline from "../../../components/Underline";
-import { COLORS } from "../../../constants/theme";
 import { RootStackParamList } from "../../../models/navigation";
+import CreationLayout from "../CreationLayout";
 import { useWorkoutChoiceScreen } from "./useWorkoutChoiceScreen";
 import { styles } from "./WorkoutChoiceScreen.styles";
 
@@ -18,52 +16,28 @@ export default function WorkoutChoiceScreen({ navigation, route }: Props) {
   );
 
   return (
-    <View style={styles.container}>
-      <View>
-        <Pressable
-          style={styles.backButton}
-          onPress={handleBack}
-          accessibilityLabel="Redirection vers la page pour choisir la difficultée d'une séance"
-        >
-          <FontAwesome name={"chevron-left"} size={20} color={COLORS.primary} />
-        </Pressable>
-        <Text style={styles.title}>{name}</Text>
-        <Underline width={80} />
-      </View>
-      <View style={styles.infoContainer}>
-        <FontAwesome
-          name={"info-circle"}
-          size={30}
-          color={COLORS.primary}
-          style={styles.infoIcon}
-          accessibilityLabel="Choisis ta séance"
-        />
-        <Text style={styles.textInfo}>Choisis ta séance !</Text>
-      </View>
-      <View style={styles.btnContainer}>
-        <ScrollView contentContainerStyle={{ paddingBottom: 85 }}>
-          {workoutItems.map((item) => (
-            <BtnWorkoutSession
-              key={item.key}
-              name={item.name}
-              time={item.time}
-              nbExercise={item.nbExercise}
-              onPress={item.onPress}
-              accessibilityLabel={`Choisir la séance ${item.name}`}
-              accessibilityHint={
-                "Vous serez redirigé vers le résumé de cette séance"
-              }
-              image={item.image}
-              textBtn="Add Workout"
-            />
-          ))}
-        </ScrollView>
+    <CreationLayout
+      title={name}
+      subtitle="Choisis ta séance, elle s’ajoutera à ton accueil."
+      onBack={handleBack}
+    >
+      <View style={styles.choices}>
+        {workoutItems.map((item) => (
+          <ChoiceCard
+            key={item.key}
+            icon={item.icon}
+            title={item.name}
+            text={item.summary}
+            actionLabel="Ajouter"
+            onPress={item.onPress}
+          />
+        ))}
       </View>
       {isLoading && (
-        <View style={styles.backgroundLoading}>
-          <Loader></Loader>
+        <View style={styles.loader}>
+          <Loader />
         </View>
       )}
-    </View>
+    </CreationLayout>
   );
 }

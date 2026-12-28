@@ -1,11 +1,6 @@
 import { WorkoutExerciseCreation } from "../../../reducers/workoutCreation/workoutCreation.types";
 import { WorkoutExerciseDataAPI } from "./workoutChoice.api";
 
-type ImageWorkout = {
-  name: string;
-  source: unknown;
-};
-
 export function calculateWorkoutTime(exercises: WorkoutExerciseDataAPI[]): number {
   let times = 0;
   for (let i = 0; i < exercises.length; i++) {
@@ -15,18 +10,6 @@ export function calculateWorkoutTime(exercises: WorkoutExerciseDataAPI[]): numbe
       60;
   }
   return Math.round(times);
-}
-
-export function formatExerciseCount(count: number): string {
-  return count + " exercices";
-}
-
-export function findWorkoutImage(imageName: string, imageList: ImageWorkout[]): ImageWorkout[] {
-  return imageList.filter((imageWorkout) => {
-    if (imageWorkout.name === imageName) {
-      return imageWorkout.source;
-    }
-  });
 }
 
 export function buildExercisesToAdd(exercicesData: WorkoutExerciseDataAPI[]): WorkoutExerciseCreation[] {

@@ -1,3 +1,5 @@
+import { formatExerciseGoal } from "../../../components/ExerciseRow";
+import { WorkoutExerciseCreation } from "../../../reducers/workoutCreation/workoutCreation.types";
 import { Exercise } from "../../../shared/types";
 
 /** Exercices d'un groupe musculaire, triés par nom. */
@@ -11,4 +13,14 @@ export function getExercisesByMuscle(
         exercise.muscleGroupe.toLowerCase() === muscleGroup.toLowerCase()
     )
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** « Ajouté · 4 × 10 », ou « Ajouté · 15 min · niveau 5 » pour le cardio. */
+export function formatAddedExercise(exercise: WorkoutExerciseCreation): string {
+  const { customSets, muscleGroup } = exercise;
+  const goal =
+    muscleGroup === "Cardio"
+      ? formatExerciseGoal(exercise, true)
+      : `${customSets.length} × ${customSets[0].reps}`;
+  return `Ajouté · ${goal}`;
 }

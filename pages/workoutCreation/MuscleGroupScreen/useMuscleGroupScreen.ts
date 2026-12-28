@@ -4,10 +4,7 @@ import { RouteProp } from "@react-navigation/native";
 import { RootStackParamList } from "../../../models/navigation";
 import { RootState } from "../../../reducers/store.types";
 import { useSession } from "../../../services/currentSession";
-import {
-  getFinishButtonLabel,
-  getFinishButtonWidth,
-} from "./muscleGroup.service";
+import { formatExerciseCount, getFinishButtonLabel } from "../workoutCreation.service";
 
 type MuscleGroupNavProp = NativeStackNavigationProp<RootStackParamList, "muscleGroup">;
 type MuscleGroupRouteProp = RouteProp<RootStackParamList, "muscleGroup">;
@@ -27,8 +24,9 @@ export function useMuscleGroupScreen(
     ? session.exercises.length
     : workoutCreationLength;
 
-  const finishButtonLabel = getFinishButtonLabel(isWorkoutAlreadyCreated);
-  const finishButtonWidth = getFinishButtonWidth(isWorkoutAlreadyCreated);
+  const exerciseCount = `${formatExerciseCount(exercisesLength)} ${
+    isWorkoutAlreadyCreated ? "dans ta séance" : exercisesLength > 1 ? "choisis" : "choisi"
+  }`;
 
   const handleFinish = () => {
     if (!isWorkoutAlreadyCreated) {
@@ -43,14 +41,13 @@ export function useMuscleGroupScreen(
   };
 
   const handleBack = () => {
+    if (isWorkoutAlreadyCreated) return handleFinish();
     navigation.navigate("WorkoutType", undefined, { pop: true });
   };
 
   return {
-    isWorkoutAlreadyCreated,
-    exercisesLength,
-    finishButtonLabel,
-    finishButtonWidth,
+    exerciseCount,
+    finishButtonLabel: getFinishButtonLabel(isWorkoutAlreadyCreated),
     handleFinish,
     handleNavigateToExercice,
     handleBack,
