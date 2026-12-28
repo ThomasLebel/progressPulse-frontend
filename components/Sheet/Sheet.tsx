@@ -92,7 +92,15 @@ export default function Sheet({
             </View>
           </View>
 
-          <View {...(!isScrollable && motion.panHandlers)} style={styles.body}>
+          {/*
+            Le clavier réduit la place, donc retire les gestes. Sans `collapsable={false}`, cette
+            vue disparaîtrait alors côté natif : le champ serait recréé et le clavier se fermerait.
+          */}
+          <View
+            collapsable={false}
+            {...(!isScrollable && motion.panHandlers)}
+            style={styles.body}
+          >
             {children && (
               <ScrollView
                 style={styles.scroll}
