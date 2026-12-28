@@ -17,10 +17,11 @@ export type RootStackParamList = {
   WorkoutDifficulty: undefined;
   workoutChoice: { name: string };
   workoutSummary: { backTo: string; name?: string; categorie?: Record<string, unknown> };
-  muscleGroup: { isWorkoutAlreadyCreated?: boolean; workoutID?: string } | undefined;
-  exercicesChoices: { name: string; isWorkoutAlreadyCreated?: boolean; workoutID?: string | null };
+  muscleGroup: undefined;
+  exercicesChoices: { name: string };
   startWorkout: { workoutID: string };
   exercice: { exerciseID: string; workoutID: string };
+  addExercise: { workoutID: string };
   replaceExercise: { exerciseID: string; workoutID: string };
   timer: { exerciseID: string; workoutID: string };
   workoutEnding: { workoutID: string };

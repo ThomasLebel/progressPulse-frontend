@@ -9,16 +9,16 @@ import { useMuscleGroupScreen } from "./useMuscleGroupScreen";
 
 type Props = NativeStackScreenProps<RootStackParamList, "muscleGroup">;
 
-export default function MuscleGroupScreen({ navigation, route }: Props) {
-  const { exerciseCount, finishButtonLabel, handleFinish, handleNavigateToExercice, handleBack } =
-    useMuscleGroupScreen(navigation, route);
+export default function MuscleGroupScreen({ navigation }: Props) {
+  const { exerciseCount, handleFinish, handleNavigateToExercice, handleBack } =
+    useMuscleGroupScreen(navigation);
 
   return (
     <CreationLayout
       title="Exercices"
       subtitle={exerciseCount}
       onBack={handleBack}
-      action={{ label: finishButtonLabel, icon: "chevronDroite", onPress: handleFinish }}
+      action={{ label: "Voir le récap", icon: "chevronDroite", onPress: handleFinish }}
     >
       <View style={styles.tiles}>
         {muscleGroupIcons.map((group) => (

@@ -82,7 +82,6 @@ export function useStartWorkout(navigation: Navigation, workoutID: string) {
     openExercise: (exerciseID: string) => navigation.navigate("exercice", { exerciseID, workoutID }),
     replaceExercise: (exerciseID: string) =>
       navigation.navigate("replaceExercise", { workoutID, exerciseID }),
-    addExercise: () =>
-      navigation.navigate("muscleGroup", { isWorkoutAlreadyCreated: true, workoutID }),
+    addExercise: () => navigation.navigate("addExercise", { workoutID }),
   };
 }

@@ -1,10 +1,10 @@
 import { StyleSheet, View } from "react-native";
-import Button from "../../../../../components/Button";
-import EmptyState from "../../../../../components/EmptyState";
-import Loader from "../../../../../components/Loader";
-import { SPACING } from "../../../../../constants/theme";
+import Button from "../Button";
+import EmptyState from "../EmptyState";
+import Loader from "../Loader";
+import { SPACING } from "../../constants/theme";
 
-interface ReplacementEmptyProps {
+interface ExercisePickerEmptyProps {
   isLoading: boolean;
   /** Le catalogue n'a encore jamais pu être récupéré. */
   isCatalogEmpty: boolean;
@@ -12,11 +12,11 @@ interface ReplacementEmptyProps {
 }
 
 /** À la place de la liste : chargement, exercices absents du téléphone ou recherche sans résultat. */
-export default function ReplacementEmpty({
+export default function ExercisePickerEmpty({
   isLoading,
   isCatalogEmpty,
   onRetry,
-}: ReplacementEmptyProps) {
+}: ExercisePickerEmptyProps) {
   if (isLoading) {
     return (
       <View style={styles.loading}>

@@ -53,6 +53,7 @@ import SettingsScreen from "./pages/tabs/SettingsScreen";
 import SigninScreen from "./pages/auth/SigninScreen";
 import SignupScreen from "./pages/auth/SignupScreen";
 import SongScreen from "./pages/settings/SongScreen";
+import AddExerciseScreen from "./pages/workoutExecution/AddExerciseScreen";
 import ReplaceExerciseScreen from "./pages/workoutExecution/ReplaceExerciseScreen";
 import StartWorkoutScreen from "./pages/workoutExecution/StartWorkoutScreen";
 import TimerScreen from "./pages/workoutExecution/TimerScreen";
@@ -260,6 +261,7 @@ export default function App() {
                     component={StartWorkoutScreen}
                   />
                   <Stack.Screen name="exercice" component={ExerciceScreen} />
+                  <Stack.Screen name="addExercise" component={AddExerciseScreen} />
                   <Stack.Screen
                     name="replaceExercise"
                     component={ReplaceExerciseScreen}

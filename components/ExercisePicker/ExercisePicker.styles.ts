@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { COLORS, FONTS, SIZES, SPACING, TYPOGRAPHY } from "../../../constants/theme";
+import { COLORS, FONTS, SIZES, SPACING, TYPOGRAPHY } from "../../constants/theme";
 
 export const styles = StyleSheet.create({
   header: {

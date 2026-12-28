@@ -32,6 +32,7 @@ En cas de désaccord : les décisions ci-dessous, puis la capture, puis les règ
 | Exercice commencé | Ne peut plus être remplacé : « 1/3 » à la place des trois points |
 | Bouton lecture | En séance, sur chaque exercice à faire : rond vert plein à côté de « 1/3 » pour un exercice commencé, atténué pour les suivants. Aucun sur un exercice terminé. Remplace « Pas d'icône play » de la fiche `ExerciseRow` |
 | Exercice déjà ajouté | Au choix des exercices, toucher la carte ouvre sa modification. Crayon et corbeille à droite, coche sous le nom. Même crayon au récapitulatif et sur la séance avant de commencer |
+| Ajouter à une séance existante | Même écran que « Remplacer » : recherche, filtre par muscle, liste. Remplace les tuiles de la maquette, gardées pour la création d'une séance |
 | Séance vide | « Commencer » masqué, « Ajouter » reste disponible |
 | Exercice terminé | Reste verrouillé, comme aujourd'hui, même si `design/README.md` dit que toucher la carte lance l'exercice |
 | Réglage du repos au minuteur | −15 et +15 seulement, plus de sélecteur. Le repos se tape au clavier dans les popups |
@@ -294,3 +295,4 @@ La fusion dans `main` et la publication se font seulement à la demande de Thoma
 | 28/12/2026 | 3 | `ExerciseRow` : l'objectif passe sur deux lignes au lieu d'être coupé sur un petit écran |
 | 28/12/2026 | 3 | Séance avant de commencer mise à jour d'après la maquette : crayon, message de séance vide, « Commencer » masqué. `tsc` et exports passent. Essayés dans un navigateur à 390 et 320 px, serveur simulé : modification, annulation, suppression acceptée puis refusée, durée mise à jour, séance vidée puis complétée. **À tester sur iOS et Android** |
 | 28/12/2026 | 3 | Corrigé : si les séries d'un exercice diffèrent, la fiche de modification part de la première, comme la liste, et non de la dernière |
+| 28/12/2026 | 3, 6 | Nouvel écran `AddExerciseScreen`, qui partage `components/ExercisePicker` avec `ReplaceExerciseScreen`. La fiche est préremplie avec la dernière performance. Les écrans de création ne servent plus qu'à créer une séance. `tsc` et exports passent. Essayés dans un navigateur à 390 et 320 px, serveur simulé : recherche, filtre, ajout avant et pendant la séance, avec et sans « Garder dans le programme », échec réseau avant la séance, remplacement. **À tester sur iOS et Android** |

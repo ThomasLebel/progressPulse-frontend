@@ -2,9 +2,9 @@ import { useSelector } from "react-redux";
 import {
   getLastSets,
   getValuesFromSets,
-} from "../../../../components/ExerciseFormModal";
-import { RootState } from "../../../../reducers/store.types";
-import { Exercise } from "../../../../shared/types";
+} from "../../../components/ExerciseFormModal";
+import { RootState } from "../../../reducers/store.types";
+import { Exercise } from "../../../shared/types";
 
 /** Dernière performance enregistrée, pour préremplir la saisie. */
 export function useLastPerformance() {
