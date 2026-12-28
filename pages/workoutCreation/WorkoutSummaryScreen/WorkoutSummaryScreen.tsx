@@ -53,9 +53,10 @@ export default function WorkoutSummaryScreen({ navigation, route }: Props) {
                   detail={formatExerciseGoal(exercise, group === "Cardio")}
                   state={{
                     type: "editable",
-                    onDelete: () => summary.handleDelete(exercise.exercise),
+                    hasEditIcon: true,
+                    onDelete: () => summary.edition.remove(exercise.exercise),
                   }}
-                  onPress={() => summary.openExercise(exercise)}
+                  onPress={() => summary.edition.open(exercise)}
                 />
               ))}
             </View>
@@ -64,11 +65,11 @@ export default function WorkoutSummaryScreen({ navigation, route }: Props) {
       </CreationLayout>
 
       <ExerciseGoalSheet
-        form={summary.form}
+        form={summary.edition.form}
         text="Modifie ton objectif."
         submitLabel="Enregistrer"
-        onClose={summary.form.close}
-        onSubmit={summary.updateExercise}
+        onClose={summary.edition.form.close}
+        onSubmit={summary.edition.submit}
       />
       <SessionNameSheet
         isOpen={summary.isNameSheetOpen}

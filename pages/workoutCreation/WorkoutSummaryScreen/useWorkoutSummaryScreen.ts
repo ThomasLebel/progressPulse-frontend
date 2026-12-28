@@ -2,18 +2,14 @@ import { RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useExerciseForm } from "../../../components/ExerciseFormModal";
-import { getValuesFromGoal } from "../../../components/ExerciseGoalSheet";
 import { RootStackParamList } from "../../../models/navigation";
 import { RootState } from "../../../reducers/store.types";
 import {
   addWorkoutName,
-  removeExercise,
   resetWorkoutCreation,
-  updateCustomSets,
 } from "../../../reducers/workoutCreation";
-import { WorkoutExerciseCreation } from "../../../reducers/workoutCreation/workoutCreation.types";
 import { addWorkout } from "../../../reducers/workouts";
+import { useCreatedExerciseEdition } from "../hooks/useCreatedExerciseEdition";
 import { saveWorkout, SaveWorkoutResponse } from "./workoutSummaryScreen.api";
 import {
   buildWorkoutPayload,
@@ -35,7 +31,7 @@ export function useWorkoutSummaryScreen(
 ) {
   const { backTo, name } = route.params || {};
 
-  const form = useExerciseForm();
+  const edition = useCreatedExerciseEdition();
   const [isNameSheetOpen, setIsNameSheetOpen] = useState(false);
   const [workoutName, setWorkoutName] = useState("");
   const [isNameMissing, setIsNameMissing] = useState(false);
@@ -62,38 +58,6 @@ export function useWorkoutSummaryScreen(
 
   const handleChooseExercises = () => {
     navigation.navigate("muscleGroup", undefined, { pop: true });
-  };
-
-  const openExercise = ({
-    exercise,
-    exerciseName,
-    muscleGroup,
-    rest,
-    customSets,
-  }: WorkoutExerciseCreation) => {
-    // La première série sert d'objectif, comme dans la liste.
-    const goal = { rest, customSets: customSets.map(() => customSets[0]) };
-    form.open(
-      { _id: exercise, name: exerciseName, muscleGroupe: muscleGroup },
-      getValuesFromGoal(goal, muscleGroup === "Cardio"),
-    );
-  };
-
-  const handleDelete = (exerciseID: string) => {
-    dispatch(removeExercise(exerciseID));
-  };
-
-  const updateExercise = () => {
-    const updated = form.submit();
-    if (!updated) return;
-    dispatch(
-      updateCustomSets({
-        exerciseID: updated.exercise,
-        newSets: updated.customSets,
-        rest: updated.rest,
-      }),
-    );
-    form.close();
   };
 
   const clearErrors = () => {
@@ -164,14 +128,11 @@ export function useWorkoutSummaryScreen(
   };
 
   return {
-    form,
+    edition,
     groupedExercises,
     isEmpty: workout.exercises.length === 0,
     handleBack,
     handleChooseExercises,
-    openExercise,
-    handleDelete,
-    updateExercise,
     isNameSheetOpen,
     openNameSheet: () => setIsNameSheetOpen(true),
     closeNameSheet,

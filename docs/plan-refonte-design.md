@@ -30,6 +30,8 @@ En cas de désaccord : les décisions ci-dessous, puis la capture, puis les règ
 | Logos | Les 22 logos actuels, avec leurs noms actuels dans `workout.image`. Grille de six colonnes (`RecapLogos`) |
 | Erreurs | Tokens `danger`, `danger-soft`, `danger-border` (`MainErreur`, `InscriptionErreur`) |
 | Exercice commencé | Ne peut plus être remplacé : « 1/3 » à la place des trois points |
+| Bouton lecture | En séance, sur chaque exercice à faire : rond vert plein à côté de « 1/3 » pour un exercice commencé, atténué pour les suivants. Aucun sur un exercice terminé. Remplace « Pas d'icône play » de la fiche `ExerciseRow` |
+| Exercice déjà ajouté | Au choix des exercices, toucher la carte ouvre sa modification. Crayon et corbeille à droite, coche sous le nom. Même crayon au récapitulatif, mais pas sur la séance avant de commencer |
 | Exercice terminé | Reste verrouillé, comme aujourd'hui, même si `design/README.md` dit que toucher la carte lance l'exercice |
 | Réglage du repos au minuteur | −15 et +15 seulement, plus de sélecteur. Le repos se tape au clavier dans les popups |
 | Pas de charge par défaut | 2,5 kg au lieu de 1,25. Un pas déjà choisi par l'utilisateur est gardé |
@@ -286,3 +288,6 @@ La fusion dans `main` et la publication se font seulement à la demande de Thoma
 | 28/12/2026 | 4 | Non corrigé : si le repos finit pendant qu'on est sur un autre écran de l'app, rien ne sonne. Pendant le repos, l'écran de l'exercice affiche déjà « Valider la série 3 », qui rouvre le repos de la série 2 |
 | 28/12/2026 | 9 | Dépendances devenues inutiles : `react-native-countdown-circle-timer` et `react-native-timer-picker` |
 | 28/12/2026 | 4 | Superposition des onglets sur le web, notée en phase 2 : corrigée dans `App.tsx`. Rien ne change sur téléphone |
+| 28/12/2026 | 3, 6 | Maquette mise à jour par Thomas, après la version 3 de `design/` : bouton lecture en séance, crayon et corbeille au choix des exercices et au récapitulatif. Variantes ajoutées dans `ExerciseRow`. `tsc` et exports passent. Essayés dans un navigateur à 390 et 320 px : ajout, modification, annulation, suppression, cardio, groupe vide, état vide, plus les parcours du minuteur. **À tester sur iOS et Android** |
+| 28/12/2026 | 6 | Écart noté plus haut réglé : toucher un exercice déjà choisi le modifie au lieu de le retirer. En ajoutant à une séance existante, un exercice déjà présent reste grisé, donc la consigne y reste « Touche un exercice pour l'ajouter. » |
+| 28/12/2026 | 3 | `ExerciseRow` : l'objectif passe sur deux lignes au lieu d'être coupé sur un petit écran |

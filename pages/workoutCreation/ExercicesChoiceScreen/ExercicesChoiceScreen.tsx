@@ -9,7 +9,7 @@ import ExerciseRow from "../../../components/ExerciseRow";
 import Loader from "../../../components/Loader";
 import { RootStackParamList } from "../../../models/navigation";
 import { RootState } from "../../../reducers/store.types";
-import { addExercise, removeExercise } from "../../../reducers/workoutCreation";
+import { addExercise } from "../../../reducers/workoutCreation";
 import { useSession } from "../../../services/currentSession";
 import {
   addExerciseToProgram,
@@ -17,6 +17,7 @@ import {
 } from "../../../services/workoutProgram";
 import { Exercise } from "../../../shared/types";
 import CreationLayout from "../CreationLayout";
+import { useCreatedExerciseEdition } from "../hooks/useCreatedExerciseEdition";
 import { getFinishButtonLabel } from "../workoutCreation.service";
 import { formatAddedExercise } from "./exercicesChoice.service";
 import { styles } from "./ExercicesChoiceScreen.styles";
@@ -30,6 +31,7 @@ export default function ExercicesChoicesScreen({ navigation, route }: Props) {
 
   const catalog = useMuscleExercises(name);
   const form = useExerciseForm();
+  const edition = useCreatedExerciseEdition();
   const session = useSession(workoutID);
   const programSave = useProgramSave();
   const createdExercises = useSelector(
@@ -119,8 +121,8 @@ export default function ExercicesChoicesScreen({ navigation, route }: Props) {
             key={exercise._id}
             {...row}
             detail={formatAddedExercise(created)}
-            state={{ type: "chosen" }}
-            onPress={() => dispatch(removeExercise(exercise._id))}
+            state={{ type: "chosen", onDelete: () => edition.remove(exercise._id) }}
+            onPress={() => edition.open(created)}
           />
         );
       }
@@ -141,7 +143,11 @@ export default function ExercicesChoicesScreen({ navigation, route }: Props) {
     <>
       <CreationLayout
         title={name}
-        subtitle="Touche un exercice pour l’ajouter."
+        subtitle={
+          isWorkoutAlreadyCreated
+            ? "Touche un exercice pour l’ajouter."
+            : "Touche un exercice pour l’ajouter ou le modifier."
+        }
         onBack={handleBack}
         action={{
           label: getFinishButtonLabel(!!isWorkoutAlreadyCreated),
@@ -181,6 +187,13 @@ export default function ExercicesChoicesScreen({ navigation, route }: Props) {
         permanentLabel={session.isInProgress ? "Garder dans le programme" : undefined}
         onClose={closeSheet}
         onSubmit={submitExercise}
+      />
+      <ExerciseGoalSheet
+        form={edition.form}
+        text="Modifie ton objectif."
+        submitLabel="Enregistrer"
+        onClose={edition.form.close}
+        onSubmit={edition.submit}
       />
     </>
   );

@@ -12,10 +12,10 @@ export type ExerciseRowState =
   | { type: "started"; doneSets: number; totalSets: number }
   | { type: "completed" }
   // Avant de commencer
-  | { type: "editable"; onDelete: () => void }
+  | { type: "editable"; onDelete: () => void; hasEditIcon?: boolean }
   // Dans une liste de choix
   | { type: "available"; icon: "plus" | "chevronDroite" }
-  | { type: "chosen" }
+  | { type: "chosen"; onDelete: () => void }
   | { type: "unavailable" };
 
 interface ExerciseRowProps {
@@ -41,7 +41,7 @@ export default function ExerciseRow({ exerciseID, name, detail, state, onPress }
     >
       <TouchableOpacity
         activeOpacity={0.7}
-        style={styles.main}
+        style={[styles.main, hasAction(state) && styles.mainWithAction]}
         onPress={onPress}
         disabled={!onPress}
         accessibilityRole={onPress ? "button" : undefined}
@@ -53,9 +53,12 @@ export default function ExerciseRow({ exerciseID, name, detail, state, onPress }
           <Text style={styles.name} numberOfLines={2}>
             {name}
           </Text>
-          <Text style={styles.detail} numberOfLines={1}>
-            {detail}
-          </Text>
+          <View style={styles.detailLine}>
+            {state.type === "chosen" && <Icon name="valider" size={11} color={COLORS.accent} />}
+            <Text style={styles.detail} numberOfLines={2}>
+              {detail}
+            </Text>
+          </View>
         </View>
         {renderIndicator(state)}
       </TouchableOpacity>
@@ -64,7 +67,7 @@ export default function ExerciseRow({ exerciseID, name, detail, state, onPress }
           <Icon name="options" size={15} color={COLORS.textMuted} />
         </SideButton>
       )}
-      {state.type === "editable" && (
+      {(state.type === "editable" || state.type === "chosen") && (
         <SideButton label={`Supprimer ${name}`} onPress={state.onDelete}>
           <Icon name="supprimer" size={18} color={COLORS.textMuted} />
         </SideButton>
@@ -73,25 +76,44 @@ export default function ExerciseRow({ exerciseID, name, detail, state, onPress }
   );
 }
 
+/** Bouton lecture ou crayon : ils montrent ce que fait la carte, qui reste le seul bouton. */
+function hasAction(state: ExerciseRowState): boolean {
+  return (
+    state.type === "todo" ||
+    state.type === "started" ||
+    state.type === "chosen" ||
+    (state.type === "editable" && !!state.hasEditIcon)
+  );
+}
+
 function getStateLabel(state: ExerciseRowState): string | undefined {
   if (state.type === "completed") return "Terminé";
-  if (state.type === "chosen") return "Ajouté";
+  if (state.type === "todo") return "Démarrer";
+  if (state.type === "chosen" || state.type === "editable") return "Modifier";
   if (state.type === "started") {
     const plural = state.doneSets > 1 ? "séries faites" : "série faite";
-    return `En cours, ${state.doneSets} ${plural} sur ${state.totalSets}`;
+    return `En cours, ${state.doneSets} ${plural} sur ${state.totalSets}. Reprendre`;
   }
 }
 
 function renderIndicator(state: ExerciseRowState): ReactNode {
   switch (state.type) {
+    case "todo":
+      return <PlayBadge />;
     case "started":
       return (
-        <Text style={styles.progress}>
-          {state.doneSets}/{state.totalSets}
-        </Text>
+        <View style={styles.started}>
+          <PlayBadge isCurrent />
+          <Text style={styles.progress}>
+            {state.doneSets}/{state.totalSets}
+          </Text>
+        </View>
       );
-    case "completed":
+    case "editable":
+      return state.hasEditIcon ? <EditIcon /> : null;
     case "chosen":
+      return <EditIcon />;
+    case "completed":
       return (
         <View style={styles.indicator}>
           <Icon name="valider" size={14} color={COLORS.accent} />
@@ -113,9 +135,24 @@ function renderIndicator(state: ExerciseRowState): ReactNode {
           />
         </View>
       );
-    default:
-      return null;
   }
+}
+
+/** Rond vert : plein pour l'exercice en cours, atténué pour les suivants. */
+function PlayBadge({ isCurrent = false }: { isCurrent?: boolean }) {
+  return (
+    <View style={[styles.play, isCurrent && styles.playCurrent]}>
+      <Icon name="lecture" size={14} color={isCurrent ? COLORS.onAccent : COLORS.accent} />
+    </View>
+  );
+}
+
+function EditIcon() {
+  return (
+    <View style={styles.indicator}>
+      <Icon name="modifier" size={18} color={COLORS.accent} />
+    </View>
+  );
 }
 
 interface SideButtonProps {
