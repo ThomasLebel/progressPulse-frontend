@@ -1,206 +1,149 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import {
-  Image,
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  Text,
-  TextInput,
-  TouchableWithoutFeedback,
-  View,
-} from "react-native";
-import FontAwesome from "react-native-vector-icons/FontAwesome";
-import Button from "../../../components/LegacyButton";
-import Loader from "../../../components/Loader";
-import { COLORS } from "../../../constants/theme";
+import { Text, View } from "react-native";
+import ActionBar from "../../../components/ActionBar";
+import AlertMessage from "../../../components/AlertMessage";
+import BottomBarLayout, { useBottomBarSpace } from "../../../components/BottomBarLayout";
+import Button from "../../../components/Button";
+import IconBadge from "../../../components/IconBadge";
+import TextField from "../../../components/TextField";
 import { RootStackParamList } from "../../../models/navigation";
+import { AuthContent, LoadingOverlay } from "../components";
 import { styles } from "./PasswordForgottenScreen.styles";
 import { usePasswordForgottenScreen } from "./usePasswordForgottenScreen";
 
 type Props = NativeStackScreenProps<RootStackParamList, "passwordForgotten">;
 
+const DESCRIPTIONS = {
+  email: "Un code va t’être envoyé par mail.",
+  code: "Saisis le code reçu dans tes mails.",
+  password: "Choisis ton nouveau mot de passe.",
+};
+
 export default function PasswordForgottenScreen({ navigation }: Props) {
   const {
-    email,
-    setEmail,
-    code,
-    setCode,
-    password,
-    setPassword,
-    confirmPassword,
-    setConfirmPassword,
-    wrongEmail,
-    emptyFields,
-    signupError,
-    validEmail,
+    step,
+    values,
+    setValue,
+    fieldErrors,
+    requestError,
     isLoading,
-    codeMail,
-    newPassword,
-    errorToken,
-    noMatchPassword,
-    isDoneVisible,
     handleEmail,
     handleCode,
     handlePassword,
+    handleBack,
     handleGoToSignin,
-    isKeyboardVisible,
   } = usePasswordForgottenScreen(navigation);
+  const bottomBarSpace = useBottomBarSpace();
+
+  if (step === "done") {
+    return (
+      <AuthContent
+        illustrationSize="medium"
+        footer={
+          <Button
+            variant="primary"
+            size="sheet"
+            icon="chevronDroite"
+            label="Retourner à la connexion"
+            onPress={handleGoToSignin}
+          />
+        }
+      >
+        <View style={styles.done} accessibilityLiveRegion="polite">
+          <IconBadge icon="valider" />
+          <Text style={[styles.title, styles.centered]} accessibilityRole="header">
+            Mot de passe modifié
+          </Text>
+          <Text style={[styles.description, styles.centered]}>
+            Tu peux te reconnecter avec le nouveau.
+          </Text>
+        </View>
+      </AuthContent>
+    );
+  }
+
+  const actions = {
+    email: { label: "Envoyer le code", icon: "chevronDroite", onPress: handleEmail },
+    code: { label: "Valider le code", icon: "valider", onPress: handleCode },
+    password: { label: "Enregistrer", icon: "valider", onPress: handlePassword },
+  } as const;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <View style={styles.innerContainer}>
-          <Pressable
-            style={styles.backButton}
-            onPress={handleGoToSignin}
-            accessibilityLabel="Redirection vers la page pour se connecter"
-          >
-            <FontAwesome name="chevron-left" size={20} color={COLORS.primary} />
-          </Pressable>
-          {!isKeyboardVisible && (
-            <View style={styles.imageContainer}>
-              <Image
-                source={require("../../../assets/illustrations/imageSigninSignup.webp")}
-                style={styles.image}
-              />
-            </View>
-          )}
+    <View style={styles.container}>
+      <BottomBarLayout
+        renderBar={(blurTarget) => (
+          <ActionBar blurTarget={blurTarget} onBack={handleBack} action={actions[step]} />
+        )}
+      >
+        <AuthContent
+          illustrationSize="medium"
+          bottomSpace={bottomBarSpace}
+          footer={!!requestError && <AlertMessage message={requestError} />}
+        >
+          <View style={styles.header}>
+            <Text style={styles.title} accessibilityRole="header">
+              Réinitialise ton mot de passe
+            </Text>
+            <Text style={styles.description}>{DESCRIPTIONS[step]}</Text>
+          </View>
 
-          <Text style={styles.mainTitle}>Réinitialise ton mot de passe</Text>
-
-          {validEmail && (
-            <View style={styles.modifyPassword}>
-              <TextInput
-                style={styles.input}
-                placeholder="Email"
-                onChangeText={(value) => setEmail(value)}
-                value={email}
+          <View style={styles.fields}>
+            {step === "email" && (
+              <TextField
+                label="Email"
+                placeholder="alex@exemple.fr"
+                value={values.email}
+                onChangeText={(value) => setValue("email", value)}
+                error={fieldErrors.email}
+                keyboardType="email-address"
                 autoCapitalize="none"
-                accessibilityLabel="Entrez votre email"
+                autoCorrect={false}
+                autoComplete="email"
+                onSubmitEditing={handleEmail}
               />
-              {emptyFields && (
-                <Text style={styles.error}>
-                  Veuillez remplir tous les champs
-                </Text>
-              )}
-              {wrongEmail && (
-                <Text style={styles.error}>
-                  Veuillez saisir un email au bon format
-                </Text>
-              )}
-              {signupError && <Text style={styles.error}>{signupError}</Text>}
-              <View style={styles.btnContainer}>
-                <Button
-                  textButton="Envoyer le code"
-                  textColor="black"
-                  width="240"
-                  height="40"
-                  background={COLORS.primary}
-                  onPress={handleEmail}
-                  accessibilityLabel="Envoyer le code sur votre boîte mail"
-                  accessibilityHint="Vous allez recevoir un email avec un code pour changer votre mot de passe"
-                />
-              </View>
-            </View>
-          )}
-
-          {codeMail && (
-            <View style={styles.modifyPassword}>
-              <TextInput
-                style={styles.input}
-                placeholder="Code reçu dans tes mails"
-                onChangeText={(value) => setCode(value)}
-                value={code}
+            )}
+            {step === "code" && (
+              <TextField
+                label="Code"
+                placeholder="Code reçu par mail"
+                value={values.code}
+                onChangeText={(value) => setValue("code", value)}
+                error={fieldErrors.code}
                 autoCapitalize="none"
-                accessibilityLabel="Entrez le code que vous avez reçu dans votre boîte mail"
+                autoCorrect={false}
+                autoComplete="one-time-code"
+                onSubmitEditing={handleCode}
               />
-              {errorToken && <Text style={styles.error}>Token invalide</Text>}
-              <View style={styles.btnContainer}>
-                <Button
-                  textButton="Valider le code"
-                  textColor="black"
-                  width="240"
-                  height="40"
-                  background={COLORS.primary}
-                  onPress={handleCode}
-                  accessibilityLabel="Valider le code reçu"
-                  accessibilityHint="Vous allez pouvoir changer votre mot de passe après avoir écrit le code reçu dans vos mails"
+            )}
+            {step === "password" && (
+              <>
+                <TextField
+                  label="Nouveau mot de passe"
+                  placeholder="Nouveau mot de passe"
+                  value={values.password}
+                  onChangeText={(value) => setValue("password", value)}
+                  error={fieldErrors.password}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoComplete="new-password"
                 />
-              </View>
-            </View>
-          )}
-
-          {newPassword && (
-            <View style={styles.modifyPassword}>
-              <TextInput
-                style={styles.input}
-                secureTextEntry={true}
-                placeholder="Nouveau mot de passe"
-                onChangeText={(value) => setPassword(value)}
-                value={password}
-                autoCapitalize="none"
-                accessibilityLabel="Entrez votre nouveau mot de passe"
-              />
-              <TextInput
-                style={styles.input}
-                secureTextEntry={true}
-                placeholder="Confirmer le mot de passe"
-                onChangeText={(value) => setConfirmPassword(value)}
-                value={confirmPassword}
-                autoCapitalize="none"
-                accessibilityLabel="Confirmer votre mot de passe"
-              />
-              {noMatchPassword && (
-                <Text style={styles.error}>
-                  Les mots de passe ne correspondent pas
-                </Text>
-              )}
-              <View style={styles.btnContainer}>
-                <Button
-                  textButton="Valider le mot de passe"
-                  textColor="black"
-                  width="240"
-                  height="50"
-                  background={COLORS.primary}
-                  onPress={handlePassword}
-                  accessibilityLabel="Valider le mot de passe"
-                  accessibilityHint="Vous avez changer de mot de passe"
+                <TextField
+                  label="Confirmation"
+                  placeholder="Le même mot de passe"
+                  value={values.confirmPassword}
+                  onChangeText={(value) => setValue("confirmPassword", value)}
+                  error={fieldErrors.confirmPassword}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoComplete="new-password"
+                  onSubmitEditing={handlePassword}
                 />
-              </View>
-            </View>
-          )}
-
-          {isDoneVisible && (
-            <View style={styles.modifyPassword}>
-              <Text style={styles.done}>
-                Le mot de passe a bien été modifié 🎉
-              </Text>
-              <View style={styles.btnContainer}>
-                <Button
-                  textButton="Retourner à la connexion"
-                  textColor="black"
-                  width="240"
-                  height="50"
-                  background={COLORS.primary}
-                  onPress={handleGoToSignin}
-                  accessibilityLabel="Retourner à la connexion"
-                  accessibilityHint="Après avoir changer de mot de passe vous aller pouvoir vous connecter"
-                />
-              </View>
-            </View>
-          )}
-
-          {isLoading && (
-            <View style={styles.backgroundLoading}>
-              <Loader />
-            </View>
-          )}
-        </View>
-      </TouchableWithoutFeedback>
-    </KeyboardAvoidingView>
+              </>
+            )}
+          </View>
+        </AuthContent>
+      </BottomBarLayout>
+      {isLoading && <LoadingOverlay />}
+    </View>
   );
 }

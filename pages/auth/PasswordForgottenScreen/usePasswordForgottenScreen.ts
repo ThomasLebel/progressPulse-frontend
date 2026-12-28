@@ -1,133 +1,108 @@
-import { useEffect, useState } from 'react';
-import { Keyboard, Platform } from 'react-native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../../models/navigation';
+import { useState } from "react";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../../models/navigation";
+import {
+  FieldErrors,
+  getEmailError,
+  hasErrors,
+  NETWORK_ERROR,
+  UNKNOWN_ERROR,
+  withTimeout,
+} from "../auth.service";
 import {
   sendForgotPasswordEmail,
   verifyResetToken,
   changeForgottenPassword,
-} from './passwordForgotten.api';
-import { isEmailValid } from './passwordForgotten.service';
+} from "./passwordForgotten.api";
 
 type PasswordForgottenNavigation = NativeStackNavigationProp<
   RootStackParamList,
-  'passwordForgotten'
+  "passwordForgotten"
 >;
+type Step = "email" | "code" | "password" | "done";
+type FieldName = "email" | "code" | "password" | "confirmPassword";
 
-export function usePasswordForgottenScreen(
-  navigation: PasswordForgottenNavigation,
-) {
-  const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [wrongEmail, setWrongEmail] = useState(false);
-  const [emptyFields, setEmptyFields] = useState(false);
-  const [signupError, setSignupError] = useState<string | null>(null);
-  const [validEmail, setValidEmail] = useState(true);
+export function usePasswordForgottenScreen(navigation: PasswordForgottenNavigation) {
+  const [step, setStep] = useState<Step>("email");
+  const [values, setValues] = useState({ email: "", code: "", password: "", confirmPassword: "" });
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors<FieldName>>({});
+  const [requestError, setRequestError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [codeMail, setCodeMail] = useState(false);
-  const [newPassword, setNewPassword] = useState(false);
-  const [errorToken, setErrorToken] = useState(false);
-  const [noMatchPassword, setNoMatchPassword] = useState(false);
-  const [isDoneVisible, setIsDoneVisible] = useState(false);
-  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
-  useEffect(() => {
-    const showEvent =
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent =
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const showSub = Keyboard.addListener(showEvent, () =>
-      setIsKeyboardVisible(true),
-    );
-    const hideSub = Keyboard.addListener(hideEvent, () =>
-      setIsKeyboardVisible(false),
-    );
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, []);
+  const setValue = (name: FieldName, value: string) => {
+    setValues((current) => ({ ...current, [name]: value }));
+    setFieldErrors((current) => ({ ...current, [name]: undefined }));
+    setRequestError("");
+  };
 
-  const handleEmail = async () => {
-    if (!email) {
-      setWrongEmail(false);
-      setEmptyFields(true);
-      return;
-    }
-    setEmptyFields(false);
-    if (!isEmailValid(email)) {
-      setWrongEmail(true);
-      return;
-    }
-    setWrongEmail(false);
+  const goToStep = (nextStep: Step) => {
+    setFieldErrors({});
+    setRequestError("");
+    setStep(nextStep);
+  };
+
+  /** Vérifie les champs, puis envoie la requête si tout est bon. */
+  const submit = async (errors: FieldErrors<FieldName>, request: () => Promise<void>) => {
+    if (isLoading) return;
+    setFieldErrors(errors);
+    setRequestError("");
+    if (hasErrors(errors)) return;
+
     setIsLoading(true);
-
-    const data = await sendForgotPasswordEmail(email);
-    if (!data.result) {
-      setSignupError(data.error ?? null);
-      setIsLoading(false);
-      return;
-    }
-    setValidEmail(false);
-    setCodeMail(true);
+    await request().catch(() => setRequestError(NETWORK_ERROR));
     setIsLoading(false);
   };
 
-  const handleCode = async () => {
-    setIsLoading(true);
-    const data = await verifyResetToken(email, code);
-    if (data.result) {
-      setErrorToken(false);
-      setCodeMail(false);
-      setNewPassword(true);
-    } else {
-      setErrorToken(true);
-    }
-    setIsLoading(false);
-  };
+  const handleEmail = () =>
+    submit({ email: getEmailError(values.email) }, async () => {
+      const data = await withTimeout(sendForgotPasswordEmail(values.email));
+      if (data.result) goToStep("code");
+      else setRequestError(data.error || UNKNOWN_ERROR);
+    });
 
-  const handlePassword = async () => {
-    if (password !== confirmPassword) {
-      setNoMatchPassword(true);
-      return;
-    }
-    setNoMatchPassword(false);
-    setIsLoading(true);
-    await changeForgottenPassword(email, code, password);
-    setNewPassword(false);
-    setIsDoneVisible(true);
-    setIsLoading(false);
+  const handleCode = () =>
+    submit({ code: values.code ? undefined : "Saisis le code reçu par mail." }, async () => {
+      const data = await withTimeout(verifyResetToken(values.email, values.code));
+      if (data.result) goToStep("password");
+      else setFieldErrors({ code: "Ce code n’est pas valide." });
+    });
+
+  const handlePassword = () => {
+    const { email, code, password, confirmPassword } = values;
+    const errors: FieldErrors<FieldName> = !password
+      ? { password: "Choisis un mot de passe." }
+      : password !== confirmPassword
+        ? { confirmPassword: "Les mots de passe ne correspondent pas." }
+        : {};
+
+    return submit(errors, async () => {
+      const data = await withTimeout(changeForgottenPassword(email, code, password));
+      if (data.result) goToStep("done");
+      else setRequestError(UNKNOWN_ERROR);
+    });
   };
 
   const handleGoToSignin = () => {
-    navigation.navigate('Signin', undefined, { pop: true });
+    navigation.navigate("Signin", undefined, { pop: true });
+  };
+
+  const handleBack = () => {
+    if (step === "code") goToStep("email");
+    else if (step === "password") goToStep("code");
+    else handleGoToSignin();
   };
 
   return {
-    email,
-    setEmail,
-    code,
-    setCode,
-    password,
-    setPassword,
-    confirmPassword,
-    setConfirmPassword,
-    wrongEmail,
-    emptyFields,
-    signupError,
-    validEmail,
+    step,
+    values,
+    setValue,
+    fieldErrors,
+    requestError,
     isLoading,
-    codeMail,
-    newPassword,
-    errorToken,
-    noMatchPassword,
-    isDoneVisible,
     handleEmail,
     handleCode,
     handlePassword,
+    handleBack,
     handleGoToSignin,
-    isKeyboardVisible,
   };
 }

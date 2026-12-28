@@ -1,85 +1,89 @@
-import { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootState } from '../../../reducers/store.types';
-import { login } from '../../../reducers/user';
-import { addAllUserWorkouts } from '../../../reducers/workouts';
-import { addAllWorkoutsHistory } from '../../../reducers/workoutsHistory';
-import { RootStackParamList } from '../../../models/navigation';
-import { signinUser, fetchUserWorkouts, fetchUserHistory } from './signin.api';
-import { isEmailValid } from './signin.service';
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootState } from "../../../reducers/store.types";
+import { login } from "../../../reducers/user";
+import { addAllUserWorkouts } from "../../../reducers/workouts";
+import { addAllWorkoutsHistory } from "../../../reducers/workoutsHistory";
+import { RootStackParamList } from "../../../models/navigation";
+import {
+  FieldErrors,
+  getEmailError,
+  hasErrors,
+  NETWORK_ERROR,
+  withTimeout,
+} from "../auth.service";
+import { signinUser, fetchUserWorkouts, fetchUserHistory } from "./signin.api";
 
-type SigninNavigation = NativeStackNavigationProp<RootStackParamList, 'Signin'>;
+type SigninNavigation = NativeStackNavigationProp<RootStackParamList, "Signin">;
+type FieldName = "email" | "password";
 
 export function useSigninScreen(navigation: SigninNavigation) {
   const dispatch = useDispatch();
   const user = useSelector((state: RootState) => state.user.value);
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [wrongEmail, setWrongEmail] = useState(false);
-  const [emptyFields, setEmptyFields] = useState(false);
-  const [signupError, setSignupError] = useState<string | null>(null);
+  const [values, setValues] = useState({ email: "", password: "" });
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors<FieldName>>({});
+  const [signinError, setSigninError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (user.token) {
-      navigation.navigate('TabNavigator', { screen: 'Home' });
+      navigation.navigate("TabNavigator", { screen: "Home" });
     }
   }, []);
 
+  const setValue = (name: FieldName, value: string) => {
+    setValues((current) => ({ ...current, [name]: value }));
+    setFieldErrors((current) => ({ ...current, [name]: undefined }));
+    setSigninError("");
+  };
+
+  const signin = async () => {
+    const { result, userInfos } = await withTimeout(signinUser(values.email, values.password));
+    if (!result || !userInfos) {
+      setSigninError("Email ou mot de passe incorrect.");
+      return;
+    }
+
+    // Tout est chargé avant de connecter : une coupure ne laisse pas un compte sans ses séances.
+    const { userWorkouts } = await withTimeout(fetchUserWorkouts(userInfos.token));
+    const { histories } = await withTimeout(fetchUserHistory(userInfos.token));
+
+    dispatch(login(userInfos));
+    if (userWorkouts) dispatch(addAllUserWorkouts(userWorkouts));
+    dispatch(addAllWorkoutsHistory(histories ?? []));
+    navigation.navigate("TabNavigator", { screen: "Home" });
+  };
+
   const handleSignin = async () => {
-    if (!email || !password) {
-      setWrongEmail(false);
-      setEmptyFields(true);
-      return;
-    }
-    setEmptyFields(false);
-    if (!isEmailValid(email)) {
-      setWrongEmail(true);
-      return;
-    }
-    setWrongEmail(false);
+    if (isLoading) return;
+    const errors: FieldErrors<FieldName> = {
+      email: getEmailError(values.email),
+      password: values.password ? undefined : "Saisis ton mot de passe.",
+    };
+    setFieldErrors(errors);
+    setSigninError("");
+    if (hasErrors(errors)) return;
+
     setIsLoading(true);
-
-    const signinData = await signinUser(email, password);
-    if (!signinData.result) {
-      setSignupError(signinData.error ?? null);
-      setIsLoading(false);
-      return;
-    }
-
-    const userToken = signinData.userInfos!.token;
-    dispatch(login(signinData.userInfos!));
-
-    const workoutsData = await fetchUserWorkouts(userToken);
-    if (workoutsData.userWorkouts) {
-      dispatch(addAllUserWorkouts(workoutsData.userWorkouts));
-    }
-
-    const historiesData = await fetchUserHistory(userToken);
-    dispatch(addAllWorkoutsHistory(historiesData.histories ?? []));
-
-    navigation.navigate('TabNavigator', { screen: 'Home' });
+    await signin().catch(() => setSigninError(NETWORK_ERROR));
     setIsLoading(false);
   };
 
   const handleGoToPasswordForgotten = () => {
-    navigation.navigate('passwordForgotten');
+    navigation.navigate("passwordForgotten");
   };
 
   const handleGoToSignup = () => {
-    navigation.navigate('Signup');
+    navigation.navigate("Signup");
   };
 
   return {
-    email,
-    setEmail,
-    password,
-    setPassword,
-    wrongEmail,
-    emptyFields,
-    signupError,
+    values,
+    setValue,
+    fieldErrors,
+    signinError,
     isLoading,
     handleSignin,
     handleGoToPasswordForgotten,
