@@ -1,63 +1,70 @@
-import { useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { login } from '../../../reducers/user';
-import { RootStackParamList } from '../../../models/navigation';
-import { signupUser } from './signup.api';
-import { isEmailValid } from './signup.service';
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { login } from "../../../reducers/user";
+import { RootStackParamList } from "../../../models/navigation";
+import {
+  FieldErrors,
+  getEmailError,
+  hasErrors,
+  NETWORK_ERROR,
+  UNKNOWN_ERROR,
+  withTimeout,
+} from "../auth.service";
+import { signupUser } from "./signup.api";
 
-type SignupNavigation = NativeStackNavigationProp<RootStackParamList, 'Signup'>;
+type SignupNavigation = NativeStackNavigationProp<RootStackParamList, "Signup">;
+type FieldName = "username" | "email" | "password";
 
 export function useSignupScreen(navigation: SignupNavigation) {
   const dispatch = useDispatch();
 
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [wrongEmail, setWrongEmail] = useState(false);
-  const [emptyFields, setEmptyFields] = useState(false);
-  const [signupError, setSignupError] = useState<string | null>(null);
+  const [values, setValues] = useState({ username: "", email: "", password: "" });
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors<FieldName>>({});
+  const [signupError, setSignupError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  const setValue = (name: FieldName, value: string) => {
+    setValues((current) => ({ ...current, [name]: value }));
+    setFieldErrors((current) => ({ ...current, [name]: undefined }));
+    setSignupError("");
+  };
+
+  const signup = async () => {
+    const { username, email, password } = values;
+    const data = await withTimeout(signupUser(username, email, password));
+    if (!data.result || !data.userInfos) {
+      setSignupError(data.error || UNKNOWN_ERROR);
+      return;
+    }
+    dispatch(login(data.userInfos));
+    navigation.navigate("TabNavigator", { screen: "Home" });
+  };
+
   const handleSignup = async () => {
-    if (!email || !username || !password) {
-      setWrongEmail(false);
-      setEmptyFields(true);
-      return;
-    }
-    setEmptyFields(false);
-    if (!isEmailValid(email)) {
-      setWrongEmail(true);
-      return;
-    }
-    setWrongEmail(false);
+    if (isLoading) return;
+    const errors: FieldErrors<FieldName> = {
+      username: values.username ? undefined : "Choisis un nom d’utilisateur.",
+      email: getEmailError(values.email),
+      password: values.password ? undefined : "Choisis un mot de passe.",
+    };
+    setFieldErrors(errors);
+    setSignupError("");
+    if (hasErrors(errors)) return;
+
     setIsLoading(true);
-
-    const data = await signupUser(username, email, password);
-    if (!data.result) {
-      setSignupError(data.error ?? null);
-      setIsLoading(false);
-      return;
-    }
-
-    dispatch(login(data.userInfos!));
-    navigation.navigate('TabNavigator', { screen: 'Home' });
+    await signup().catch(() => setSignupError(NETWORK_ERROR));
     setIsLoading(false);
   };
 
   const handleGoToSignin = () => {
-    navigation.navigate('Signin', undefined, { pop: true });
+    navigation.navigate("Signin", undefined, { pop: true });
   };
 
   return {
-    username,
-    setUsername,
-    email,
-    setEmail,
-    password,
-    setPassword,
-    wrongEmail,
-    emptyFields,
+    values,
+    setValue,
+    fieldErrors,
     signupError,
     isLoading,
     handleSignup,

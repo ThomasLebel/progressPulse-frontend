@@ -1,83 +1,75 @@
 import { StyleSheet } from "react-native";
-import { COLORS } from "../../../constants/theme";
+import {
+  COLORS,
+  RADIUS,
+  SIZES,
+  SPACING,
+  TABULAR_NUMS,
+  TYPOGRAPHY,
+} from "../../../constants/theme";
 
 export const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: COLORS.background,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 28,
+    backgroundColor: COLORS.bgTop,
   },
-  background: {
-    ...StyleSheet.absoluteFill,
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: SPACING.s22,
+  },
+  // Même part de vide en haut et en bas : le contenu reste centré.
+  top: {
+    flexGrow: 1,
+    flexBasis: 0,
+  },
+  // Hauteur réservée : le contenu ne saute pas quand les boutons apparaissent.
+  actions: {
+    flexGrow: 1,
+    flexBasis: 0,
+    minHeight: 2 * SIZES.buttonSheet + SPACING.s10 + SPACING.s22,
+    justifyContent: "flex-end",
+    gap: SPACING.s10,
+  },
+  content: {
+    alignItems: "center",
+    paddingHorizontal: SPACING.s4,
   },
   logo: {
     width: 96,
     height: 96,
-    borderRadius: 24,
-    marginBottom: 28,
+    borderRadius: RADIUS.sheet,
+    marginBottom: SPACING.s26,
   },
   title: {
-    color: COLORS.textPrimary,
-    fontSize: 26,
-    fontWeight: "600",
+    ...TYPOGRAPHY.pageTitle,
     textAlign: "center",
+    color: COLORS.text,
   },
   description: {
-    color: COLORS.textSecondary,
-    fontSize: 15,
-    lineHeight: 22,
+    ...TYPOGRAPHY.body,
+    marginTop: SPACING.s10,
     textAlign: "center",
-    marginTop: 12,
-    maxWidth: 340,
+    color: COLORS.textMuted,
   },
-  progressContainer: {
-    width: "100%",
-    maxWidth: 340,
-    height: 80,
-    marginTop: 28,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-  },
-  progressTrack: {
-    width: "100%",
-    height: 8,
-    borderRadius: 4,
-    overflow: "hidden",
-    backgroundColor: COLORS.borderSubtle,
-  },
-  progressBar: {
-    height: "100%",
-    borderRadius: 4,
-    backgroundColor: COLORS.accent,
+  progress: {
+    alignSelf: "stretch",
+    marginTop: SPACING.s34,
+    gap: SPACING.s12,
   },
   progressText: {
-    color: COLORS.textPrimary,
-    fontSize: 16,
-    fontWeight: "600",
-    fontVariant: ["tabular-nums"],
-  },
-  // Hauteur réservée : le contenu ne saute pas quand les boutons apparaissent.
-  footer: {
-    width: "100%",
-    maxWidth: 340,
-    minHeight: 190,
-    alignItems: "center",
-    gap: 12,
-    marginTop: 8,
-  },
-  hint: {
-    color: COLORS.textSecondary,
-    fontSize: 13,
+    ...TYPOGRAPHY.sectionTitle,
+    ...TABULAR_NUMS,
     textAlign: "center",
+    color: COLORS.text,
   },
-  errorMessage: {
-    color: COLORS.textPrimary,
-    fontSize: 14,
-    lineHeight: 20,
+  loader: {
+    marginTop: SPACING.s22,
+  },
+  message: {
+    ...TYPOGRAPHY.body,
+    fontSize: TYPOGRAPHY.label.fontSize,
+    marginTop: SPACING.s22,
     textAlign: "center",
-    marginBottom: 4,
+    color: COLORS.textMuted,
   },
 });
