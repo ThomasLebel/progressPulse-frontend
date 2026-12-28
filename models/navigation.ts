@@ -5,7 +5,6 @@ export type TabParamList = {
   ProgressStats: undefined;
   Home: undefined;
   Settings: undefined;
-  LogoutAction: undefined;
 };
 
 export type RootStackParamList = {

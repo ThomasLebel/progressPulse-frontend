@@ -10,7 +10,7 @@ import {
 import ConfettiCannon from "react-native-confetti-cannon";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import Button from "../../../components/Button";
+import Button from "../../../components/LegacyButton";
 import Loader from "../../../components/Loader";
 import Underline from "../../../components/Underline";
 import { COLORS } from "../../../constants/theme";

@@ -222,4 +222,45 @@ export const ICON_SHAPES = defineShapes({
     em: 1792,
     path: "M1643 634 919 1358 783 1494Q755 1522 715 1522Q675 1522 647 1494L511 1358L149 996Q121 968 121 928Q121 888 149 860L285 724Q313 696 353 696Q393 696 421 724L715 1019L1371 362Q1399 334 1439 334Q1479 334 1507 362L1643 498Q1671 526 1671 566Q1671 606 1643 634Z",
   },
+  // Dessinées dans les écrans de la maquette, sans fichier SVG.
+  alerte: {
+    width: 24,
+    height: 24,
+    em: 24,
+    isStroke: true,
+    path: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 7.5v5.5M12 16.4v.1",
+  },
+  arreter: {
+    width: 24,
+    height: 24,
+    em: 24,
+    path: "M8 5h8a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3Z",
+  },
+  fermer: {
+    width: 24,
+    height: 24,
+    em: 24,
+    isStroke: true,
+    path: "M7 7l10 10M17 7L7 17",
+  },
+  precedent: {
+    width: 24,
+    height: 24,
+    em: 24,
+    isStroke: true,
+    path: "M15 5l-7 7 7 7",
+  },
+  suivant: {
+    width: 24,
+    height: 24,
+    em: 24,
+    isStroke: true,
+    path: "M9 5l7 7-7 7",
+  },
+  serieSuivante: {
+    width: 13,
+    height: 12,
+    em: 12,
+    path: "M1.6 1.2 9 5.6a.5.5 0 0 1 0 .8L1.6 10.8A.5.5 0 0 1 .8 10.4V1.6a.5.5 0 0 1 .8-.4ZM11.4 1a1 1 0 0 1 1 1v8a1 1 0 0 1 -2 0v-8a1 1 0 0 1 1 -1Z",
+  },
 });

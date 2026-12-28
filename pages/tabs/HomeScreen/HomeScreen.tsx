@@ -3,7 +3,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ScrollView, Text, View } from "react-native";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import BtnWorkoutSession from "../../../components/BtnWorkoutSession";
-import Button from "../../../components/Button";
+import Button from "../../../components/LegacyButton";
 import { COLORS } from "../../../constants/theme";
 import { RootStackParamList } from "../../../models/navigation";
 import { styles } from "./HomeScreen.styles";

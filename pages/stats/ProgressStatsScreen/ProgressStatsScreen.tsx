@@ -9,6 +9,7 @@ import {
 import { BarChart } from 'react-native-gifted-charts';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import { useBottomBarSpace } from '../../../components/BottomBarLayout';
 import Loader from '../../../components/Loader';
 import Underline from '../../../components/Underline';
 import { COLORS } from '../../../constants/theme';
@@ -40,6 +41,7 @@ export default function ProgressStatsScreen({ navigation }: { navigation: Native
     setDropdownOpen,
     PERIODS,
   } = useProgressStatsScreen(navigation);
+  const bottomBarSpace = useBottomBarSpace();
 
   const [selectedBarIndex, setSelectedBarIndex] = useState<number | null>(null);
 
@@ -75,7 +77,7 @@ export default function ProgressStatsScreen({ navigation }: { navigation: Native
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={{ paddingBottom: 120 }}
+      contentContainerStyle={{ paddingBottom: bottomBarSpace }}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.titleRow}>

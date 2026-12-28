@@ -20,7 +20,7 @@ import {
   default as Icon,
 } from "react-native-vector-icons/FontAwesome";
 import { useDispatch } from "react-redux";
-import Button from "../../../components/Button";
+import Button from "../../../components/LegacyButton";
 import { COLORS } from "../../../constants/theme";
 import { RootStackParamList } from "../../../models/navigation";
 import { addExerciseSet } from "../../../reducers/currentWorkout";

@@ -1,35 +1,34 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { DefaultTheme, NavigationContainer, Theme, useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { DefaultTheme, NavigationContainer, Theme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { HankenGrotesk_400Regular } from "@expo-google-fonts/hanken-grotesk/400Regular";
 import { HankenGrotesk_500Medium } from "@expo-google-fonts/hanken-grotesk/500Medium";
 import { HankenGrotesk_600SemiBold } from "@expo-google-fonts/hanken-grotesk/600SemiBold";
 import { HankenGrotesk_700Bold } from "@expo-google-fonts/hanken-grotesk/700Bold";
+import { BlurTargetView } from "expo-blur";
 import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
 import { LinearGradient } from "expo-linear-gradient";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
-import { Alert, StyleSheet, TouchableOpacity, View } from "react-native";
-import FontAwesome from "react-native-vector-icons/FontAwesome";
+import { createRef, useEffect, useState } from "react";
+import { HostInstance, StyleSheet, View } from "react-native";
+import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
-import { Provider, useDispatch } from "react-redux";
+import { Provider } from "react-redux";
 import { persistReducer, persistStore } from "redux-persist";
 import { PersistGate } from "redux-persist/integration/react";
 import currentWorkout from "./reducers/currentWorkout";
 import exerciseCatalog from "./reducers/exerciseCatalog";
 import timer from "./reducers/timer";
-import user, { logout } from "./reducers/user";
+import user from "./reducers/user";
 import workoutCreation from "./reducers/workoutCreation";
-import workouts, { removeAllWorkout } from "./reducers/workouts";
-import workoutsHistory, {
-  resetWorkoutsHistory,
-} from "./reducers/workoutsHistory";
+import workouts from "./reducers/workouts";
+import workoutsHistory from "./reducers/workoutsHistory";
 
-import { FontAwesome6 } from "@expo/vector-icons";
+import LogoutSheet from "./components/LogoutSheet";
+import TabBar from "./components/TabBar";
 import {
   BACKGROUND_GRADIENT,
   BACKGROUND_GRADIENT_LOCATIONS,
@@ -113,8 +112,6 @@ function isExerciseAvailable(workoutID: string, exerciseID: string) {
   );
 }
 
-type AppDispatch = typeof store.dispatch;
-
 const navigationTheme: Theme = {
   dark: true,
   fonts: DefaultTheme.fonts,
@@ -128,146 +125,42 @@ const navigationTheme: Theme = {
   },
 };
 
-const TabNavigator = () => {
-  const dispatch = useDispatch<AppDispatch>();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+const TAB_NAMES: (keyof TabParamList)[] = ["Weight", "ProgressStats", "Home", "Settings"];
 
-  const handleLogout = () => {
-    Alert.alert("Déconnexion", "Es-tu sûr de vouloir te déconnecter ?", [
-      { text: "Annuler", style: "cancel" },
-      {
-        text: "Se déconnecter",
-        style: "destructive",
-        onPress: () => {
-          dispatch(removeAllWorkout());
-          dispatch(resetWorkoutsHistory());
-          dispatch(logout(undefined));
-          navigation.navigate("Signin", undefined, { pop: true });
-        },
-      },
-    ]);
-  };
+const TabNavigator = () => {
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
+  // Sur Android, la barre d'onglets ne sait flouter qu'un `BlurTargetView` : un par onglet.
+  const [blurTargets] = useState(
+    () => new Map(TAB_NAMES.map((name) => [name as string, createRef<HostInstance>()])),
+  );
 
   return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => {
-          if (route.name === "Home") {
-            return (
-              <View
-                style={{
-                  width: 54,
-                  height: 54,
-                  borderRadius: 27,
-                  backgroundColor: focused ? COLORS.accent : COLORS.primary,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  marginBottom: 26,
-                  elevation: 10,
-                }}
-              >
-                <FontAwesome6
-                  name="house"
-                  size={20}
-                  color={COLORS.background}
-                />
-              </View>
-            );
-          }
-
-          let iconName = "";
-          if (route.name === "ProgressStats") iconName = "chart-line";
-          else if (route.name === "Weight") iconName = "weight-scale";
-          else if (route.name === "Settings") iconName = "gear";
-
-          return (
-            <View style={{ alignItems: "center" }}>
-              <FontAwesome6 name={iconName} size={21} color={color} />
-              <View
-                style={{
-                  marginTop: 5,
-                  width: focused ? 14 : 0,
-                  height: 2,
-                  borderRadius: 1,
-                  backgroundColor: COLORS.accent,
-                }}
-              />
-            </View>
-          );
-        },
-        tabBarActiveTintColor: COLORS.accent,
-        tabBarInactiveTintColor: "rgba(255, 255, 255, 0.35)",
-        headerShown: false,
-        tabBarShowLabel: false,
-        tabBarHideOnKeyboard: true,
-        tabBarBackground: () => (
-          <View
-            style={{
-              flex: 1,
-              borderRadius: 40,
-              overflow: "hidden",
-              justifyContent: "center",
-              alignItems: "center",
-              borderWidth: 1,
-              borderColor: "rgba(255,255,255,0.05)",
-              backgroundColor: "rgba(30, 30, 30, 0.85)",
-              shadowColor: "#000",
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.3,
-              shadowRadius: 6,
-              elevation: 10,
-            }}
-          ></View>
-        ),
-        tabBarStyle: {
-          position: "absolute",
-          bottom: 32,
-          // start/end et non left/right : la barre pose start: 0 et end: 0, qui sont prioritaires.
-          start: 40,
-          end: 40,
-          backgroundColor: "transparent",
-          borderRadius: 40,
-          height: 64,
-          borderTopWidth: 0,
-          elevation: 0,
-          paddingTop: 0,
-          paddingBottom: 0,
-        },
-        tabBarItemStyle: { height: 64 },
-        // Icône sur toute la hauteur de la barre, pour garder le bouton Accueil surélevé.
-        tabBarIconStyle: { flex: 1 },
-        contentStyle: { backgroundColor: "transparent" },
-        sceneStyle: { backgroundColor: "transparent" },
-      })}
-    >
-      <Tab.Screen name="Weight" component={WeightScreen} />
-      <Tab.Screen name="ProgressStats" component={ProgressStatsScreen} />
-      <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Settings" component={SettingsScreen} />
-      <Tab.Screen
-        name="LogoutAction"
-        component={HomeScreen}
-        options={{
-          tabBarButton: () => (
-            <TouchableOpacity
-              style={{
-                flex: 1,
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-              onPress={handleLogout}
-              activeOpacity={0.7}
-            >
-              <FontAwesome
-                name="power-off"
-                size={21}
-                color="rgba(255, 255, 255, 0.35)"
-              />
-            </TouchableOpacity>
-          ),
+    <>
+      <Tab.Navigator
+        screenOptions={{
+          headerShown: false,
+          sceneStyle: { backgroundColor: "transparent" },
         }}
-      />
-    </Tab.Navigator>
+        screenLayout={({ route, children }) => (
+          <BlurTargetView ref={blurTargets.get(route.name)} style={{ flex: 1 }}>
+            {children}
+          </BlurTargetView>
+        )}
+        tabBar={(props) => (
+          <TabBar
+            {...props}
+            blurTarget={blurTargets.get(props.state.routeNames[props.state.index])!}
+            onQuit={() => setIsLogoutOpen(true)}
+          />
+        )}
+      >
+        <Tab.Screen name="Weight" component={WeightScreen} />
+        <Tab.Screen name="ProgressStats" component={ProgressStatsScreen} />
+        <Tab.Screen name="Home" component={HomeScreen} />
+        <Tab.Screen name="Settings" component={SettingsScreen} />
+      </Tab.Navigator>
+      <LogoutSheet isOpen={isLogoutOpen} onClose={() => setIsLogoutOpen(false)} />
+    </>
   );
 };
 
@@ -313,91 +206,93 @@ export default function App() {
   return (
     <Provider store={store}>
       <PersistGate persistor={persistor}>
-        <View style={{ flex: 1 }} onLayout={() => SplashScreen.hide()}>
-          <LinearGradient
-            colors={BACKGROUND_GRADIENT}
-            locations={BACKGROUND_GRADIENT_LOCATIONS}
-            style={StyleSheet.absoluteFill}
-          />
-          <ExerciseSetupGate>
-            <NavigationContainer ref={navigationRef} theme={navigationTheme}>
-              <Stack.Navigator
-                screenOptions={{
-                  headerShown: false,
-                  contentStyle: { backgroundColor: "transparent" },
-                }}
-              >
-                <Stack.Screen name="Signin" component={SigninScreen} />
-                <Stack.Screen
-                  name="passwordForgotten"
-                  component={PasswordForgottenScreen}
-                />
-                <Stack.Screen name="Signup" component={SignupScreen} />
-                <Stack.Screen
-                  name="TabNavigator"
-                  component={TabNavigator}
-                  options={{ gestureEnabled: false }}
-                />
-                <Stack.Screen name="song" component={SongScreen} />
-                <Stack.Screen name="WorkoutType" component={WorkoutTypeScreen} />
-                <Stack.Screen
-                  name="WorkoutDifficulty"
-                  component={WorkoutDifficultyScreen}
-                />
-                <Stack.Screen
-                  name="workoutChoice"
-                  component={WorkoutChoiceScreen}
-                />
-                <Stack.Screen
-                  name="workoutSummary"
-                  component={WorkoutSummaryScreen}
-                />
-                <Stack.Screen name="muscleGroup" component={MuscleGroupScreen} />
-                <Stack.Screen
-                  name="exercicesChoices"
-                  component={ExercicesChoiceScreen}
-                />
-                <Stack.Screen
-                  name="startWorkout"
-                  component={StartWorkoutScreen}
-                />
-                <Stack.Screen name="exercice" component={ExerciceScreen} />
-                <Stack.Screen
-                  name="replaceExercise"
-                  component={ReplaceExerciseScreen}
-                />
-                {/* Geste retour iOS désactivé : il se déclenchait en glissant sur la molette du pas. */}
-                <Stack.Screen
-                  name="timer"
-                  component={TimerScreen}
-                  options={{ gestureEnabled: false }}
-                />
-                <Stack.Screen
-                  name="workoutEnding"
-                  component={WorkoutEndingScreen}
-                />
-                <Stack.Screen
-                  name="historyWorkout"
-                  component={HystoryWorkoutScreen}
-                />
-                <Stack.Screen name="history" component={HistoryScreen} />
-                <Stack.Screen
-                  name="exerciseStats"
-                  component={ExerciseStatsScreen}
-                />
-                <Stack.Screen
-                  name="allExercises"
-                  component={AllExercisesScreen}
-                />
-                <Stack.Screen name="allWorkouts" component={AllWorkoutsScreen} />
-                <Stack.Screen
-                  name="exercisesByMuscle"
-                  component={ExercisesByMuscleScreen}
-                />
-              </Stack.Navigator>
-            </NavigationContainer>
-          </ExerciseSetupGate>
-        </View>
+        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+          <View style={{ flex: 1 }} onLayout={() => SplashScreen.hide()}>
+            <LinearGradient
+              colors={BACKGROUND_GRADIENT}
+              locations={BACKGROUND_GRADIENT_LOCATIONS}
+              style={StyleSheet.absoluteFill}
+            />
+            <ExerciseSetupGate>
+              <NavigationContainer ref={navigationRef} theme={navigationTheme}>
+                <Stack.Navigator
+                  screenOptions={{
+                    headerShown: false,
+                    contentStyle: { backgroundColor: "transparent" },
+                  }}
+                >
+                  <Stack.Screen name="Signin" component={SigninScreen} />
+                  <Stack.Screen
+                    name="passwordForgotten"
+                    component={PasswordForgottenScreen}
+                  />
+                  <Stack.Screen name="Signup" component={SignupScreen} />
+                  <Stack.Screen
+                    name="TabNavigator"
+                    component={TabNavigator}
+                    options={{ gestureEnabled: false }}
+                  />
+                  <Stack.Screen name="song" component={SongScreen} />
+                  <Stack.Screen name="WorkoutType" component={WorkoutTypeScreen} />
+                  <Stack.Screen
+                    name="WorkoutDifficulty"
+                    component={WorkoutDifficultyScreen}
+                  />
+                  <Stack.Screen
+                    name="workoutChoice"
+                    component={WorkoutChoiceScreen}
+                  />
+                  <Stack.Screen
+                    name="workoutSummary"
+                    component={WorkoutSummaryScreen}
+                  />
+                  <Stack.Screen name="muscleGroup" component={MuscleGroupScreen} />
+                  <Stack.Screen
+                    name="exercicesChoices"
+                    component={ExercicesChoiceScreen}
+                  />
+                  <Stack.Screen
+                    name="startWorkout"
+                    component={StartWorkoutScreen}
+                  />
+                  <Stack.Screen name="exercice" component={ExerciceScreen} />
+                  <Stack.Screen
+                    name="replaceExercise"
+                    component={ReplaceExerciseScreen}
+                  />
+                  {/* Geste retour iOS désactivé : il se déclenchait en glissant sur la molette du pas. */}
+                  <Stack.Screen
+                    name="timer"
+                    component={TimerScreen}
+                    options={{ gestureEnabled: false }}
+                  />
+                  <Stack.Screen
+                    name="workoutEnding"
+                    component={WorkoutEndingScreen}
+                  />
+                  <Stack.Screen
+                    name="historyWorkout"
+                    component={HystoryWorkoutScreen}
+                  />
+                  <Stack.Screen name="history" component={HistoryScreen} />
+                  <Stack.Screen
+                    name="exerciseStats"
+                    component={ExerciseStatsScreen}
+                  />
+                  <Stack.Screen
+                    name="allExercises"
+                    component={AllExercisesScreen}
+                  />
+                  <Stack.Screen name="allWorkouts" component={AllWorkoutsScreen} />
+                  <Stack.Screen
+                    name="exercisesByMuscle"
+                    component={ExercisesByMuscleScreen}
+                  />
+                </Stack.Navigator>
+              </NavigationContainer>
+            </ExerciseSetupGate>
+          </View>
+        </SafeAreaProvider>
       </PersistGate>
     </Provider>
   );

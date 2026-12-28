@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Text, View } from "react-native";
-import Button from "../../../components/Button";
+import Button from "../../../components/LegacyButton";
 import Loader from "../../../components/Loader";
 import { BACKGROUND_GRADIENT, COLORS } from "../../../constants/theme";
 import { styles } from "./ExerciseSetupScreen.styles";

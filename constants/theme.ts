@@ -44,6 +44,8 @@ export const COLORS = {
   bgMid: "#24174F",
   bgBottom: "#0B0B26",
   bgPhoto: "#211548",
+  /** bgPhoto transparent, pour le fondu : « transparent » virerait au gris. */
+  bgPhotoClear: "rgba(33, 21, 72, 0)",
   sheet: "#1D1647",
   photo: "#FFFFFF",
 
@@ -80,6 +82,9 @@ export const COLORS = {
   // Voiles
   scrim: "rgba(8, 7, 32, 0.72)",
   scrimDial: "rgba(13, 13, 54, 0.92)",
+
+  /** Sous les barres du bas quand le téléphone ne sait pas flouter (avant Android 12). */
+  barFallback: "rgba(29, 22, 71, 0.94)",
 };
 
 /**

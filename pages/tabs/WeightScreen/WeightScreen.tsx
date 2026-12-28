@@ -12,6 +12,7 @@ import ConfettiCannon from "react-native-confetti-cannon";
 import { LineChart } from "react-native-gifted-charts";
 import * as Progress from "react-native-progress";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
+import { useBottomBarSpace } from "../../../components/BottomBarLayout";
 import Loader from "../../../components/Loader";
 import Underline from "../../../components/Underline";
 import { COLORS } from "../../../constants/theme";
@@ -73,6 +74,7 @@ export default function WeightScreen({
     closeModalTarget,
     handleGoToStats,
   } = useWeightScreen(navigation);
+  const bottomBarSpace = useBottomBarSpace();
 
   return (
     <View style={styles.container}>
@@ -111,7 +113,7 @@ export default function WeightScreen({
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{ paddingBottom: bottomBarSpace }}
       >
         <View style={styles.sectionTitleContainer}>
           <Text style={styles.sectionTitle}>Mon objectif</Text>

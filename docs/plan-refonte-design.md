@@ -115,26 +115,26 @@ Fichiers : `components/`, `App.tsx` (barre d'onglets et zones sûres).
 
 Base :
 
-- [ ] Button (toutes les variantes, dont `danger`), IconButton, Checkbox
+- [x] Button (toutes les variantes, dont `danger`), IconButton, Checkbox
 - [ ] TabBar, ActionBar et en-tête de séance fixe, avec le flou
 - [ ] Sheet : monte du bas, se ferme en tirant ou en touchant le voile, passe au-dessus du clavier, ferme avec le bouton retour d'Android
-- [ ] Popup de confirmation sur Sheet, sur le modèle de `SeanceArret`
-- [ ] TextField avec erreur sur le champ, et alerte générale
+- [x] Popup de confirmation sur Sheet, sur le modèle de `SeanceArret`
+- [x] TextField avec erreur sur le champ, et alerte générale
 - [ ] Stepper, petit et grand : appui long, saisie au clavier, limites, lecture du repos (« 130 », « 1:30 », « 90 », « 2 »)
 
 Affichage :
 
-- [ ] Rows, OptionList, FilterChips, ChoiceCard, EmptyState, Metrics, ProgressBar, StepList, SetGrid
-- [ ] ExerciseRow : remplacera `ExerciseCard`, `ExerciseBtn` et `ReplacementRow`
+- [x] Rows, OptionList, FilterChips, ChoiceCard, EmptyState, Metrics, ProgressBar, StepList, SetGrid
+- [x] ExerciseRow : remplacera `ExerciseCard`, `ExerciseBtn` et `ReplacementRow`
 - [ ] ExercisePhoto, à partir de `ExerciseImage`
-- [ ] MuscleTile, SessionCard, CurrentSessionCard
-- [ ] LineChart avec point choisi, MonthBars, RankList, Rating, LogoPicker
+- [x] MuscleTile, SessionCard, CurrentSessionCard
+- [x] LineChart avec point choisi, MonthBars, RankList, Rating, LogoPicker
 
 Partagés entre plusieurs phases :
 
 - [ ] Popup d'objectif d'un exercice, musculation et cardio : remplacera `ExerciseFormModal`, `ModalCustomSets` et `CustomSetsModal`. Garder `useExerciseForm`
 - [ ] Popup « nom et logo de la séance » : remplacera `ModalTitle` et `TitleModal`
-- [ ] Popup de choix de la période
+- [x] Popup de choix de la période
 
 Tests : navigation entre les onglets, « Quitter » avec confirmation, chaque popup avec le clavier ouvert, petit et grand écran. La barre d'onglets ne cache aucun contenu des anciens écrans.
 
@@ -248,3 +248,12 @@ La fusion dans `main` et la publication se font seulement à la demande de Thoma
 | 28/12/2026 | 1 | Le token `accent-border` s'appelle `COLORS.accentBorderActive` : l'ancien `accentBorder` (12 %) sert encore dans les anciens écrans. À renommer en phase 9 |
 | 28/12/2026 | 1 | `Icon` : `size` suit l'échelle de FontAwesome. Pour une icône de 534 de haut, `size={17}` donne les 17,7 px de la maquette. Le logo d'une séance se lit avec `getWorkoutLogoIcon(workout.image)` |
 | 28/12/2026 | 1 | `app.json` inchangé : la police est chargée au lancement, sans code natif. `ExerciseSetupScreen` a son propre dégradé, encore avec le milieu à 50 % : ajouter `BACKGROUND_GRADIENT_LOCATIONS` en phase 8 |
+| 28/12/2026 | 2 | Tous les composants sont faits. `tsc` et export Android passent. Composants comparés aux captures de la maquette dans un navigateur, à 390 px, et popup « nom et logo » aussi à 320 px. Essayés dans le navigateur : changement d'onglet, « Quitter », popups (voile, tirer, Échap, animations réduites), stepper (appui long, saisie, limites, lecture du repos), point choisi, période |
+| 28/12/2026 | 2 | Cases non cochées : codé, mais **à tester sur iOS et Android** : flou des barres (et fond opaque avant Android 12), popups au-dessus du clavier, tirer pour fermer, bouton retour d'Android, appui long et clavier du stepper, vraies photos d'exercice dans `ExercisePhoto` |
+| 28/12/2026 | 2 | Sur le web, les onglets visités se superposent : `react-native-screens` y est désactivé et les fonds sont transparents, comme avant la refonte. Le téléphone détache les écrans inactifs. À confirmer d'un coup d'œil |
+| 28/12/2026 | 2 | L'ancien `Button` s'appelle `LegacyButton`, car `Button.tsx` masquait le nouveau dossier `Button/`. Seul l'import change dans 10 anciens écrans. À supprimer en phase 9 |
+| 28/12/2026 | 2 | Anciens écrans Poids et Statistiques : la marge du bas suit la nouvelle barre avec `useBottomBarSpace()`. À utiliser dans chaque écran qui défile sous une barre |
+| 28/12/2026 | 2 | `LogoutSheet` est à reprendre dans Réglages en phase 5. La déconnexion, avant comme après la refonte, ne vide pas `currentWorkout` : une séance commencée reste en mémoire. Non corrigé, à décider en phase 5 |
+| 28/12/2026 | 2 | Ouvrir `ExerciseGoalSheet` avec `getDefaultGoalValues` ou `getValuesFromGoal`. La résistance du cardio y avance de 0,5 et accepte les décimales : proposition à valider avec les confirmations de la phase 4 |
+| 28/12/2026 | 2 | `Stepper` a une prop `renderButton`, prévue pour la molette de la phase 4. `PERIOD_OPTIONS` reprend les clés de `PERIODS` du service des statistiques : à réunir en phase 7 |
+| 28/12/2026 | 2 | Tokens ajoutés : `barFallback` et `bgPhotoClear`. Un écran avec `ExercisePhoto` doit commencer à `bgPhoto`, sinon la jointure se voit |

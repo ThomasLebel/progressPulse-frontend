@@ -2,7 +2,7 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import BtnMuscleGroup from "../../../components/BtnMuscleGroup";
-import Button from "../../../components/Button";
+import Button from "../../../components/LegacyButton";
 import Underline from "../../../components/Underline";
 import { COLORS } from "../../../constants/theme";
 import muscleGroupIcons from "../../../utils/muscleGroupIcons";

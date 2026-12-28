@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import Button from '../../../components/Button';
+import Button from '../../../components/LegacyButton';
 import Loader from '../../../components/Loader';
 import { COLORS } from '../../../constants/theme';
 import { RootStackParamList } from '../../../models/navigation';

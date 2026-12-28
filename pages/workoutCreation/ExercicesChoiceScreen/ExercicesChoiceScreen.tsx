@@ -2,7 +2,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { useDispatch } from "react-redux";
-import Button from "../../../components/Button";
+import Button from "../../../components/LegacyButton";
 import ExerciseBtn from "../../../components/ExerciseBtn";
 import ExerciseFormModal, {
   EMPTY_FORM_VALUES,

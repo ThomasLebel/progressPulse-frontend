@@ -1,0 +1,89 @@
+import { ReactNode } from "react";
+import { Text, TextInput, View } from "react-native";
+import { COLORS } from "../../constants/theme";
+import IconButton from "../IconButton";
+import { styles } from "./Stepper.styles";
+import { StepperRules } from "./stepper.service";
+import { StepSign, useStepper } from "./useStepper";
+
+interface StepperProps extends StepperRules {
+  label: string;
+  /** Sous le libellé, en petite taille seulement : « en kg ». */
+  hint?: string;
+  value: number;
+  /** Appelé aussi pendant la frappe : toucher un bouton sans fermer le clavier ne perd rien. */
+  onChange: (value: number) => void;
+  /** small : une ligne de popup, à poser dans `DividedCard`. large : au minuteur. */
+  size?: "small" | "large";
+  /** Remplace les boutons − et +, pour la molette du pas de la charge. */
+  renderButton?: (sign: StepSign) => ReactNode;
+}
+
+/** Réglage d'une valeur : − et +, appui long pour faire défiler, ou saisie au clavier. */
+export default function Stepper({
+  label,
+  hint,
+  value,
+  onChange,
+  size = "small",
+  renderButton,
+  ...rules
+}: StepperProps) {
+  const isLarge = size === "large";
+  const stepper = useStepper({ value, onChange, rules });
+
+  function renderSide(sign: StepSign) {
+    if (renderButton) return renderButton(sign);
+    return (
+      <IconButton
+        icon={sign > 0 ? "plus" : "moins"}
+        size={size}
+        accessibilityLabel={`${sign > 0 ? "Augmenter" : "Diminuer"} : ${label}`}
+        onPress={() => stepper.move(sign)}
+        onLongPress={() => stepper.startRepeat(sign)}
+        onPressOut={stepper.stopRepeat}
+      />
+    );
+  }
+
+  const control = (
+    <View style={[styles.control, isLarge && styles.controlLarge]}>
+      {renderSide(-1)}
+      <TextInput
+        style={[styles.input, isLarge && styles.inputLarge]}
+        value={stepper.text}
+        onFocus={stepper.startTyping}
+        onChangeText={stepper.type}
+        onBlur={stepper.endTyping}
+        // « : » est absent du clavier numérique : « 130 » suffit pour 1:30.
+        keyboardType={rules.kind === "decimal" ? "decimal-pad" : "number-pad"}
+        returnKeyType="done"
+        autoComplete="off"
+        selectTextOnFocus
+        selectionColor={COLORS.accent}
+        maxFontSizeMultiplier={1.1}
+        accessibilityLabel={hint ? `${label}, ${hint}` : label}
+      />
+      {renderSide(1)}
+    </View>
+  );
+
+  if (isLarge) {
+    return (
+      <View style={styles.large}>
+        <Text style={styles.labelLarge}>{label}</Text>
+        {control}
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.row}>
+      <View style={styles.texts}>
+        <Text style={styles.label}>{label}</Text>
+        {hint && <Text style={styles.hint}>{hint}</Text>}
+      </View>
+      {control}
+    </View>
+  );
+}
