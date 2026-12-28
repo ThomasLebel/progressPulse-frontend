@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useSelector } from "react-redux";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
@@ -15,6 +16,15 @@ export function useHistoryWorkoutsScreen(navigation: NavigationProp, route: Rout
 
   const sortedWorkouts: WorkoutHistory[] = sortWorkoutsByDate(filterWorkouts(history, workoutName));
 
+  // La plus récente est ouverte à l'arrivée.
+  const [openIndexes, setOpenIndexes] = useState([0]);
+
+  function toggleWorkout(index: number) {
+    setOpenIndexes((previous) =>
+      previous.includes(index) ? previous.filter((i) => i !== index) : [...previous, index],
+    );
+  }
+
   function navigateBack() {
     navigation.goBack();
   }
@@ -22,6 +32,8 @@ export function useHistoryWorkoutsScreen(navigation: NavigationProp, route: Rout
   return {
     workoutName,
     sortedWorkouts,
+    openIndexes,
+    toggleWorkout,
     navigateBack,
   };
 }
