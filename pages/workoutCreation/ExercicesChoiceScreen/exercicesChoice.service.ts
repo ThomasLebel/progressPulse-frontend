@@ -1,4 +1,4 @@
-import { formatExerciseGoal } from "../../../components/ExerciseRow";
+import { formatExerciseGoal, formatSetsAndReps } from "../../../components/ExerciseRow";
 import { WorkoutExerciseCreation } from "../../../reducers/workoutCreation/workoutCreation.types";
 import { Exercise } from "../../../shared/types";
 
@@ -21,6 +21,6 @@ export function formatAddedExercise(exercise: WorkoutExerciseCreation): string {
   const goal =
     muscleGroup === "Cardio"
       ? formatExerciseGoal(exercise, true)
-      : `${customSets.length} × ${customSets[0].reps}`;
+      : formatSetsAndReps(customSets);
   return `Ajouté · ${goal}`;
 }

@@ -55,7 +55,7 @@ export function getGoalMetrics(
   currentSet: number,
   isCardio: boolean,
 ) {
-  const { reps, weight } = customSets[0];
+  const { reps, weight } = customSets[Math.min(currentSet, customSets.length) - 1];
   const set = { label: "Série", value: `${currentSet} / ${customSets.length}` };
   return isCardio
     ? [

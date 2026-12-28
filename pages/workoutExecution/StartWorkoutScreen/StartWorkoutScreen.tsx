@@ -13,7 +13,9 @@ import SessionNameSheet from "../../../components/SessionNameSheet";
 import { RootStackParamList } from "../../../models/navigation";
 import { WorkoutExercise } from "../../../shared/types";
 import ExerciseMenuSheet from "./components/ExerciseMenuSheet";
+import GoalBeatenSheet from "./components/GoalBeatenSheet";
 import { useExerciseMenu } from "./hooks/useExerciseMenu";
+import { useGoalBeaten } from "./hooks/useGoalBeaten";
 import { useGoalEdition } from "./hooks/useGoalEdition";
 import { useSessionDeletion } from "./hooks/useSessionDeletion";
 import { useSessionName } from "./hooks/useSessionName";
@@ -28,6 +30,7 @@ export default function StartWorkoutScreen({ navigation, route }: Props) {
   const session = useStartWorkout(navigation, workoutID);
   const sessionName = useSessionName(workoutID, session.workout);
   const goal = useGoalEdition(workoutID);
+  const goalBeaten = useGoalBeaten(route.params);
   const deletion = useSessionDeletion(navigation, workoutID);
   const menu = useExerciseMenu();
 
@@ -193,6 +196,14 @@ export default function StartWorkoutScreen({ navigation, route }: Props) {
         }
         onClose={goal.form.close}
         onSubmit={goal.submit}
+      />
+      <GoalBeatenSheet
+        isOpen={goalBeaten.isOpen}
+        beaten={goalBeaten.beaten}
+        isSaving={goalBeaten.isSaving}
+        hasFailed={goalBeaten.hasFailed}
+        onClose={goalBeaten.close}
+        onUpdateGoal={goalBeaten.updateGoal}
       />
       <ExerciseMenuSheet
         isOpen={menu.isOpen}

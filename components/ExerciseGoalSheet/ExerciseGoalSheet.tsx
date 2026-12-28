@@ -1,4 +1,5 @@
-import { View } from "react-native";
+import { Text, View } from "react-native";
+import { CustomSet } from "../../shared/types";
 import AlertMessage from "../AlertMessage";
 import Checkbox from "../Checkbox";
 import DividedCard from "../DividedCard";
@@ -8,7 +9,7 @@ import Sheet from "../Sheet";
 import SheetActions from "../SheetActions";
 import Stepper from "../Stepper";
 import { styles } from "./ExerciseGoalSheet.styles";
-import { getGoalChanges, readGoal } from "./exerciseGoalSheet.service";
+import { getGoalChanges, readGoal, resizeSets, toVariedSets } from "./exerciseGoalSheet.service";
 
 interface ExerciseGoalSheetProps {
   /**
@@ -44,6 +45,28 @@ export default function ExerciseGoalSheet({
 
   function change(field: keyof typeof goal, value: number) {
     getGoalChanges(field, value).forEach(([name, text]) => form.change(name, text));
+  }
+
+  const { variedSets } = form.values;
+
+  function changeSetCount(count: number) {
+    change("sets", count);
+    if (variedSets) form.changeVariedSets(resizeSets(variedSets, count));
+  }
+
+  function changeSet(index: number, changes: Partial<CustomSet>) {
+    form.changeVariedSets(
+      variedSets?.map((set, i) => (i === index ? { ...set, ...changes } : set)),
+    );
+  }
+
+  /** En revenant au même objectif partout, celui de la première série est gardé. */
+  function toggleVariedSets() {
+    if (variedSets) {
+      change("reps", variedSets[0].reps);
+      change("charge", variedSets[0].weight);
+    }
+    form.changeVariedSets(variedSets ? undefined : toVariedSets(goal));
   }
 
   return (
@@ -108,27 +131,14 @@ export default function ExerciseGoalSheet({
             min={1}
             max={20}
             value={goal.sets}
-            onChange={(value) => change("sets", value)}
+            onChange={changeSetCount}
           />
-          <Stepper
-            label="Répétitions"
-            kind="integer"
-            step={1}
-            min={1}
-            max={100}
-            value={goal.reps}
-            onChange={(value) => change("reps", value)}
-          />
-          <Stepper
-            label="Charge"
-            hint="en kg"
-            kind="decimal"
-            step={2.5}
-            min={0}
-            max={500}
-            value={goal.charge}
-            onChange={(value) => change("charge", value)}
-          />
+          {!variedSets && (
+            <RepsStepper value={goal.reps} onChange={(value) => change("reps", value)} />
+          )}
+          {!variedSets && (
+            <WeightStepper value={goal.charge} onChange={(value) => change("charge", value)} />
+          )}
           <Stepper
             label="Repos"
             hint="entre les séries"
@@ -141,6 +151,32 @@ export default function ExerciseGoalSheet({
           />
         </DividedCard>
       )}
+      {!form.isCardio && (
+        <Checkbox
+          label="Objectif différent selon la série"
+          isChecked={!!variedSets}
+          isDisabled={isSaving}
+          onToggle={toggleVariedSets}
+        />
+      )}
+      {!form.isCardio &&
+        variedSets?.map(({ reps, weight }, index) => (
+          <View key={index} style={styles.set}>
+            <Text style={styles.setTitle} accessibilityRole="header">
+              Série {index + 1}
+            </Text>
+            <DividedCard>
+              <RepsStepper
+                value={reps}
+                onChange={(value) => changeSet(index, { reps: value })}
+              />
+              <WeightStepper
+                value={weight}
+                onChange={(value) => changeSet(index, { weight: value })}
+              />
+            </DividedCard>
+          </View>
+        ))}
       {permanentLabel && (
         <Checkbox
           label={permanentLabel}
@@ -155,5 +191,20 @@ export default function ExerciseGoalSheet({
         </View>
       )}
     </Sheet>
+  );
+}
+
+interface GoalStepperProps {
+  value: number;
+  onChange: (value: number) => void;
+}
+
+function RepsStepper(props: GoalStepperProps) {
+  return <Stepper label="Répétitions" kind="integer" step={1} min={1} max={100} {...props} />;
+}
+
+function WeightStepper(props: GoalStepperProps) {
+  return (
+    <Stepper label="Charge" hint="en kg" kind="decimal" step={2.5} min={0} max={500} {...props} />
   );
 }

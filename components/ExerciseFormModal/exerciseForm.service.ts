@@ -1,5 +1,6 @@
 import { WorkoutExerciseCreation } from "../../reducers/workoutCreation/workoutCreation.types";
 import {
+  CustomSet,
   Exercise,
   PerformanceSet,
   WorkoutExercise,
@@ -13,7 +14,12 @@ export interface ExerciseFormValues {
   nbReps: string;
   restMinutes: string;
   restSeconds: string;
+  /** Objectif propre à chaque série, à la place de `nbReps` et `charge`. Musculation seulement. */
+  variedSets?: CustomSet[];
 }
+
+/** Champs saisis comme du texte. */
+export type ExerciseFormField = Exclude<keyof ExerciseFormValues, "variedSets">;
 
 export const DEFAULT_FORM_VALUES: ExerciseFormValues = {
   charge: "",
@@ -62,10 +68,13 @@ export function buildExercise(
     exerciseName: exercise.name,
     muscleGroup: exercise.muscleGroupe,
     rest: isCardio ? rest * 60 : rest,
-    customSets: Array.from(
-      { length: isCardio ? 1 : parseInt(values.nbSets) },
-      () => ({ ...set }),
-    ),
+    customSets:
+      !isCardio && values.variedSets
+        ? values.variedSets
+        : Array.from(
+            { length: isCardio ? 1 : parseInt(values.nbSets) },
+            () => ({ ...set }),
+          ),
   };
 }
 

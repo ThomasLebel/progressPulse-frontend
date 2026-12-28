@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { updateWorkoutSets } from "../workouts";
 import {
   AddExerciseSetPayload,
   AddRessentiPayload,
@@ -75,6 +76,16 @@ export const currentWorkoutSlice = createSlice({
     resetCurrentWorkout: (state) => {
       state.value = { ...emptyState, performances: [] };
     },
+  },
+  // La séance modifiée a sa propre copie des exercices : elle suit l'objectif du programme.
+  extraReducers: (builder) => {
+    builder.addCase(updateWorkoutSets, ({ value }, { payload }) => {
+      if (value.workout !== payload.workoutID) return;
+      const exercise = value.exercises?.find((e) => e.exercise._id === payload.exerciseID);
+      if (!exercise) return;
+      exercise.customSets = payload.customSets;
+      exercise.rest = payload.rest;
+    });
   },
 });
 

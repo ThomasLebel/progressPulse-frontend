@@ -1,5 +1,6 @@
 import { CustomSet } from "../../shared/types";
-import { ExerciseFormValues, getValuesFromSets } from "../ExerciseFormModal";
+import { hasVariedSets } from "../../utils/exerciseSets";
+import { ExerciseFormField, ExerciseFormValues, getValuesFromSets } from "../ExerciseFormModal";
 
 /** Saisie en nombres. `rest` est en secondes, `duration` en minutes. */
 interface Goal {
@@ -28,7 +29,7 @@ export function readGoal(values: ExerciseFormValues, isCardio: boolean): Goal {
 export function getGoalChanges(
   field: keyof Goal,
   value: number,
-): [keyof ExerciseFormValues, string][] {
+): [ExerciseFormField, string][] {
   switch (field) {
     case "sets":
       return [["nbSets", String(value)]];
@@ -52,13 +53,25 @@ export function getDefaultGoalValues(isCardio: boolean): ExerciseFormValues {
     : { charge: "0", nbSets: "3", nbReps: "10", restMinutes: "1", restSeconds: "30" };
 }
 
-/** Objectif déjà fixé, pour le modifier. La première série sert d'objectif, comme dans la liste. */
+/** Même objectif pour chaque série, prêt à être adapté série par série. */
+export function toVariedSets({ sets, reps, charge }: Goal): CustomSet[] {
+  return Array.from({ length: sets }, () => ({ reps, weight: charge }));
+}
+
+/** Ajoute des séries identiques à la dernière, ou retire les dernières. */
+export function resizeSets(sets: CustomSet[], count: number): CustomSet[] {
+  return Array.from({ length: count }, (_, index) => ({ ...sets[Math.min(index, sets.length - 1)] }));
+}
+
+/** Objectif déjà fixé, pour le modifier. Si les séries diffèrent, chacune garde le sien. */
 export function getValuesFromGoal(
   { customSets, rest }: { customSets: CustomSet[]; rest: number },
   isCardio: boolean,
 ): ExerciseFormValues {
-  return getValuesFromSets(
+  const values = getValuesFromSets(
     customSets.map(() => ({ ...customSets[0], rest })),
     isCardio,
   );
+  if (isCardio || !hasVariedSets(customSets)) return values;
+  return { ...values, variedSets: customSets.map(({ weight, reps }) => ({ weight, reps })) };
 }

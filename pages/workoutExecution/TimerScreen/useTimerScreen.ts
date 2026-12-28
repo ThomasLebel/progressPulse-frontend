@@ -55,14 +55,14 @@ export function useTimerScreen({ navigation, route }: Props) {
     timer.markSaved(setNumber);
   }
 
-  function goToSession() {
-    navigation.popTo("startWorkout", { workoutID });
+  function goToSession(finishedExerciseID?: string) {
+    navigation.popTo("startWorkout", { workoutID, finishedExerciseID });
   }
 
   /** `finish` garde la série marquée comme enregistrée le temps de quitter l'écran. */
   function leaveSet() {
     timer.finish();
-    if (isCardio || isLastSet) goToSession();
+    if (isCardio || isLastSet) goToSession(exerciseID);
     else navigation.popTo("exercice", { exerciseID, workoutID });
   }
 
@@ -81,7 +81,7 @@ export function useTimerScreen({ navigation, route }: Props) {
 
   function goBack() {
     // L'exercice est terminé : son écran proposerait une série de trop.
-    if (isSaved && isLastSet) goToSession();
+    if (isSaved && isLastSet) goToSession(exerciseID);
     else navigation.goBack();
   }
 
@@ -96,7 +96,7 @@ export function useTimerScreen({ navigation, route }: Props) {
     const latest = timer.getLatest();
     if (latest && isTimerActive(latest, doneSets, Date.now())) return;
     timer.init();
-    if (doneSets >= nbSets) goToSession();
+    if (doneSets >= nbSets) goToSession(exerciseID);
   }
 
   function handleBackButton() {
